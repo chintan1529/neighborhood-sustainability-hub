@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { NAV_ITEMS } from "@/lib/constants";
-import { Menu, Leaf } from "lucide-react";
+import { Menu } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 
 interface SidebarProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -27,23 +27,27 @@ export function Sidebar({ className, role }: SidebarProps) {
   });
 
   return (
-    <div className={cn("flex flex-col h-full", className)}>
+    <div className={cn("flex flex-col h-full bg-[#121714] text-[#EBE7DF] border-r border-[#333D35]", className)}>
       {/* Logo */}
-      <div className="flex items-center gap-2.5 px-5 h-14 border-b border-border shrink-0">
-        <div className="w-7 h-7 rounded-lg bg-foreground flex items-center justify-center">
-          <Leaf className="h-3.5 w-3.5 text-background" />
-        </div>
-        <span className="font-semibold text-sm tracking-tight">NHS</span>
+      <div className="flex items-center gap-3 px-5 h-16 border-b border-[#333D35] shrink-0">
+        <Link href={`/${role}`} className="flex flex-col">
+          <span className="font-serif text-lg tracking-tight text-[#EBE7DF] leading-tight">
+            Neighborhood Hub
+          </span>
+          <span className="text-[10px] tracking-widest text-[#9FA99D] uppercase">
+            {role} console
+          </span>
+        </Link>
       </div>
 
       {/* Nav Sections */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+      <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-6">
         {Object.entries(sections).map(([section, sectionItems]) => (
           <div key={section}>
-            <p className="px-3 mb-1.5 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+            <p className="px-3 mb-2 text-[11px] font-medium text-[#9FA99D]/70 uppercase tracking-widest">
               {section}
             </p>
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               {sectionItems.map((item) => {
                 // @ts-ignore - Lucide icon lookup
                 const Icon = LucideIcons[item.icon];
@@ -55,10 +59,10 @@ export function Sidebar({ className, role }: SidebarProps) {
                   <Link key={item.href} href={item.href}>
                     <div
                       className={cn(
-                        "flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors duration-150",
+                        "flex items-center gap-3 px-3 py-2 text-xs font-medium transition-colors duration-150",
                         isActive
-                          ? "bg-accent-soft text-foreground border-l-2 border-accent"
-                          : "text-muted-foreground hover:text-foreground hover:bg-secondary/60",
+                          ? "bg-[#232B25] text-[#EBE7DF] border-l-2 border-[#EBE7DF]"
+                          : "text-[#9FA99D] hover:text-[#EBE7DF] hover:bg-[#19211B]",
                       )}
                     >
                       {Icon && (
@@ -66,8 +70,8 @@ export function Sidebar({ className, role }: SidebarProps) {
                           className={cn(
                             "h-4 w-4 shrink-0",
                             isActive
-                              ? "text-foreground"
-                              : "text-muted-foreground",
+                              ? "text-[#EBE7DF]"
+                              : "text-[#9FA99D]",
                           )}
                         />
                       )}

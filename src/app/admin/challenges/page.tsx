@@ -1,13 +1,11 @@
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -49,57 +47,63 @@ export default async function AdminChallengesPage() {
     console.error("Fetch challenges error:", error);
   }
 
-  const statusColors: Record<string, string> = {
-    draft: "bg-gray-100 text-gray-800",
-    active: "bg-green-100 text-green-800",
-    completed: "bg-blue-100 text-blue-800",
-    cancelled: "bg-red-100 text-red-800",
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "active":
+        return <span className="text-[10px] font-mono px-2 py-0.5 rounded-sm border border-[#5B7B54]/60 bg-[#161D18] text-[#5B7B54]">Active</span>;
+      case "completed":
+        return <span className="text-[10px] font-mono px-2 py-0.5 rounded-sm border border-[#4A7A8C]/60 bg-[#161D18] text-[#4A7A8C]">Concluded</span>;
+      case "cancelled":
+        return <span className="text-[10px] font-mono px-2 py-0.5 rounded-sm border border-[#8A6D7C]/60 bg-[#161D18] text-[#8A6D7C]">Archived</span>;
+      default:
+        return <span className="text-[10px] font-mono px-2 py-0.5 rounded-sm border border-[#333D35] bg-[#161D18] text-[#9FA99D]">Draft</span>;
+    }
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#333D35]">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">
-            Challenges Management
-          </h2>
-          <p className="text-muted-foreground">
-            Create and manage community challenges
+          <h1 className="font-serif text-3xl text-[#EBE7DF]">
+            Community Challenges
+          </h1>
+          <p className="text-xs text-[#9FA99D] mt-1">
+            Neighborhood incentive drives, municipal sorting competitions, and citizen engagement campaigns
           </p>
         </div>
         <ChallengeFormDialog />
       </div>
 
       {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Total Challenges</CardDescription>
-            <CardTitle className="text-2xl">
+      <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardHeader className="p-4 space-y-1">
+            <CardDescription className="text-xs text-[#9FA99D]">Total Campaigns</CardDescription>
+            <CardTitle className="font-serif text-2xl text-[#EBE7DF]">
               {challenges?.length || 0}
             </CardTitle>
           </CardHeader>
         </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Active</CardDescription>
-            <CardTitle className="text-2xl text-green-600">
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardHeader className="p-4 space-y-1">
+            <CardDescription className="text-xs text-[#9FA99D]">Currently Active</CardDescription>
+            <CardTitle className="font-serif text-2xl text-[#5B7B54]">
               {challenges?.filter((c) => c.status === "active").length || 0}
             </CardTitle>
           </CardHeader>
         </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Draft</CardDescription>
-            <CardTitle className="text-2xl text-gray-600">
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardHeader className="p-4 space-y-1">
+            <CardDescription className="text-xs text-[#9FA99D]">Draft Stage</CardDescription>
+            <CardTitle className="font-serif text-2xl text-[#9FA99D]">
               {challenges?.filter((c) => c.status === "draft").length || 0}
             </CardTitle>
           </CardHeader>
         </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Completed</CardDescription>
-            <CardTitle className="text-2xl text-blue-600">
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardHeader className="p-4 space-y-1">
+            <CardDescription className="text-xs text-[#9FA99D]">Completed</CardDescription>
+            <CardTitle className="font-serif text-2xl text-[#4A7A8C]">
               {challenges?.filter((c) => c.status === "completed").length || 0}
             </CardTitle>
           </CardHeader>
@@ -107,134 +111,129 @@ export default async function AdminChallengesPage() {
       </div>
 
       {/* Challenges Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>All Challenges</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Challenge</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Target</TableHead>
-                <TableHead>Reward</TableHead>
-                <TableHead>Participants</TableHead>
-                <TableHead>Duration</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {challenges?.map((challenge) => (
-                <TableRow key={challenge.id}>
-                  <TableCell>
-                    <div className="font-medium">{challenge.title}</div>
-                    <div className="text-xs text-muted-foreground truncate max-w-[200px]">
-                      {challenge.description}
-                    </div>
-                  </TableCell>
-                  <TableCell className="capitalize">{challenge.type}</TableCell>
-                  <TableCell>
-                    <Badge className={statusColors[challenge.status]}>
-                      {challenge.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>{challenge.target_count} items</TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="outline"
-                      className="border-amber-500 text-amber-600"
-                    >
-                      <Trophy className="h-3 w-3 mr-1" />
-                      {challenge.reward_points} pts
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1">
-                      <Users className="h-4 w-4 text-muted-foreground" />
-                      {(challenge.challenge_participants as any)?.[0]?.count ||
-                        0}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-xs">
-                    <div>{formatDate(challenge.starts_at)}</div>
-                    <div className="text-muted-foreground">
-                      to {formatDate(challenge.ends_at)}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      {challenge.status === "draft" && (
-                        <form action={(fd) => void updateChallengeStatus(fd)}>
-                          <input
-                            type="hidden"
-                            name="challengeId"
-                            value={challenge.id}
-                          />
-                          <input type="hidden" name="status" value="active" />
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-green-600"
-                          >
-                            Activate
-                          </Button>
-                        </form>
-                      )}
-                      {challenge.status === "active" && (
-                        <form action={(fd) => void updateChallengeStatus(fd)}>
-                          <input
-                            type="hidden"
-                            name="challengeId"
-                            value={challenge.id}
-                          />
-                          <input
-                            type="hidden"
-                            name="status"
-                            value="completed"
-                          />
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-blue-600"
-                          >
-                            Complete
-                          </Button>
-                        </form>
-                      )}
-                      <form action={(fd) => void deleteChallenge(fd)}>
+      <div className="border border-[#333D35] bg-[#232B25] rounded-sm overflow-hidden">
+        <div className="p-4 border-b border-[#333D35] bg-[#19211B]">
+          <h3 className="font-serif text-lg text-[#EBE7DF]">Campaign Roster</h3>
+          <p className="text-xs text-[#9FA99D]">Active and historical engagement initiatives</p>
+        </div>
+        <Table>
+          <TableHeader className="bg-[#19211B] border-b border-[#333D35]">
+            <TableRow className="border-b border-[#333D35] hover:bg-transparent">
+              <TableHead className="text-[#9FA99D] font-mono text-[11px]">Challenge Name</TableHead>
+              <TableHead className="text-[#9FA99D] font-mono text-[11px]">Category</TableHead>
+              <TableHead className="text-[#9FA99D] font-mono text-[11px]">Lifecycle</TableHead>
+              <TableHead className="text-[#9FA99D] font-mono text-[11px]">Volume Goal</TableHead>
+              <TableHead className="text-[#9FA99D] font-mono text-[11px]">Bounty</TableHead>
+              <TableHead className="text-[#9FA99D] font-mono text-[11px]">Cohort</TableHead>
+              <TableHead className="text-[#9FA99D] font-mono text-[11px]">Timeline</TableHead>
+              <TableHead className="text-right text-[#9FA99D] font-mono text-[11px]">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {challenges?.map((challenge) => (
+              <TableRow key={challenge.id} className="border-b border-[#333D35] hover:bg-[#19211B]/60 transition-colors">
+                <TableCell className="py-3">
+                  <div className="font-medium text-xs text-[#EBE7DF]">{challenge.title}</div>
+                  <div className="text-[11px] font-mono text-[#9FA99D] truncate max-w-[200px]">
+                    {challenge.description}
+                  </div>
+                </TableCell>
+                <TableCell className="py-3 capitalize text-xs text-[#9FA99D] font-mono">{challenge.type}</TableCell>
+                <TableCell className="py-3">
+                  {getStatusBadge(challenge.status)}
+                </TableCell>
+                <TableCell className="py-3 font-mono text-xs text-[#EBE7DF]">{challenge.target_count} units</TableCell>
+                <TableCell className="py-3">
+                  <span
+                    className="inline-flex items-center text-[10px] font-mono px-2 py-0.5 rounded-sm border border-[#A89874]/60 bg-[#161D18] text-[#A89874]"
+                  >
+                    <Trophy className="h-3 w-3 mr-1" />
+                    {challenge.reward_points} pts
+                  </span>
+                </TableCell>
+                <TableCell className="py-3">
+                  <div className="flex items-center gap-1 text-xs font-mono text-[#EBE7DF]">
+                    <Users className="h-3.5 w-3.5 text-[#9FA99D]" />
+                    {(challenge.challenge_participants as any)?.[0]?.count || 0}
+                  </div>
+                </TableCell>
+                <TableCell className="py-3 text-[11px] font-mono text-[#9FA99D]">
+                  <div>{formatDate(challenge.starts_at)}</div>
+                  <div className="text-[10px] text-[#9FA99D]/70">
+                    to {formatDate(challenge.ends_at)}
+                  </div>
+                </TableCell>
+                <TableCell className="py-3 text-right">
+                  <div className="flex items-center justify-end gap-1.5">
+                    {challenge.status === "draft" && (
+                      <form action={(fd) => void updateChallengeStatus(fd)}>
                         <input
                           type="hidden"
                           name="challengeId"
                           value={challenge.id}
                         />
+                        <input type="hidden" name="status" value="active" />
                         <Button
                           size="sm"
-                          variant="ghost"
-                          className="text-red-600"
+                          variant="outline"
+                          className="bg-[#161D18] border-[#5B7B54]/60 text-[#5B7B54] hover:bg-[#5B7B54]/20 rounded-sm text-[11px] h-7 px-2"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          Activate
                         </Button>
                       </form>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {(!challenges || challenges.length === 0) && (
-                <TableRow>
-                  <TableCell
-                    colSpan={8}
-                    className="text-center py-8 text-muted-foreground"
-                  >
-                    No challenges yet. Create one to get started!
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+                    )}
+                    {challenge.status === "active" && (
+                      <form action={(fd) => void updateChallengeStatus(fd)}>
+                        <input
+                          type="hidden"
+                          name="challengeId"
+                          value={challenge.id}
+                        />
+                        <input
+                          type="hidden"
+                          name="status"
+                          value="completed"
+                        />
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="bg-[#161D18] border-[#4A7A8C]/60 text-[#4A7A8C] hover:bg-[#4A7A8C]/20 rounded-sm text-[11px] h-7 px-2"
+                        >
+                          Conclude
+                        </Button>
+                      </form>
+                    )}
+                    <form action={(fd) => void deleteChallenge(fd)}>
+                      <input
+                        type="hidden"
+                        name="challengeId"
+                        value={challenge.id}
+                      />
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-[#9FA99D] hover:text-[#8A6D7C] hover:bg-[#161D18] h-7 w-7 p-0 rounded-sm"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </form>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+            {(!challenges || challenges.length === 0) && (
+              <TableRow>
+                <TableCell
+                  colSpan={8}
+                  className="text-center py-8 text-xs text-[#9FA99D]"
+                >
+                  No challenges configured. Initiate a campaign to activate citizen participation.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }

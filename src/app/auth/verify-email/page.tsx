@@ -3,13 +3,6 @@
 import { useState, useRef, useEffect, useCallback, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
@@ -26,11 +19,11 @@ export default function VerifyEmailPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex w-full flex-col items-center justify-center space-y-6 sm:w-[420px]">
-          <div className="w-20 h-20 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center animate-pulse">
-            <Mail className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
+        <div className="bg-[#19211B] border border-[#333D35] p-8 sm:p-10 shadow-2xl flex flex-col items-center justify-center space-y-4">
+          <div className="w-12 h-12 rounded bg-[#232B25] border border-[#333D35] flex items-center justify-center animate-pulse">
+            <Mail className="w-6 h-6 text-[#EBE7DF]" />
           </div>
-          <p className="text-muted-foreground">Loading verification...</p>
+          <p className="text-xs text-[#9FA99D]">Preparing verification console...</p>
         </div>
       }
     >
@@ -66,7 +59,6 @@ function VerifyEmailContent() {
   }, []);
 
   const handleChange = (index: number, value: string) => {
-    // Only allow digits
     if (value && !/^\d$/.test(value)) return;
 
     const newOtp = [...otp];
@@ -83,7 +75,6 @@ function VerifyEmailContent() {
     index: number,
     e: React.KeyboardEvent<HTMLInputElement>,
   ) => {
-    // Backspace: clear current and move to previous
     if (e.key === "Backspace" && !otp[index] && index > 0) {
       inputRefs.current[index - 1]?.focus();
     }
@@ -98,7 +89,6 @@ function VerifyEmailContent() {
         newOtp[i] = pasted[i] || "";
       }
       setOtp(newOtp);
-      // Focus the next empty input or the last one
       const nextEmpty = newOtp.findIndex((v) => !v);
       inputRefs.current[nextEmpty === -1 ? 5 : nextEmpty]?.focus();
     }
@@ -125,13 +115,12 @@ function VerifyEmailContent() {
           title: "Verification Failed",
           description: result.error,
         });
-        // Clear OTP on failure
         setOtp(["", "", "", "", "", ""]);
         inputRefs.current[0]?.focus();
       } else if (result.success && result.redirectUrl) {
         toast({
-          title: "Email Verified! ✓",
-          description: "Your account is now active. Redirecting...",
+          title: "Account Activated",
+          description: "Your ward credentials are confirmed.",
         });
         window.location.href = result.redirectUrl;
       }
@@ -168,10 +157,10 @@ function VerifyEmailContent() {
         });
       } else {
         toast({
-          title: "Code Resent",
-          description: "A new verification code has been sent to your email.",
+          title: "Code Dispatched",
+          description: "A fresh verification token was sent to your email.",
         });
-        setResendCooldown(60); // 60 second cooldown
+        setResendCooldown(60);
         setOtp(["", "", "", "", "", ""]);
         inputRefs.current[0]?.focus();
       }
@@ -186,122 +175,107 @@ function VerifyEmailContent() {
     }
   };
 
-  // Masked email for display
   const maskedEmail = email
     ? email.replace(/(.{2})(.*)(@.*)/, (_, a, b, c) => a + "*".repeat(b.length) + c)
     : "";
 
   return (
-    <div className="mx-auto flex w-full flex-col items-center justify-center space-y-6 sm:w-[420px] animate-in fade-in slide-in-from-bottom-8 duration-700">
-      {/* Icon */}
-      <div className="relative">
-        <div className="w-20 h-20 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center shadow-lg shadow-emerald-500/10">
-          <Mail className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
+    <div className="bg-[#19211B] border border-[#333D35] p-8 sm:p-10 shadow-2xl">
+      <div className="flex flex-col space-y-2 text-left mb-8 pb-6 border-b border-[#333D35]">
+        <div className="flex items-center gap-2 mb-1">
+          <ShieldCheck className="w-4 h-4 text-[#5B7B54]" />
+          <span className="text-[11px] uppercase tracking-wider text-[#9FA99D]">
+            Civic Security Check
+          </span>
         </div>
-        <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-emerald-500 flex items-center justify-center shadow-md">
-          <ShieldCheck className="w-4 h-4 text-white" />
-        </div>
-      </div>
-
-      {/* Title */}
-      <div className="text-center space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight">
-          Verify Your Email
+        <h1 className="font-serif text-3xl sm:text-4xl text-[#EBE7DF] tracking-tight">
+          Verify Email Address
         </h1>
-        <p className="text-sm text-muted-foreground">
-          We&apos;ve sent a 6-digit verification code to
+        <p className="text-sm text-[#9FA99D]">
+          Enter the 6-digit confirmation token sent to{" "}
+          <span className="text-[#EBE7DF] font-medium">{maskedEmail}</span>
         </p>
-        <p className="text-sm font-semibold text-foreground">{maskedEmail}</p>
       </div>
 
-      {/* OTP Card */}
-      <Card className="w-full shadow-lg">
-        <CardHeader className="pb-4">
-          <CardTitle className="text-lg">Enter Verification Code</CardTitle>
-          <CardDescription>
-            Check your email inbox and spam folder
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {/* OTP Input Grid */}
-          <div className="flex justify-center gap-2 sm:gap-3">
-            {otp.map((digit, index) => (
-              <Input
-                key={index}
-                ref={(el) => {
-                  inputRefs.current[index] = el;
-                }}
-                type="text"
-                inputMode="numeric"
-                maxLength={1}
-                value={digit}
-                onChange={(e) => handleChange(index, e.target.value)}
-                onKeyDown={(e) => handleKeyDown(index, e)}
-                onPaste={index === 0 ? handlePaste : undefined}
-                className="w-12 h-14 text-center text-xl font-bold border-2 focus:border-emerald-500 focus:ring-emerald-500/20 transition-all duration-200"
-                disabled={isVerifying}
-                aria-label={`Digit ${index + 1}`}
-              />
-            ))}
-          </div>
+      <div className="space-y-6">
+        {/* OTP Input Grid */}
+        <div className="flex justify-center gap-2 sm:gap-3">
+          {otp.map((digit, index) => (
+            <Input
+              key={index}
+              ref={(el) => {
+                inputRefs.current[index] = el;
+              }}
+              type="text"
+              inputMode="numeric"
+              maxLength={1}
+              value={digit}
+              onChange={(e) => handleChange(index, e.target.value)}
+              onKeyDown={(e) => handleKeyDown(index, e)}
+              onPaste={index === 0 ? handlePaste : undefined}
+              className="w-11 h-14 text-center font-serif text-2xl text-[#EBE7DF] bg-[#161D18] border-[#333D35] focus-visible:border-[#EBE7DF] focus-visible:ring-0"
+              disabled={isVerifying}
+              aria-label={`Digit ${index + 1}`}
+            />
+          ))}
+        </div>
 
-          {/* Verify Button */}
-          <Button
-            onClick={handleVerify}
-            className="w-full bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-500/20"
-            disabled={isVerifying || otp.some((d) => !d)}
+        {/* Verify Button */}
+        <Button
+          onClick={handleVerify}
+          className="w-full h-11 bg-[#EBE7DF] text-[#161D18] hover:bg-[#DCD7CD] font-medium text-sm transition-colors"
+          disabled={isVerifying || otp.some((d) => !d)}
+        >
+          {isVerifying ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#161D18]" />
+              Verifying Token...
+            </>
+          ) : (
+            "Confirm and Activate"
+          )}
+        </Button>
+
+        {/* Resend */}
+        <div className="text-center pt-2">
+          <button
+            type="button"
+            onClick={handleResend}
+            disabled={isResending || resendCooldown > 0}
+            className="text-xs text-[#9FA99D] hover:text-[#EBE7DF] transition-colors inline-flex items-center gap-1.5 disabled:opacity-50"
           >
-            {isVerifying ? (
+            {isResending ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Verifying...
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                Dispatching...
+              </>
+            ) : resendCooldown > 0 ? (
+              <>
+                <RefreshCw className="w-3.5 h-3.5" />
+                Resend available in {resendCooldown}s
               </>
             ) : (
-              "Verify Email"
+              <>
+                <RefreshCw className="w-3.5 h-3.5" />
+                Resend verification token
+              </>
             )}
-          </Button>
+          </button>
+        </div>
+      </div>
 
-          {/* Resend */}
-          <div className="text-center">
-            <p className="text-sm text-muted-foreground mb-2">
-              Didn&apos;t receive the code?
-            </p>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleResend}
-              disabled={isResending || resendCooldown > 0}
-              className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
-            >
-              {isResending ? (
-                <>
-                  <Loader2 className="mr-2 h-3 w-3 animate-spin" />
-                  Sending...
-                </>
-              ) : resendCooldown > 0 ? (
-                <>
-                  <RefreshCw className="mr-2 h-3 w-3" />
-                  Resend in {resendCooldown}s
-                </>
-              ) : (
-                <>
-                  <RefreshCw className="mr-2 h-3 w-3" />
-                  Resend Code
-                </>
-              )}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Back Link */}
-      <Link
-        href="/auth/signup"
-        className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors"
-      >
-        <ArrowLeft className="w-3 h-3" />
-        Back to sign up
-      </Link>
+      <div className="mt-8 pt-6 border-t border-[#333D35] flex items-center justify-between text-xs text-[#9FA99D]">
+        <Link
+          href="/auth/signup"
+          className="hover:text-[#EBE7DF] inline-flex items-center gap-1.5 transition-colors"
+        >
+          <ArrowLeft className="w-3 h-3" />
+          Back to registration
+        </Link>
+        <Link href="/auth/login" className="hover:text-[#EBE7DF] transition-colors">
+          Sign in
+        </Link>
+      </div>
     </div>
   );
 }

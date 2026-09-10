@@ -1,8 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
 import { CheckCircle, XCircle } from "lucide-react";
+import { getCategoryToken } from "@/lib/design-tokens";
 
 export default async function CollectorHistoryPage() {
   const supabase = await createClient();
@@ -23,74 +22,77 @@ export default async function CollectorHistoryPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Collection History
+      <div className="border-b border-[#333D35] pb-5">
+        <h1 className="font-serif text-3xl text-[#EBE7DF]">
+          Historical Field Log
         </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          View your past completed and cancelled pickups
+        <p className="text-xs text-[#9FA99D] mt-1">
+          Archived ledger of fulfilled and released collection dispatches
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Past Jobs</CardTitle>
-        </CardHeader>
-        <CardContent>
+      <div className="bg-[#232B25] border border-[#333D35]">
+        <div className="p-5 border-b border-[#333D35]">
+          <h2 className="font-serif text-lg text-[#EBE7DF]">Dispatched Work History</h2>
+          <p className="text-xs text-[#9FA99D] mt-0.5">Chronological record of verified pickups</p>
+        </div>
+
+        <div className="p-5">
           {!completedJobs || completedJobs.length === 0 ? (
-            <p className="text-muted-foreground text-center py-8 text-sm">
-              No completed jobs yet. Start claiming pickups!
+            <p className="text-xs text-[#9FA99D] text-center py-12">
+              No completed dispatches recorded yet in this cycle.
             </p>
           ) : (
-            <div className="space-y-4">
-              {completedJobs.map((job) => (
-                <div
-                  key={job.id}
-                  className="flex justify-between items-center border-b border-border pb-4 last:border-0 last:pb-0"
-                >
-                  <div className="space-y-1">
-                    <div className="font-medium text-sm capitalize flex items-center gap-2">
-                      {job.confirmed_class || job.predicted_class || "Waste"}
-                      {job.status === "completed" ? (
-                        <Badge
-                          variant="secondary"
-                          className="flex items-center gap-1"
-                        >
-                          <CheckCircle className="h-3 w-3" />
-                          Completed
-                        </Badge>
-                      ) : (
-                        <Badge
-                          variant="secondary"
-                          className="flex items-center gap-1"
-                        >
-                          <XCircle className="h-3 w-3" />
-                          Cancelled
-                        </Badge>
+            <div className="divide-y divide-[#333D35]">
+              {completedJobs.map((job) => {
+                const wasteType = job.confirmed_class || job.predicted_class || "mixed";
+                const cat = getCategoryToken(wasteType);
+                return (
+                  <div
+                    key={job.id}
+                    className="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1 min-w-0 flex-1">
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <span className="font-serif text-base text-[#EBE7DF] capitalize">
+                          {cat.name} Stream
+                        </span>
+                        {job.status === "completed" ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono border border-[#5B7B54] text-[#5B7B54] bg-[#5B7B54]/10">
+                            <CheckCircle className="h-3 w-3" />
+                            Completed
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono border border-[#8A6D7C] text-[#8A6D7C] bg-[#8A6D7C]/10">
+                            <XCircle className="h-3 w-3" />
+                            Released
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#9FA99D] truncate max-w-md">
+                        {job.address_text || "Unspecified pickup coordinates"}
+                      </p>
+                      <p className="text-[11px] font-mono text-[#9FA99D]">
+                        {job.completed_at
+                          ? formatDate(job.completed_at)
+                          : formatDate(job.updated_at)}
+                      </p>
+                    </div>
+
+                    <div className="text-right flex-shrink-0">
+                      {job.status === "completed" && job.points_awarded > 0 && (
+                        <span className="text-xs font-mono px-2 py-1 bg-[#161D18] border border-[#333D35] text-[#EBE7DF]">
+                          +{job.points_awarded} pts
+                        </span>
                       )}
                     </div>
-                    <p className="text-sm text-muted-foreground truncate max-w-[300px]">
-                      {job.address_text || "No address provided"}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {job.completed_at
-                        ? formatDate(job.completed_at)
-                        : formatDate(job.updated_at)}
-                    </p>
                   </div>
-                  <div className="text-right">
-                    {job.status === "completed" && job.points_awarded > 0 && (
-                      <Badge variant="secondary">
-                        +{job.points_awarded} pts
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

@@ -306,28 +306,28 @@ export function ChatInterface({
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-64px)]">
+    <div className="flex flex-col h-[calc(100vh-64px)] bg-[#161D18]">
       {/* Header */}
-      <div className="border-b p-4 flex items-center gap-3 bg-background">
+      <div className="border-b border-[#333D35] p-4 flex items-center gap-3 bg-[#121714]">
         <Link href={basePath}>
-          <Button variant="ghost" size="icon">
-            <ArrowLeft className="h-5 w-5" />
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-[#9FA99D] hover:text-[#EBE7DF] hover:bg-[#161D18] rounded-sm">
+            <ArrowLeft className="h-4 w-4" />
           </Button>
         </Link>
         {conversationInfo?.participants[0] && (
-          <Avatar className="h-10 w-10">
+          <Avatar className="h-9 w-9 border border-[#333D35] rounded-sm">
             <AvatarImage
               src={conversationInfo.participants[0].avatar_url || undefined}
             />
-            <AvatarFallback>
+            <AvatarFallback className="bg-[#161D18] text-[#EBE7DF] rounded-sm text-xs">
               {getInitials(conversationInfo.participants[0].full_name)}
             </AvatarFallback>
           </Avatar>
         )}
         <div>
-          <h2 className="font-semibold">{displayName}</h2>
-          <p className="text-xs text-muted-foreground">
-            {conversationInfo?.type === "report" ? "Report Discussion" : ""}
+          <h2 className="font-serif text-lg font-normal text-[#EBE7DF] leading-tight">{displayName}</h2>
+          <p className="text-[11px] font-mono text-[#9FA99D]">
+            {conversationInfo?.type === "report" ? "Report Discussion" : "Direct Dispatch"}
           </p>
         </div>
       </div>
@@ -335,10 +335,10 @@ export function ChatInterface({
       {/* Messages */}
       <ScrollArea className="flex-1 p-4">
         {messages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-center">
-            <p className="text-muted-foreground">No messages yet</p>
-            <p className="text-sm text-muted-foreground">
-              Send a message to start the conversation!
+          <div className="flex flex-col items-center justify-center h-full text-center py-20">
+            <p className="font-serif text-base text-[#EBE7DF]">No messages yet</p>
+            <p className="text-xs text-[#9FA99D] mt-1">
+              Send a dispatch note to coordinate directly.
             </p>
           </div>
         ) : (
@@ -346,7 +346,7 @@ export function ChatInterface({
             {groupedMessages.map((group) => (
               <div key={group.date}>
                 <div className="flex justify-center mb-4">
-                  <span className="text-xs text-muted-foreground bg-muted px-3 py-1 rounded-full">
+                  <span className="text-[10px] font-mono text-[#9FA99D] bg-[#161D18] border border-[#333D35] px-2.5 py-0.5 rounded-sm">
                     {group.date}
                   </span>
                 </div>
@@ -362,29 +362,29 @@ export function ChatInterface({
                           className={`flex gap-2 max-w-[80%] ${isOwn ? "flex-row-reverse" : ""}`}
                         >
                           {!isOwn && (
-                            <Avatar className="h-8 w-8 flex-shrink-0">
+                            <Avatar className="h-7 w-7 flex-shrink-0 border border-[#333D35] rounded-sm">
                               <AvatarImage
                                 src={msg.sender?.avatar_url || undefined}
                               />
-                              <AvatarFallback className="text-xs">
+                              <AvatarFallback className="text-[10px] bg-[#161D18] text-[#EBE7DF] rounded-sm">
                                 {getInitials(msg.sender?.full_name || null)}
                               </AvatarFallback>
                             </Avatar>
                           )}
                           <div>
                             <div
-                              className={`rounded-2xl px-4 py-2 ${
+                              className={`rounded-sm px-3.5 py-2 border ${
                                 isOwn
-                                  ? "bg-primary text-primary-foreground rounded-br-md"
-                                  : "bg-muted rounded-bl-md"
+                                  ? "bg-[#232B25] border-[#333D35] text-[#EBE7DF]"
+                                  : "bg-[#161D18] border-[#333D35] text-[#EBE7DF]"
                               }`}
                             >
-                              <p className="text-sm whitespace-pre-wrap break-words">
+                              <p className="text-xs whitespace-pre-wrap break-words leading-relaxed">
                                 {msg.content}
                               </p>
                             </div>
                             <span
-                              className={`text-xs text-muted-foreground mt-1 ${isOwn ? "text-right block" : ""}`}
+                              className={`text-[10px] font-mono text-[#9FA99D] mt-1 ${isOwn ? "text-right block" : "block"}`}
                             >
                               {formatTime(msg.created_at)}
                             </span>
@@ -402,20 +402,24 @@ export function ChatInterface({
       </ScrollArea>
 
       {/* Input */}
-      <div className="border-t p-4 bg-background">
+      <div className="border-t border-[#333D35] p-4 bg-[#121714]">
         <form onSubmit={sendMessage} className="flex gap-2">
           <Input
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
-            placeholder="Type a message..."
+            placeholder="Type your message..."
             disabled={isSending}
-            className="flex-1"
+            className="flex-1 bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm placeholder:text-[#9FA99D]/60 focus-visible:ring-1 focus-visible:ring-[#9FA99D] text-xs h-9"
           />
-          <Button type="submit" disabled={isSending || !newMessage.trim()}>
+          <Button
+            type="submit"
+            disabled={isSending || !newMessage.trim()}
+            className="h-9 px-3.5 bg-[#EBE7DF] text-[#161D18] hover:bg-[#EBE7DF]/90 font-medium rounded-sm shadow-none text-xs"
+          >
             {isSending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <Send className="h-4 w-4" />
+              <Send className="h-3.5 w-3.5" />
             )}
           </Button>
         </form>

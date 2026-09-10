@@ -8,7 +8,7 @@ export default async function AdminRecyclersPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) redirect("/login");
+  if (!user) redirect("/auth/login");
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -34,19 +34,19 @@ export default async function AdminRecyclersPage() {
   }
 
   return (
-    <div className="container max-w-6xl py-8 space-y-6 animate-in fade-in zoom-in-95 duration-500">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">
-          Recycler Network Management
+    <div className="space-y-6">
+      <div className="pb-4 border-b border-[#333D35]">
+        <h1 className="font-serif text-3xl text-[#EBE7DF]">
+          Recycler Accreditation Roster
         </h1>
-        <p className="text-muted-foreground mt-1">
-          Review, approve, and manage marketplace recyclers & scrap dealers.
+        <p className="text-xs text-[#9FA99D] mt-1">
+          Accreditation verification, commercial scrap intake permits, and operating compliance audits
         </p>
       </div>
 
-      <div className="bg-white dark:bg-zinc-950 rounded-xl border shadow-sm overflow-hidden p-4">
+      <div className="bg-[#232B25] border border-[#333D35] rounded-sm overflow-hidden">
         {error ? (
-          <div className="text-red-500 font-mono text-sm max-w-full overflow-auto">
+          <div className="p-4 text-[#8A6D7C] font-mono text-xs max-w-full overflow-auto">
             <h4 className="font-bold">Database Error:</h4>
             <pre>{JSON.stringify(error, null, 2)}</pre>
           </div>

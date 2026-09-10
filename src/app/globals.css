@@ -4,50 +4,50 @@
 
 @layer base {
   :root {
-    --background: 0 0% 99%;
-    --foreground: 220 13% 10%;
-    --card: 0 0% 100%;
-    --card-foreground: 220 13% 10%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 13% 10%;
-    --primary: 220 13% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 210 11% 96%;
-    --secondary-foreground: 220 13% 10%;
-    --muted: 210 11% 96%;
-    --muted-foreground: 215 8% 45%;
-    --accent: 158 64% 40%;
-    --accent-foreground: 0 0% 100%;
-    --accent-soft: 158 44% 95%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 220 9% 89%;
-    --input: 220 9% 89%;
-    --ring: 158 64% 40%;
-    --radius: 0.625rem;
+    --background: 137 14% 10%; /* #161D18 */
+    --foreground: 40 22% 90%; /* #EBE7DF */
+    --card: 135 10% 15%; /* #232B25 */
+    --card-foreground: 40 22% 90%; /* #EBE7DF */
+    --popover: 135 10% 15%; /* #232B25 */
+    --popover-foreground: 40 22% 90%; /* #EBE7DF */
+    --primary: 40 22% 90%; /* #EBE7DF */
+    --primary-foreground: 137 14% 10%; /* #161D18 */
+    --secondary: 135 10% 18%; /* #2A342D */
+    --secondary-foreground: 40 22% 90%; /* #EBE7DF */
+    --muted: 135 10% 18%; /* #2A342D */
+    --muted-foreground: 110 7% 64%; /* #9FA99D */
+    --accent: 135 10% 18%; /* #2A342D */
+    --accent-foreground: 40 22% 90%; /* #EBE7DF */
+    --accent-soft: 135 10% 13%;
+    --destructive: 0 55% 45%;
+    --destructive-foreground: 40 22% 90%;
+    --border: 132 9% 22%; /* #333D35 */
+    --input: 132 9% 22%; /* #333D35 */
+    --ring: 40 22% 90%; /* #EBE7DF */
+    --radius: 0.25rem;
   }
 
   .dark {
-    --background: 220 13% 7%;
-    --foreground: 210 11% 95%;
-    --card: 220 13% 10%;
-    --card-foreground: 210 11% 95%;
-    --popover: 220 13% 10%;
-    --popover-foreground: 210 11% 95%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 220 13% 9%;
-    --secondary: 220 10% 15%;
-    --secondary-foreground: 210 11% 95%;
-    --muted: 220 10% 15%;
-    --muted-foreground: 215 8% 55%;
-    --accent: 158 56% 42%;
-    --accent-foreground: 0 0% 100%;
-    --accent-soft: 158 30% 12%;
-    --destructive: 0 62% 50%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 220 10% 18%;
-    --input: 220 10% 18%;
-    --ring: 158 56% 42%;
+    --background: 137 14% 10%;
+    --foreground: 40 22% 90%;
+    --card: 135 10% 15%;
+    --card-foreground: 40 22% 90%;
+    --popover: 135 10% 15%;
+    --popover-foreground: 40 22% 90%;
+    --primary: 40 22% 90%;
+    --primary-foreground: 137 14% 10%;
+    --secondary: 135 10% 18%;
+    --secondary-foreground: 40 22% 90%;
+    --muted: 135 10% 18%;
+    --muted-foreground: 110 7% 64%;
+    --accent: 135 10% 18%;
+    --accent-foreground: 40 22% 90%;
+    --accent-soft: 135 10% 13%;
+    --destructive: 0 55% 45%;
+    --destructive-foreground: 40 22% 90%;
+    --border: 132 9% 22%;
+    --input: 132 9% 22%;
+    --ring: 40 22% 90%;
   }
 }
 
@@ -60,61 +60,68 @@
     @apply bg-background text-foreground;
   }
 
-  /* Heading font defaults — DM Sans for all headings */
+  /* Heading font defaults — Cormorant Garamond for headings */
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+    font-family: var(--font-cormorant), Georgia, serif;
   }
 }
 
 @layer components {
   /* ── Status badges (semantic) ── */
   .status-pending {
-    @apply bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400;
+    @apply bg-[#A89874]/15 text-[#A89874] border border-[#A89874]/30;
   }
 
   .status-assigned {
-    @apply bg-blue-50 text-blue-700 dark:bg-blue-950/30 dark:text-blue-400;
+    @apply bg-[#4A7A8C]/15 text-[#4A7A8C] border border-[#4A7A8C]/30;
   }
 
   .status-in_progress {
-    @apply bg-purple-50 text-purple-700 dark:bg-purple-950/30 dark:text-purple-400;
+    @apply bg-[#8A6D7C]/15 text-[#8A6D7C] border border-[#8A6D7C]/30;
   }
 
   .status-completed {
-    @apply bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400;
+    @apply bg-[#5B7B54]/15 text-[#5B7B54] border border-[#5B7B54]/30;
   }
 
   .status-cancelled {
-    @apply bg-red-50 text-red-700 dark:bg-red-950/30 dark:text-red-400;
+    @apply bg-red-950/40 text-red-400 border border-red-800/40;
   }
 
-  /* ── Category badges ── */
+  /* ── 7 Functional Category Badges ── */
   .category-plastic {
-    @apply bg-red-50 text-red-700 dark:bg-red-950/30 dark:text-red-400;
+    background-color: #4A7A8C;
+    color: #ffffff;
   }
 
   .category-cardboard {
-    @apply bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400;
+    background-color: #987352;
+    color: #ffffff;
   }
 
   .category-paper {
-    @apply bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400;
+    background-color: #A89874;
+    color: #ffffff;
   }
 
   .category-metal {
-    @apply bg-gray-100 text-gray-700 dark:bg-gray-800/30 dark:text-gray-400;
+    background-color: #889098;
+    color: #ffffff;
   }
 
   .category-glass {
-    @apply bg-blue-50 text-blue-700 dark:bg-blue-950/30 dark:text-blue-400;
+    background-color: #4E8580;
+    color: #ffffff;
   }
 
   .category-organic {
-    @apply bg-lime-50 text-lime-700 dark:bg-lime-950/30 dark:text-lime-400;
+    background-color: #5B7B54;
+    color: #ffffff;
   }
 
   .category-mixed {
-    @apply bg-purple-50 text-purple-700 dark:bg-purple-950/30 dark:text-purple-400;
+    background-color: #8A6D7C;
+    color: #ffffff;
   }
 
   /* ── Skeleton loader — shimmer variant ── */
@@ -135,13 +142,12 @@
     @apply focus:outline-none focus:ring-2 focus:ring-ring/30 focus:ring-offset-2 focus:ring-offset-background;
   }
 
-  /* ── Card hover lift ── */
+  /* ── Card hover subtle refinement ── */
   .card-hover {
-    @apply transition-all duration-200 ease-out;
+    @apply transition-colors duration-150 ease-out;
   }
   .card-hover:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+    border-color: rgba(235, 231, 223, 0.25);
   }
 }
 

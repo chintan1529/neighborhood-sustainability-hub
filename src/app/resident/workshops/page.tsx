@@ -17,7 +17,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Link from "next/link";
@@ -27,10 +26,10 @@ const TYPE_CONFIG: Record<
   WorkshopType,
   { label: string; color: string; icon: string }
 > = {
-  workshop: { label: "Workshop", color: "bg-blue-500", icon: "🛠️" },
-  campaign: { label: "Campaign", color: "bg-purple-500", icon: "📢" },
-  training: { label: "Training", color: "bg-green-500", icon: "📚" },
-  event: { label: "Event", color: "bg-orange-500", icon: "🎉" },
+  workshop: { label: "Workshop", color: "bg-[#161D18] border border-[#4A7A8C]/40 text-[#4A7A8C]", icon: "🛠️" },
+  campaign: { label: "Campaign", color: "bg-[#161D18] border border-[#8A6D7C]/40 text-[#8A6D7C]", icon: "📢" },
+  training: { label: "Training", color: "bg-[#161D18] border border-[#5B7B54]/40 text-[#5B7B54]", icon: "📚" },
+  event: { label: "Event", color: "bg-[#161D18] border border-[#A89874]/40 text-[#A89874]", icon: "🎉" },
 };
 
 const LOCATION_CONFIG: Record<
@@ -67,7 +66,7 @@ function getTimeUntil(dateString: string): string {
   const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 
   if (diffDays < 0) return "Ended";
-  if (diffDays === 0) return "Today!";
+  if (diffDays === 0) return "Today";
   if (diffDays === 1) return "Tomorrow";
   if (diffDays <= 7) return `In ${diffDays} days`;
   return `In ${Math.ceil(diffDays / 7)} weeks`;
@@ -84,73 +83,82 @@ function WorkshopCard({ workshop, isRegistered }: WorkshopCardProps) {
   const LocationIcon = locationConfig.icon;
 
   return (
-    <Card className="hover:shadow-lg transition-shadow group">
-      <CardHeader className="pb-3">
+    <Card className="bg-[#232B25] border-[#333D35] rounded-sm hover:border-[#9FA99D]/40 transition-colors flex flex-col">
+      <CardHeader className="pb-3 border-b border-[#333D35]/50">
         <div className="flex items-start justify-between mb-2">
-          <Badge className={`${typeConfig.color} text-white`}>
+          <span className={`text-[10px] font-mono px-2 py-0.5 rounded-sm ${typeConfig.color}`}>
             {typeConfig.icon} {typeConfig.label}
-          </Badge>
-          <span className="text-sm font-medium text-primary">
+          </span>
+          <span className="text-xs font-mono text-[#9FA99D]">
             {getTimeUntil(workshop.starts_at)}
           </span>
         </div>
-        <CardTitle className="group-hover:text-primary transition-colors line-clamp-2">
+        <CardTitle className="font-serif text-lg font-normal text-[#EBE7DF] line-clamp-2">
           {workshop.title}
         </CardTitle>
-        <CardDescription className="line-clamp-2">
+        <CardDescription className="text-xs text-[#9FA99D] line-clamp-2 mt-1 leading-relaxed">
           {workshop.short_description}
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {/* Date & Time */}
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Calendar className="h-4 w-4" />
-          <span>
-            {formatDate(workshop.starts_at)} at {formatTime(workshop.starts_at)}
-          </span>
-        </div>
+      <CardContent className="space-y-4 pt-4 flex-1 flex flex-col justify-between">
+        <div className="space-y-2">
+          {/* Date & Time */}
+          <div className="flex items-center gap-2 text-xs text-[#9FA99D]">
+            <Calendar className="h-3.5 w-3.5" />
+            <span>
+              {formatDate(workshop.starts_at)} at {formatTime(workshop.starts_at)}
+            </span>
+          </div>
 
-        {/* Location */}
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <LocationIcon className="h-4 w-4" />
-          <span>{locationConfig.label}</span>
-          {workshop.location && (
-            <span className="text-xs">• {workshop.location}</span>
-          )}
+          {/* Location */}
+          <div className="flex items-center gap-2 text-xs text-[#9FA99D]">
+            <LocationIcon className="h-3.5 w-3.5" />
+            <span>{locationConfig.label}</span>
+            {workshop.location && (
+              <span className="text-[11px] truncate">• {workshop.location}</span>
+            )}
+          </div>
         </div>
 
         {/* Stats Row */}
-        <div className="flex items-center justify-between pt-2 border-t">
-          <div className="flex items-center gap-4">
+        <div className="pt-3 border-t border-[#333D35]/50 flex items-center justify-between">
+          <div className="flex items-center gap-3">
             {workshop.max_participants && (
-              <div className="flex items-center gap-1 text-sm">
-                <Users className="h-4 w-4 text-muted-foreground" />
+              <div className="flex items-center gap-1 text-xs text-[#9FA99D] font-mono">
+                <Users className="h-3.5 w-3.5" />
                 <span>
                   {workshop.registrations_count || 0}/
                   {workshop.max_participants}
                 </span>
               </div>
             )}
-            <div className="flex items-center gap-1 text-sm text-primary font-medium">
-              <Award className="h-4 w-4" />
+            <div className="flex items-center gap-1 text-xs text-[#A89874] font-mono">
+              <Award className="h-3.5 w-3.5" />
               <span>+{workshop.points_reward} pts</span>
             </div>
           </div>
 
           <Link href={`/resident/workshops/${workshop.id}`}>
-            <Button size="sm" variant={isRegistered ? "secondary" : "default"}>
-              {isRegistered ? "Registered ✓" : "Learn More"}
+            <Button
+              size="sm"
+              className={`rounded-sm text-xs font-medium ${
+                isRegistered
+                  ? "bg-[#161D18] text-[#5B7B54] border border-[#5B7B54]/40 hover:bg-[#161D18]"
+                  : "bg-[#EBE7DF] text-[#161D18] hover:bg-[#EBE7DF]/90 shadow-none"
+              }`}
+            >
+              {isRegistered ? "Registered ✓" : "Details"}
             </Button>
           </Link>
         </div>
 
         {/* Tags */}
         {workshop.tags && workshop.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1 pt-2">
+          <div className="flex flex-wrap gap-1 pt-1">
             {workshop.tags.slice(0, 3).map((tag, i) => (
-              <Badge key={i} variant="outline" className="text-xs">
+              <span key={i} className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm bg-[#161D18] border border-[#333D35] text-[#9FA99D]">
                 #{tag}
-              </Badge>
+              </span>
             ))}
           </div>
         )}
@@ -323,10 +331,10 @@ async function WorkshopsContent() {
 
       <TabsContent value="past">
         {pastWorkshops.length === 0 ? (
-          <Card className="text-center py-10">
+          <Card className="text-center py-10 bg-[#232B25] border-[#333D35] rounded-sm">
             <CardContent>
-              <Clock className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-              <p className="text-muted-foreground">
+              <Clock className="h-8 w-8 mx-auto mb-3 text-[#9FA99D]" />
+              <p className="text-xs text-[#9FA99D]">
                 No past workshops to show.
               </p>
             </CardContent>
@@ -352,40 +360,39 @@ async function WorkshopsContent() {
 
 export default function WorkshopsPage() {
   return (
-    <div className="container mx-auto py-8 px-4 max-w-6xl">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Workshops & Campaigns</h1>
-        <p className="text-muted-foreground">
-          Join community events, learn new skills, and earn points while making
-          a positive impact!
+      <div className="pb-2 border-b border-[#333D35]/50">
+        <h1 className="font-serif text-3xl font-normal tracking-tight text-[#EBE7DF]">Workshops & Events</h1>
+        <p className="text-sm text-[#9FA99D] mt-1">
+          Join neighborhood workshops, learn upcycling crafts, and earn verified points.
         </p>
       </div>
 
-      {/* Quick Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <Card>
-          <CardContent className="pt-4 text-center">
-            <div className="text-2xl font-bold text-blue-600">🛠️</div>
-            <p className="text-sm text-muted-foreground">Workshops</p>
+      {/* Quick Stream Badges */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardContent className="py-3 px-4 flex items-center justify-between">
+            <span className="text-xs text-[#EBE7DF] font-medium">Workshops</span>
+            <span className="text-sm">🛠️</span>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="pt-4 text-center">
-            <div className="text-2xl font-bold text-purple-600">📢</div>
-            <p className="text-sm text-muted-foreground">Campaigns</p>
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardContent className="py-3 px-4 flex items-center justify-between">
+            <span className="text-xs text-[#EBE7DF] font-medium">Campaigns</span>
+            <span className="text-sm">📢</span>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="pt-4 text-center">
-            <div className="text-2xl font-bold text-green-600">📚</div>
-            <p className="text-sm text-muted-foreground">Trainings</p>
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardContent className="py-3 px-4 flex items-center justify-between">
+            <span className="text-xs text-[#EBE7DF] font-medium">Trainings</span>
+            <span className="text-sm">📚</span>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="pt-4 text-center">
-            <div className="text-2xl font-bold text-orange-600">🎉</div>
-            <p className="text-sm text-muted-foreground">Events</p>
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardContent className="py-3 px-4 flex items-center justify-between">
+            <span className="text-xs text-[#EBE7DF] font-medium">Community</span>
+            <span className="text-sm">🎉</span>
           </CardContent>
         </Card>
       </div>
@@ -395,15 +402,15 @@ export default function WorkshopsPage() {
         fallback={
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3].map((i) => (
-              <Card key={i} className="animate-pulse">
+              <Card key={i} className="animate-pulse bg-[#232B25] border-[#333D35] rounded-sm">
                 <CardHeader>
-                  <div className="h-6 bg-muted rounded w-20 mb-2" />
-                  <div className="h-6 bg-muted rounded w-3/4" />
-                  <div className="h-4 bg-muted rounded w-full mt-2" />
+                  <div className="h-5 bg-[#161D18] rounded w-20 mb-2" />
+                  <div className="h-5 bg-[#161D18] rounded w-3/4" />
+                  <div className="h-3 bg-[#161D18] rounded w-full mt-2" />
                 </CardHeader>
                 <CardContent>
-                  <div className="h-4 bg-muted rounded w-2/3 mb-2" />
-                  <div className="h-4 bg-muted rounded w-1/2" />
+                  <div className="h-3 bg-[#161D18] rounded w-2/3 mb-2" />
+                  <div className="h-3 bg-[#161D18] rounded w-1/2" />
                 </CardContent>
               </Card>
             ))}

@@ -1,10 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Truck, MapPin, Clock } from "lucide-react";
 import Link from "next/link";
 import PickupActions from "./pickup-actions";
+import { getCategoryToken } from "@/lib/design-tokens";
 
 export default async function RecyclerPickupsPage() {
   const supabase = await createClient();
@@ -35,77 +34,80 @@ export default async function RecyclerPickupsPage() {
     switch (status) {
       case "confirmed":
         return (
-          <Badge className="bg-blue-100 text-blue-800 border-blue-200">
-            Ready for Pickup
-          </Badge>
+          <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-mono border border-[#4A7A8C] text-[#4A7A8C] bg-[#4A7A8C]/10">
+            Intake Scheduled
+          </span>
         );
       case "picked_up":
         return (
-          <Badge className="bg-purple-100 text-purple-800 border-purple-200">
-            In Progress
-          </Badge>
+          <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-mono border border-[#A89874] text-[#A89874] bg-[#A89874]/10">
+            Transit In Progress
+          </span>
         );
       default:
-        return <Badge variant="outline">{status}</Badge>;
+        return (
+          <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-mono border border-[#333D35] text-[#9FA99D]">
+            {status}
+          </span>
+        );
     }
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-          <Truck className="w-8 h-8 text-teal-600" /> Pickup Management
+    <div className="space-y-8">
+      <div className="border-b border-[#333D35] pb-5">
+        <h2 className="font-serif text-3xl text-[#EBE7DF] flex items-center gap-2.5">
+          <Truck className="w-6 h-6 text-[#9FA99D]" />
+          Logistics & Intake Management
         </h2>
-        <p className="text-muted-foreground">
-          Manage your active pickups — start pickup, upload proof, and mark
-          completion.
+        <p className="text-xs text-[#9FA99D] mt-1">
+          Coordinate freight arrival, manifest reconciliation, and proof of transfer
         </p>
       </div>
 
       {!pickups || pickups.length === 0 ? (
-        <Card className="shadow-xl">
-          <CardContent className="py-16 text-center">
-            <Truck className="mx-auto h-12 w-12 text-muted-foreground/30 mb-4" />
-            <h3 className="text-lg font-bold">No Pending Pickups</h3>
-            <p className="text-muted-foreground mb-4">
-              All caught up! Browse the marketplace for new opportunities.
-            </p>
-            <Link
-              href="/recycler/marketplace"
-              className="text-teal-600 font-semibold hover:underline"
-            >
-              Open Marketplace →
-            </Link>
-          </CardContent>
-        </Card>
+        <div className="bg-[#232B25] border border-[#333D35] p-16 text-center">
+          <Truck className="mx-auto h-10 w-10 text-[#9FA99D] opacity-40 mb-3" />
+          <p className="font-serif text-base text-[#EBE7DF]">No Pending Freight Collections</p>
+          <p className="text-xs text-[#9FA99D] mt-1 mb-4">
+            All assigned lots have cleared intake or await generator acceptance.
+          </p>
+          <Link
+            href="/recycler/marketplace"
+            className="text-xs text-[#EBE7DF] underline underline-offset-4"
+          >
+            Explore Active Feed
+          </Link>
+        </div>
       ) : (
         <div className="space-y-4">
-          {pickups.map((pickup: any) => (
-            <Card
-              key={pickup.id}
-              className="shadow-lg hover:shadow-xl transition-shadow duration-300"
-            >
-              <CardContent className="p-6">
-                <div className="flex flex-col lg:flex-row gap-6">
+          {pickups.map((pickup: any) => {
+            const cat = getCategoryToken(pickup.listing?.category || "mixed");
+            return (
+              <div
+                key={pickup.id}
+                className="bg-[#232B25] border border-[#333D35] p-6"
+              >
+                <div className="flex flex-col lg:flex-row justify-between lg:items-center gap-6">
                   {/* Info */}
                   <div className="flex-1 space-y-3">
                     <div className="flex items-center gap-3 flex-wrap">
-                      <h3 className="text-lg font-bold">
-                        {pickup.listing?.title || "Unknown Listing"}
+                      <h3 className="font-serif text-lg text-[#EBE7DF]">
+                        {pickup.listing?.title || "Intake Lot"}
                       </h3>
                       {getStatusBadge(pickup.status)}
                     </div>
 
-                    <div className="grid sm:grid-cols-2 gap-3 text-sm">
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <MapPin className="w-4 h-4 text-teal-600 flex-shrink-0" />
+                    <div className="grid sm:grid-cols-2 gap-3 text-xs text-[#9FA99D]">
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-3.5 h-3.5 text-[#9FA99D] flex-shrink-0" />
                         <span className="truncate">
-                          {pickup.listing?.address_text || "No address"}
+                          {pickup.listing?.address_text || "Unspecified facility location"}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <Clock className="w-4 h-4 text-teal-600 flex-shrink-0" />
-                        Pickup:{" "}
+                      <div className="flex items-center gap-2 font-mono">
+                        <Clock className="w-3.5 h-3.5 text-[#9FA99D] flex-shrink-0" />
+                        Scheduled:{" "}
                         {new Date(
                           pickup.scheduled_pickup_time,
                         ).toLocaleDateString("en-IN", {
@@ -117,32 +119,35 @@ export default async function RecyclerPickupsPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4 text-sm">
-                      <span className="bg-muted/50 px-3 py-1 rounded-full font-medium capitalize">
-                        {pickup.listing?.category}
+                    <div className="flex items-center gap-4 text-xs font-mono">
+                      <span
+                        className="px-2 py-0.5 border"
+                        style={{
+                          borderColor: cat.color,
+                          color: cat.color,
+                          backgroundColor: `${cat.color}15`,
+                        }}
+                      >
+                        {cat.name}
                       </span>
-                      <span className="font-semibold">
-                        {pickup.listing?.weight_kg}kg
+                      <span className="text-[#9FA99D]">
+                        Weight: {pickup.listing?.weight_kg}kg
                       </span>
-                      <span className="font-bold text-teal-600">
-                        ₹{Math.round(pickup.total_estimated_price)}
+                      <span className="text-[#EBE7DF] font-medium">
+                        Settlement: ₹{Math.round(pickup.total_estimated_price)}
                       </span>
                     </div>
 
                     {pickup.resident && (
-                      <p className="text-sm text-muted-foreground">
-                        Resident:{" "}
-                        <span className="font-medium text-foreground">
-                          {pickup.resident.full_name || "N/A"}
+                      <p className="text-xs text-[#9FA99D] pt-1">
+                        Generator:{" "}
+                        <span className="text-[#EBE7DF]">
+                          {pickup.resident.full_name || "Enterprise Partner"}
                         </span>
                         {pickup.resident.phone && (
-                          <>
-                            {" "}
-                            ·{" "}
-                            <span className="font-mono">
-                              {pickup.resident.phone}
-                            </span>
-                          </>
+                          <span className="font-mono text-[#9FA99D] ml-2">
+                            ({pickup.resident.phone})
+                          </span>
                         )}
                       </p>
                     )}
@@ -156,9 +161,9 @@ export default async function RecyclerPickupsPage() {
                     />
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

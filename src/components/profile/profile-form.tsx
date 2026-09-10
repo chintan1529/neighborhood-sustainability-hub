@@ -70,48 +70,49 @@ export function ProfileForm({ user, profile }: ProfileFormProps) {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Personal Information</CardTitle>
-        <CardDescription>Update your profile details</CardDescription>
+    <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+      <CardHeader className="border-b border-[#333D35]/50 pb-3">
+        <CardTitle className="font-serif text-lg font-normal text-[#EBE7DF]">Personal Information</CardTitle>
+        <CardDescription className="text-xs text-[#9FA99D]">Update your profile credentials</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-6 pt-4">
         <div className="flex flex-col items-center gap-4">
-          <Avatar className="h-24 w-24">
+          <Avatar className="h-20 w-20 border border-[#333D35]">
             <AvatarImage src={profile.avatar_url} />
-            <AvatarFallback className="text-xl">
+            <AvatarFallback className="text-xl bg-[#161D18] text-[#EBE7DF]">
               {getInitials(profile.full_name || "User")}
             </AvatarFallback>
           </Avatar>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" className="bg-[#161D18] border-[#333D35] text-xs text-[#EBE7DF] hover:bg-[#232B25] rounded-sm">
             Change Avatar
           </Button>
         </div>
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid gap-2">
-            <Label htmlFor="fullName">Full Name</Label>
-            <Input id="fullName" {...form.register("fullName")} />
+            <Label htmlFor="fullName" className="text-xs text-[#9FA99D]">Full Name</Label>
+            <Input id="fullName" {...form.register("fullName")} className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm focus-visible:ring-1 focus-visible:ring-[#9FA99D]" />
             {form.formState.errors.fullName && (
-              <p className="text-xs text-red-500">
+              <p className="text-xs text-red-400">
                 {form.formState.errors.fullName.message}
               </p>
             )}
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" defaultValue={user.email} disabled />
+            <Label htmlFor="email" className="text-xs text-[#9FA99D]">Email</Label>
+            <Input id="email" defaultValue={user.email} disabled className="bg-[#161D18]/50 border-[#333D35] text-[#9FA99D] rounded-sm cursor-not-allowed" />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="phone">Phone</Label>
+            <Label htmlFor="phone" className="text-xs text-[#9FA99D]">Phone</Label>
             <Input
               id="phone"
               placeholder="+91..."
               {...form.register("phone")}
+              className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm focus-visible:ring-1 focus-visible:ring-[#9FA99D]"
             />
           </div>
 
-          <Button className="w-full" disabled={isSaving}>
+          <Button className="w-full bg-[#EBE7DF] text-[#161D18] hover:bg-[#EBE7DF]/90 font-medium rounded-sm shadow-none" disabled={isSaving}>
             {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Save Changes
           </Button>

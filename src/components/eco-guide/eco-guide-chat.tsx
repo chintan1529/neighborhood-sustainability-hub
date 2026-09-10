@@ -135,7 +135,7 @@ export function EcoGuideChat() {
   };
 
   return (
-    <Card className="flex flex-col h-[calc(100vh-12rem)] overflow-hidden">
+    <Card className="flex flex-col h-[calc(100vh-12rem)] overflow-hidden bg-[#232B25] border-[#333D35] rounded-sm">
       {/* Chat Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.map((msg) => (
@@ -147,10 +147,10 @@ export function EcoGuideChat() {
           >
             {/* Avatar */}
             <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
+              className={`w-8 h-8 rounded-sm flex items-center justify-center flex-shrink-0 border ${
                 msg.role === "assistant"
-                  ? "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600"
-                  : "bg-foreground/10 text-foreground"
+                  ? "bg-[#161D18] border-[#333D35] text-[#9FA99D]"
+                  : "bg-[#232B25] border-[#333D35] text-[#EBE7DF]"
               }`}
             >
               {msg.role === "assistant" ? (
@@ -162,17 +162,17 @@ export function EcoGuideChat() {
 
             {/* Message Bubble */}
             <div
-              className={`max-w-[75%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+              className={`max-w-[75%] rounded-sm px-4 py-3 text-sm leading-relaxed ${
                 msg.role === "assistant"
-                  ? "bg-card border border-border shadow-sm"
-                  : "bg-foreground text-background"
+                  ? "bg-[#161D18] border border-[#333D35] text-[#EBE7DF]"
+                  : "bg-[#333D35] text-[#EBE7DF]"
               }`}
             >
               {msg.image && (
                 <img
                   src={msg.image}
                   alt="Uploaded"
-                  className="rounded-lg mb-2 max-h-48 object-cover"
+                  className="rounded-sm mb-2 max-h-48 object-cover border border-[#333D35]"
                 />
               )}
               <div
@@ -190,21 +190,21 @@ export function EcoGuideChat() {
         {/* Typing Indicator */}
         {isLoading && (
           <div className="flex gap-3">
-            <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-sm bg-[#161D18] border border-[#333D35] text-[#9FA99D] flex items-center justify-center flex-shrink-0">
               <Bot className="h-4 w-4" />
             </div>
-            <div className="bg-card border border-border rounded-2xl px-4 py-3 shadow-sm">
+            <div className="bg-[#161D18] border border-[#333D35] rounded-sm px-4 py-3">
               <div className="flex gap-1.5 items-center">
                 <div
-                  className="w-2 h-2 rounded-full bg-emerald-500 animate-bounce"
+                  className="w-2 h-2 rounded-full bg-[#5B7B54] animate-bounce"
                   style={{ animationDelay: "0ms" }}
                 />
                 <div
-                  className="w-2 h-2 rounded-full bg-emerald-500 animate-bounce"
+                  className="w-2 h-2 rounded-full bg-[#5B7B54] animate-bounce"
                   style={{ animationDelay: "150ms" }}
                 />
                 <div
-                  className="w-2 h-2 rounded-full bg-emerald-500 animate-bounce"
+                  className="w-2 h-2 rounded-full bg-[#5B7B54] animate-bounce"
                   style={{ animationDelay: "300ms" }}
                 />
               </div>
@@ -217,7 +217,7 @@ export function EcoGuideChat() {
 
       {/* Quick Suggestions (show only when no user messages) */}
       {messages.length <= 1 && (
-        <div className="px-4 pb-2">
+        <div className="px-4 pb-3">
           <div className="flex flex-wrap gap-2">
             {QUICK_SUGGESTIONS.map((suggestion) => {
               const Icon = suggestion.icon;
@@ -226,9 +226,9 @@ export function EcoGuideChat() {
                   key={suggestion.label}
                   onClick={() => sendMessage(suggestion.label)}
                   disabled={isLoading}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-card text-xs font-medium hover:bg-muted transition-colors duration-150 disabled:opacity-50"
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-sm border border-[#333D35] bg-[#161D18] text-xs text-[#EBE7DF] hover:border-[#9FA99D]/40 transition-colors disabled:opacity-50"
                 >
-                  <Icon className="h-3.5 w-3.5 text-emerald-600" />
+                  <Icon className="h-3.5 w-3.5 text-[#9FA99D]" />
                   {suggestion.label}
                 </button>
               );
@@ -244,11 +244,11 @@ export function EcoGuideChat() {
             <img
               src={imagePreview}
               alt="Preview"
-              className="h-20 rounded-lg border border-border/60 object-cover"
+              className="h-20 rounded-sm border border-[#333D35] object-cover"
             />
             <button
               onClick={removeImage}
-              className="absolute -top-2 -right-2 w-5 h-5 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center shadow-sm"
+              className="absolute -top-2 -right-2 w-5 h-5 bg-[#161D18] text-[#EBE7DF] border border-[#333D35] rounded-full flex items-center justify-center shadow-sm hover:text-red-400"
             >
               <X className="h-3 w-3" />
             </button>
@@ -257,7 +257,7 @@ export function EcoGuideChat() {
       )}
 
       {/* Input Area */}
-      <form onSubmit={handleSubmit} className="border-t p-4">
+      <form onSubmit={handleSubmit} className="border-t border-[#333D35] p-4 bg-[#161D18]">
         <div className="flex gap-2 items-end">
           <input
             ref={fileInputRef}
@@ -272,21 +272,21 @@ export function EcoGuideChat() {
             size="icon"
             onClick={() => fileInputRef.current?.click()}
             disabled={isLoading}
-            className="flex-shrink-0 rounded-xl h-10 w-10"
+            className="flex-shrink-0 rounded-sm h-10 w-10 bg-[#232B25] border-[#333D35] text-[#9FA99D] hover:text-[#EBE7DF] hover:bg-[#232B25]/80"
           >
             <ImageIcon className="h-4 w-4" />
           </Button>
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about waste disposal..."
+            placeholder="Ask about waste streams, segregation, composting..."
             disabled={isLoading}
-            className="rounded-xl h-10"
+            className="rounded-sm h-10 bg-[#232B25] border-[#333D35] text-[#EBE7DF] placeholder:text-[#9FA99D]/60 focus-visible:ring-1 focus-visible:ring-[#9FA99D]"
           />
           <Button
             type="submit"
             disabled={isLoading || (!input.trim() && !selectedImage)}
-            className="flex-shrink-0 rounded-xl h-10 w-10 bg-emerald-600 hover:bg-emerald-700 text-white"
+            className="flex-shrink-0 rounded-sm h-10 w-10 bg-[#EBE7DF] text-[#161D18] hover:bg-[#EBE7DF]/90 shadow-none font-medium"
             size="icon"
           >
             {isLoading ? (
@@ -296,9 +296,9 @@ export function EcoGuideChat() {
             )}
           </Button>
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2 text-center flex items-center justify-center gap-1">
-          <Sparkles className="h-3 w-3" />
-          Powered by AI — Responses may not always be accurate
+        <p className="text-[10px] text-[#9FA99D] mt-2 text-center flex items-center justify-center gap-1 font-mono">
+          <Sparkles className="h-3 w-3 text-[#9FA99D]" />
+          Regional Waste Segregation Model v2.4
         </p>
       </form>
     </Card>

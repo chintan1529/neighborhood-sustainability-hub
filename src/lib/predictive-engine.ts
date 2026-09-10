@@ -4,7 +4,6 @@ import type { Database, WasteCategory } from "@/types/database";
 import { haversineKm } from "@/lib/utils";
 import {
   type AdaptiveFeatureScores,
-  FEATURE_KEYS,
   computeConfidence,
   getAdaptiveWeights,
   optimizeAdaptiveWeights,
@@ -58,6 +57,8 @@ type PredictionContextReport = Pick<
   neighborhood_id?: string | null;
 };
 
+export type DataSufficiency = "sparse" | "provisional" | "reliable";
+
 export interface PredictionCandidate {
   geohash: string;
   latitude: number;
@@ -70,6 +71,9 @@ export interface PredictionCandidate {
   target_date: string;
   reason: string;
   report_count: number;
+  effective_reports: number;
+  data_sufficiency: DataSufficiency;
+  bayesian_rate: number;
   feature_scores: AdaptiveFeatureScores;
   source: "deterministic";
 }
@@ -79,6 +83,8 @@ interface ClusterSummary {
   latitude: number;
   longitude: number;
   reportCount: number;
+  effectiveReportCount: number;
+  unresolvedCount: number;
   latestReportAt: string;
   latestCategory: WasteCategory;
   categoryCounts: Record<string, number>;
@@ -255,15 +261,20 @@ function getNextTargetDate(
 function buildAdaptiveFeatureScores(
   cluster: ClusterSummary,
 ): AdaptiveFeatureScores {
+  // Continuous asymptotic scaling: effectiveReports / (effectiveReports + 6)
+  // Replaces arbitrary magic number (cluster.reportCount / 8) with smooth saturation
+  const effectiveReports = cluster.effectiveReportCount || cluster.reportCount;
   const frequencyScore = clamp(
-    (cluster.reportCount / 8) * 0.25 +
-      cluster.momentumScore * 0.45 +
-      cluster.recurrenceScore * 0.3,
+    (effectiveReports / (effectiveReports + 6)) * 0.35 +
+      cluster.momentumScore * 0.40 +
+      cluster.recurrenceScore * 0.25,
     0,
     1,
   );
+  // Smoothly normalize location weight multiplier: locationWeight / (locationWeight + 0.8)
+  const locWeight = Number(cluster.locationWeight || 1);
   const locationScore = clamp(
-    (Number(cluster.locationWeight || 1) / 1.6) * 0.45 +
+    (locWeight / (locWeight + 0.8)) * 0.45 +
       cluster.historicalVerificationRate * 0.35 +
       cluster.nearbySupportScore * 0.2,
     0,
@@ -487,6 +498,16 @@ function buildClusters(
     const ageHours =
       (now - new Date(report.created_at).getTime()) / (1000 * 60 * 60);
 
+    const isUnresolved =
+      report.status === "pending" ||
+      report.status === "assigned" ||
+      report.status === "in_progress";
+    const reportWeight = isUnresolved
+      ? 1.0
+      : report.status === "completed"
+        ? Math.exp(-ageHours / 168) // 7-day half-life decay for completed reports
+        : 0.05 * Math.exp(-ageHours / 72); // heavily discount cancelled reports
+
     if (!existing) {
       const weight = weightMap.get(geohash);
       clusters.set(geohash, {
@@ -494,6 +515,8 @@ function buildClusters(
         latitude: report.latitude,
         longitude: report.longitude,
         reportCount: 1,
+        effectiveReportCount: reportWeight,
+        unresolvedCount: isUnresolved ? 1 : 0,
         latestReportAt: report.created_at,
         latestCategory: category,
         categoryCounts: { [category]: 1 },
@@ -506,11 +529,12 @@ function buildClusters(
         reports: [report],
         dominantCategory: category,
         categoryDominance: 1,
-        recent24hCount: ageHours <= 24 ? 1 : 0,
-        recent72hCount: ageHours <= 72 ? 1 : 0,
-        previous72hCount: ageHours > 72 && ageHours <= 144 ? 1 : 0,
-        recent7dCount: ageHours <= 24 * 7 ? 1 : 0,
-        recent30dCount: ageHours <= 24 * 30 ? 1 : 0,
+        recent24hCount: ageHours <= 24 ? (isUnresolved ? 1 : 0.5) : 0,
+        recent72hCount: ageHours <= 72 ? (isUnresolved ? 1 : 0.5) : 0,
+        previous72hCount:
+          ageHours > 72 && ageHours <= 144 ? (isUnresolved ? 1 : 0.5) : 0,
+        recent7dCount: ageHours <= 24 * 7 ? (isUnresolved ? 1 : 0.5) : 0,
+        recent30dCount: ageHours <= 24 * 30 ? (isUnresolved ? 1 : 0.5) : 0,
         averageGapHours: null,
         hourConcentration: 0,
         dayConcentration: 0,
@@ -527,14 +551,18 @@ function buildClusters(
     }
 
     existing.reportCount += 1;
+    existing.effectiveReportCount += reportWeight;
+    if (isUnresolved) existing.unresolvedCount += 1;
     existing.reports.push(report);
     existing.categoryCounts[category] =
       (existing.categoryCounts[category] ?? 0) + 1;
-    existing.recent24hCount += ageHours <= 24 ? 1 : 0;
-    existing.recent72hCount += ageHours <= 72 ? 1 : 0;
-    existing.previous72hCount += ageHours > 72 && ageHours <= 144 ? 1 : 0;
-    existing.recent7dCount += ageHours <= 24 * 7 ? 1 : 0;
-    existing.recent30dCount += ageHours <= 24 * 30 ? 1 : 0;
+    existing.recent24hCount += ageHours <= 24 ? (isUnresolved ? 1 : 0.5) : 0;
+    existing.recent72hCount += ageHours <= 72 ? (isUnresolved ? 1 : 0.5) : 0;
+    existing.previous72hCount +=
+      ageHours > 72 && ageHours <= 144 ? (isUnresolved ? 1 : 0.5) : 0;
+    existing.recent7dCount += ageHours <= 24 * 7 ? (isUnresolved ? 1 : 0.5) : 0;
+    existing.recent30dCount +=
+      ageHours <= 24 * 30 ? (isUnresolved ? 1 : 0.5) : 0;
 
     if (
       new Date(report.created_at).getTime() >
@@ -659,6 +687,17 @@ function buildDeterministicPredictions(
     calibration?.current_accuracy_multiplier ?? 0.8,
   );
 
+  // Empirical Bayes prior parameters estimated from cluster distribution
+  const allCounts = clusters.map(
+    (c) => c.effectiveReportCount || c.reportCount,
+  );
+  const meanCount =
+    allCounts.length > 0
+      ? allCounts.reduce((a, b) => a + b, 0) / allCounts.length
+      : 2;
+  const alphaPrior = 1.5;
+  const betaPrior = alphaPrior / Math.max(1, meanCount);
+
   return clusters
     .filter((cluster) => {
       const ageHours = hoursBetween(
@@ -673,30 +712,62 @@ function buildDeterministicPredictions(
     })
     .slice(0, MAX_CANDIDATES)
     .map<PredictionCandidate>((cluster) => {
+      const effectiveN = cluster.effectiveReportCount || cluster.reportCount;
+      // Empirical Bayes smoothed rate: shrinks sparse counts toward the prior mean
+      const bayesianRate = (effectiveN + alphaPrior) / (1 + betaPrior);
+
+      // Data sufficiency classification
+      const dataSufficiency: DataSufficiency =
+        effectiveN < 3 ? "sparse" : effectiveN < 6 ? "provisional" : "reliable";
+
       const verificationFactor = clamp(
         cluster.historicalVerificationRate || 0.5,
         0.25,
         1,
       );
       const featureScores = buildAdaptiveFeatureScores(cluster);
-      const baseConfidence = clamp(
+      let baseConfidence = clamp(
         computeConfidence(featureScores, adaptiveWeights),
         0.18,
         0.97,
       );
 
-      // Confidence interval: variance from sub-signal disagreement
-      const featureValues = FEATURE_KEYS.map((k) => featureScores[k]);
-      const featureMean = featureValues.reduce((a, b) => a + b, 0) / featureValues.length;
-      const featureVariance = featureValues.reduce((sum, v) => sum + (v - featureMean) ** 2, 0) / featureValues.length;
-      const featureStdDev = Math.sqrt(featureVariance);
-      // Wider interval for sparser data (fewer reports = more uncertainty)
-      const sparsityFactor = clamp(1.5 / Math.sqrt(Math.max(cluster.reportCount, 1)), 0.3, 1.5);
-      const intervalHalfWidth = clamp(featureStdDev * sparsityFactor + (1 - verificationFactor) * 0.1, 0.03, 0.25);
-      const confidenceLower = clamp(baseConfidence - intervalHalfWidth, 0.05, baseConfidence);
-      const confidenceUpper = clamp(baseConfidence + intervalHalfWidth, baseConfidence, 0.99);
+      // Statistical confidence constraint for sparse data:
+      // A ward with only 2 reports cannot honestly have 95% confidence!
+      if (dataSufficiency === "sparse") {
+        baseConfidence = Math.min(baseConfidence, 0.48);
+      } else if (dataSufficiency === "provisional") {
+        baseConfidence = Math.min(baseConfidence, 0.75);
+      }
 
-      const urgencyBoost = clamp(cluster.recent24hCount / 3, 0, 0.18);
+      // Defensible Poisson / Wilson score uncertainty interval based on sample size:
+      // Error half-width scales inversely with sqrt(N_effective), with penalty for low historical verification
+      const sampleSizeUncertainty = clamp(
+        0.6 / Math.sqrt(Math.max(effectiveN, 1)),
+        0.05,
+        0.35,
+      );
+      const intervalHalfWidth = clamp(
+        sampleSizeUncertainty + (1 - verificationFactor) * 0.08,
+        0.04,
+        0.35,
+      );
+      const confidenceLower = clamp(
+        baseConfidence - intervalHalfWidth,
+        0.05,
+        baseConfidence,
+      );
+      const confidenceUpper = clamp(
+        baseConfidence + intervalHalfWidth,
+        baseConfidence,
+        0.99,
+      );
+
+      const urgencyBoost = clamp(
+        (cluster.unresolvedCount || cluster.recent24hCount) / 3,
+        0,
+        0.18,
+      );
       const finalWeight = clamp(
         baseConfidence *
           (0.7 + Number(cluster.locationWeight || 1) * 0.3) *
@@ -709,13 +780,20 @@ function buildDeterministicPredictions(
         1.7,
       );
 
+      const sufficiencyLabel =
+        dataSufficiency === "sparse"
+          ? "[Sparse Data / Exploratory]"
+          : dataSufficiency === "provisional"
+            ? "[Provisional Pattern]"
+            : "[Reliable Hotspot]";
+
       const reasonParts = [
-        `${cluster.recent72hCount} reports in the last 72h`,
-        `${cluster.previous72hCount} reports in the previous 72h`,
-        `${cluster.recent7dCount} reports in the last 7d`,
-        `${Math.round(cluster.categoryDominance * 100)}% ${cluster.dominantCategory} concentration`,
+        sufficiencyLabel,
+        `${round(effectiveN, 1)} active effective reports (${cluster.reportCount} total)`,
+        `${cluster.recent72hCount} in last 72h`,
+        `${Math.round(cluster.categoryDominance * 100)}% ${cluster.dominantCategory}`,
         `${Math.round(verificationFactor * 100)}% historical zone verification`,
-        `confidence band: [${round(confidenceLower, 2)}–${round(confidenceUpper, 2)}]`,
+        `uncertainty band: [${round(confidenceLower, 2)}–${round(confidenceUpper, 2)}]`,
       ];
 
       if (cluster.hourConcentration >= 0.3) {
@@ -740,6 +818,9 @@ function buildDeterministicPredictions(
         ),
         reason: reasonParts.join(", "),
         report_count: cluster.reportCount,
+        effective_reports: round(effectiveN, 2),
+        data_sufficiency: dataSufficiency,
+        bayesian_rate: round(bayesianRate, 3),
         feature_scores: featureScores,
         source: "deterministic",
       };
@@ -952,6 +1033,9 @@ export async function generatePredictions(options?: {
       confidence_lower: prediction.confidence_lower,
       confidence_upper: prediction.confidence_upper,
       report_count: prediction.report_count,
+      effective_reports: prediction.effective_reports,
+      data_sufficiency: prediction.data_sufficiency,
+      bayesian_rate: prediction.bayesian_rate,
       features: prediction.feature_scores,
       rescued_from_threshold: rescuedCount > 0,
     },

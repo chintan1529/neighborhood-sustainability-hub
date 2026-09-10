@@ -1,6 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
 import { NeighborhoodLeaderboard } from "@/components/dashboard/neighborhood-leaderboard";
-import { Trophy, Users, Leaf } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -46,75 +45,68 @@ export default async function NeighborhoodsPage() {
     }
   });
 
-  const leaderboardRaw = Array.from(nhMap.values()).sort(
-    (a, b) => b.totalScore - a.totalScore,
-  );
+  const leaderboardRaw = Array.from(nhMap.values()).map((nh) => ({
+    ...nh,
+    avgScorePerResident:
+      nh.residents > 0 ? Math.round(nh.totalScore / nh.residents) : 0,
+  })).sort((a, b) => b.totalScore - a.totalScore);
 
-  const myNeighborhoodRank =
-    leaderboardRaw.findIndex((n) => n.id === profile?.neighborhood_id) + 1;
-  const myNeighborhood = leaderboardRaw.find(
-    (n) => n.id === profile?.neighborhood_id,
-  );
+  const userWardIndex = profile?.neighborhood_id
+    ? leaderboardRaw.findIndex((n) => n.id === profile.neighborhood_id)
+    : -1;
+  const myNeighborhoodRank = userWardIndex >= 0 ? userWardIndex + 1 : null;
+  const myNeighborhood =
+    userWardIndex >= 0 ? leaderboardRaw[userWardIndex] : null;
 
   return (
     <div className="space-y-8">
-      <div>
-        <h2 className="text-3xl font-semibold tracking-tight flex items-center gap-3">
-          Neighborhood Wars <Trophy className="h-7 w-7 text-amber-500" />
+      <div className="border-b border-[#333D35] pb-6">
+        <h2 className="font-serif text-3xl sm:text-4xl text-[#EBE7DF] tracking-tight">
+          Ward Stewardship Leaderboard
         </h2>
-        <p className="text-muted-foreground mt-1">
-          Compete collectively with your neighbors to be the greenest district
-          in your city!
+        <p className="text-sm text-[#9FA99D] mt-1.5">
+          Civic waste diversion rankings and verified pickup density across urban districts
         </p>
       </div>
 
-      {myNeighborhood && (
+      {myNeighborhood && myNeighborhoodRank && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl p-6 text-white shadow-lg relative overflow-hidden">
-            <div className="absolute -right-4 -top-4 opacity-20">
-              <Trophy className="w-32 h-32" />
-            </div>
-            <p className="text-amber-100 font-medium tracking-wide text-sm uppercase mb-1">
-              Your Rank
+          <div className="bg-[#232B25] border border-[#333D35] p-6 text-[#EBE7DF]">
+            <p className="text-xs font-medium text-[#9FA99D] mb-2">
+              Your Ward Rank
             </p>
-            <div className="flex items-end gap-2">
-              <p className="text-5xl font-black">#{myNeighborhoodRank}</p>
-              <p className="text-xl font-medium opacity-90 pb-1">
-                of {leaderboardRaw.length}
+            <div className="flex items-baseline gap-2">
+              <p className="font-serif text-5xl font-normal text-[#EBE7DF]">#{myNeighborhoodRank}</p>
+              <p className="text-sm text-[#9FA99D]">
+                of {leaderboardRaw.length} wards
               </p>
             </div>
-            <p className="mt-4 font-medium text-lg text-white drop-shadow-sm">
+            <p className="mt-4 text-sm text-[#EBE7DF] font-medium border-t border-[#333D35] pt-3">
               {myNeighborhood.name}, {myNeighborhood.city}
             </p>
           </div>
 
-          <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl p-6 text-white shadow-lg relative overflow-hidden">
-            <div className="absolute -right-4 -top-4 opacity-20">
-              <Leaf className="w-32 h-32" />
-            </div>
-            <p className="text-emerald-100 font-medium tracking-wide text-sm uppercase mb-1">
+          <div className="bg-[#232B25] border border-[#333D35] p-6 text-[#EBE7DF]">
+            <p className="text-xs font-medium text-[#9FA99D] mb-2">
               Total Impact Score
             </p>
-            <p className="text-4xl font-black">
+            <p className="font-serif text-4xl font-normal text-[#EBE7DF] tabular-nums">
               {myNeighborhood.totalScore.toLocaleString()}
             </p>
-            <p className="mt-4 text-emerald-50 text-sm">
-              Combined points from {myNeighborhood.residents} residents
+            <p className="mt-4 text-xs text-[#9FA99D] border-t border-[#333D35] pt-3">
+              Combined points from {myNeighborhood.residents} active residents
             </p>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl p-6 text-white shadow-lg relative overflow-hidden">
-            <div className="absolute -right-4 -top-4 opacity-20">
-              <Users className="w-32 h-32" />
-            </div>
-            <p className="text-blue-100 font-medium tracking-wide text-sm uppercase mb-1">
-              Collective Cleanups
+          <div className="bg-[#232B25] border border-[#333D35] p-6 text-[#EBE7DF]">
+            <p className="text-xs font-medium text-[#9FA99D] mb-2">
+              Verified Ward Pickups
             </p>
-            <p className="text-4xl font-black">
+            <p className="font-serif text-4xl font-normal text-[#EBE7DF] tabular-nums">
               {myNeighborhood.verifiedReports.toLocaleString()}
             </p>
-            <p className="mt-4 text-blue-50 text-sm">
-              Verified waste pickups completed
+            <p className="mt-4 text-xs text-[#9FA99D] border-t border-[#333D35] pt-3">
+              Cleanups logged and verified at dry collection centres
             </p>
           </div>
         </div>

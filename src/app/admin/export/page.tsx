@@ -181,83 +181,87 @@ export default function AdminExportPage() {
   const exportOptions = [
     {
       id: "reports" as ExportType,
-      title: "Waste Reports",
-      description: "Export all waste reports with location and status data",
+      title: "Waste Reports & Dispatches",
+      description: "Complete geo-referenced log including predicted stream, status, coordinates, and resolution times",
       icon: FileText,
       action: exportReports,
-      color: "text-blue-600",
+      accentColor: "#4A7A8C",
     },
     {
       id: "users" as ExportType,
-      title: "Users",
-      description: "Export all user profiles with points and activity stats",
+      title: "Participant Identity Registry",
+      description: "User profile roster, assigned RBAC roles, cumulative reputation score, and dispatch totals",
       icon: Users,
       action: exportUsers,
-      color: "text-green-600",
+      accentColor: "#5B7B54",
     },
     {
       id: "challenges" as ExportType,
-      title: "Challenges",
-      description: "Export all challenge definitions and their settings",
+      title: "Community Challenges",
+      description: "Configured neighborhood challenge schemas, incentive structures, and lifecycle timeframes",
       icon: Trophy,
       action: exportChallenges,
-      color: "text-amber-600",
+      accentColor: "#A89874",
     },
     {
       id: "badges" as ExportType,
-      title: "Badge Awards",
-      description: "Export all badge awards with user and date information",
+      title: "Accreditation & Badge Awards",
+      description: "Issued credentials, verification stamps, and chronological achievement grants",
       icon: FileSpreadsheet,
       action: exportBadges,
-      color: "text-purple-600",
+      accentColor: "#8A6D7C",
     },
   ];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight">Data Export</h2>
-        <p className="text-muted-foreground">
-          Export your data to CSV files for analysis
+    <div className="space-y-6 max-w-4xl">
+      <div className="pb-4 border-b border-[#333D35]">
+        <h1 className="font-serif text-3xl text-[#EBE7DF]">
+          Data Export & Compliance Manifests
+        </h1>
+        <p className="text-xs text-[#9FA99D] mt-1">
+          Generate delimited CSV datasets for external regulatory compliance, GIS mapping, and academic audits
         </p>
       </div>
 
       {/* Date Filters */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Date Range Filter</CardTitle>
-          <CardDescription>
-            Optional: Filter exports by date range (applies to Reports)
+      <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+        <CardHeader className="pb-3 border-b border-[#333D35]">
+          <CardTitle className="font-serif text-lg text-[#EBE7DF]">Chronological Window</CardTitle>
+          <CardDescription className="text-xs text-[#9FA99D]">
+            Optional filter applied to incident report timestamps
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="flex items-center gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="dateFrom">From</Label>
+        <CardContent className="pt-4">
+          <div className="flex flex-col sm:flex-row items-end gap-3">
+            <div className="space-y-1.5 flex-1 w-full">
+              <Label htmlFor="dateFrom" className="text-xs text-[#EBE7DF]">Start Date</Label>
               <Input
                 id="dateFrom"
                 type="date"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
+                className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9"
               />
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="dateTo">To</Label>
+            <div className="space-y-1.5 flex-1 w-full">
+              <Label htmlFor="dateTo" className="text-xs text-[#EBE7DF]">End Date</Label>
               <Input
                 id="dateTo"
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
+                className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9"
               />
             </div>
             {(dateFrom || dateTo) && (
               <Button
-                variant="ghost"
+                variant="outline"
                 onClick={() => {
                   setDateFrom("");
                   setDateTo("");
                 }}
-                className="mt-6"
+                className="bg-[#161D18] border-[#333D35] text-[#9FA99D] hover:text-[#EBE7DF] rounded-sm text-xs h-9"
               >
                 Clear
               </Button>
@@ -267,35 +271,37 @@ export default function AdminExportPage() {
       </Card>
 
       {/* Export Options Grid */}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         {exportOptions.map((option) => (
-          <Card key={option.id} className="hover:shadow-lg transition-shadow">
-            <CardHeader>
-              <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-lg bg-muted ${option.color}`}>
-                  <option.icon className="h-6 w-6" />
+          <Card key={option.id} className="bg-[#232B25] border-[#333D35] rounded-sm hover:border-[#9FA99D]/40 transition-colors flex flex-col justify-between">
+            <CardHeader className="pb-3 border-b border-[#333D35]">
+              <div className="flex items-start gap-3">
+                <div
+                  className="w-9 h-9 rounded-sm bg-[#161D18] border border-[#333D35] flex items-center justify-center shrink-0"
+                >
+                  <option.icon className="h-4 w-4" style={{ color: option.accentColor }} />
                 </div>
                 <div>
-                  <CardTitle className="text-lg">{option.title}</CardTitle>
-                  <CardDescription>{option.description}</CardDescription>
+                  <CardTitle className="font-serif text-lg text-[#EBE7DF]">{option.title}</CardTitle>
+                  <CardDescription className="text-xs text-[#9FA99D] mt-1">{option.description}</CardDescription>
                 </div>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-3">
               <Button
                 onClick={option.action}
                 disabled={isExporting !== null}
-                className="w-full"
+                className="w-full bg-[#EBE7DF] hover:bg-[#EBE7DF]/90 text-[#161D18] font-medium rounded-sm text-xs h-9"
               >
                 {isExporting === option.id ? (
                   <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Exporting...
+                    <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" />
+                    Generating CSV Dataset...
                   </>
                 ) : (
                   <>
-                    <Download className="h-4 w-4 mr-2" />
-                    Export to CSV
+                    <Download className="h-3.5 w-3.5 mr-2" />
+                    Download CSV Dataset
                   </>
                 )}
               </Button>

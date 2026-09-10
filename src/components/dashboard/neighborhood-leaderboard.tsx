@@ -2,7 +2,6 @@
 
 import { Trophy, TrendingUp, Users, Leaf, Medal } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 
 interface NeighborhoodData {
   id: string;
@@ -25,13 +24,13 @@ export function NeighborhoodLeaderboard({
   if (!data || data.length === 0) return null;
 
   return (
-    <Card className="border border-border/50 shadow-sm overflow-hidden">
+    <Card className="border border-[#333D35] bg-[#232B25] shadow-xl overflow-hidden">
       <CardContent className="p-0">
-        <div className="divide-y divide-border/50">
-          <div className="grid grid-cols-12 gap-4 p-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider bg-muted/30">
+        <div className="divide-y divide-[#333D35]/50">
+          <div className="grid grid-cols-12 gap-4 p-4 text-xs font-medium text-[#9FA99D] bg-[#19211B] border-b border-[#333D35]">
             <div className="col-span-1 text-center">Rank</div>
-            <div className="col-span-4 pl-2">Neighborhood</div>
-            <div className="col-span-3 justify-end flex">Impact Score</div>
+            <div className="col-span-4 pl-2">Ward / Neighborhood</div>
+            <div className="col-span-3 justify-end flex">Civic Impact</div>
             <div className="col-span-2 justify-end flex">Residents</div>
             <div className="col-span-2 justify-end flex pr-4">Reports</div>
           </div>
@@ -43,24 +42,26 @@ export function NeighborhoodLeaderboard({
             return (
               <div
                 key={neighborhood.id}
-                className={`grid grid-cols-12 gap-4 p-4 items-center transition-colors hover:bg-muted/40 ${isUserNh ? "bg-primary/5 dark:bg-primary/10" : ""}`}
+                className={`grid grid-cols-12 gap-4 p-4 items-center transition-colors hover:bg-[#161D18]/80 ${
+                  isUserNh ? "bg-[#161D18] border-l-2 border-[#EBE7DF]" : ""
+                }`}
               >
                 {/* Rank */}
                 <div className="col-span-1 flex justify-center">
                   {index === 0 ? (
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
-                      <Trophy className="w-4 h-4 text-white" />
+                    <div className="w-7 h-7 rounded bg-[#A89874]/20 border border-[#A89874]/40 flex items-center justify-center">
+                      <Trophy className="w-3.5 h-3.5 text-[#A89874]" />
                     </div>
                   ) : index === 1 ? (
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-300 to-slate-400 flex items-center justify-center shadow-md">
-                      <Medal className="w-4 h-4 text-white" />
+                    <div className="w-7 h-7 rounded bg-[#889098]/20 border border-[#889098]/40 flex items-center justify-center">
+                      <Medal className="w-3.5 h-3.5 text-[#889098]" />
                     </div>
                   ) : index === 2 ? (
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-400 to-orange-700 flex items-center justify-center shadow-md">
-                      <Medal className="w-4 h-4 text-white" />
+                    <div className="w-7 h-7 rounded bg-[#987352]/20 border border-[#987352]/40 flex items-center justify-center">
+                      <Medal className="w-3.5 h-3.5 text-[#987352]" />
                     </div>
                   ) : (
-                    <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-sm font-bold text-muted-foreground">
+                    <div className="w-7 h-7 flex items-center justify-center font-serif text-sm text-[#9FA99D]">
                       {index + 1}
                     </div>
                   )}
@@ -70,42 +71,35 @@ export function NeighborhoodLeaderboard({
                 <div className="col-span-4 pl-2 flex flex-col justify-center">
                   <div className="flex items-center gap-2">
                     <p
-                      className={`font-semibold ${isTop3 ? "text-foreground" : "text-muted-foreground"} ${isUserNh ? "text-primary" : ""}`}
+                      className={`text-sm font-medium ${
+                        isUserNh ? "text-[#EBE7DF]" : isTop3 ? "text-[#EBE7DF]" : "text-[#9FA99D]"
+                      }`}
                     >
                       {neighborhood.name}
                     </p>
                     {isUserNh && (
-                      <Badge
-                        variant="default"
-                        className="bg-primary/20 text-primary border-primary/30 text-[9px] px-1.5 py-0 h-4 min-w-[40px] flex items-center justify-center"
-                      >
-                        YOURS
-                      </Badge>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#232B25] border border-[#333D35] text-[#EBE7DF]">
+                        Your Ward
+                      </span>
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-[#9FA99D]">
                     {neighborhood.city}
                   </p>
                 </div>
 
                 {/* Impact Score */}
-                <div className="col-span-3 text-right font-black tracking-tight flex items-center justify-end gap-1.5">
+                <div className="col-span-3 text-right font-serif text-base text-[#EBE7DF] tracking-tight flex items-center justify-end gap-1.5 tabular-nums">
                   <TrendingUp
-                    className={`w-4 h-4 ${isTop3 ? "text-emerald-500" : "text-muted-foreground/50"}`}
+                    className="w-3.5 h-3.5 text-[#5B7B54]"
                   />
-                  <span
-                    className={
-                      isTop3
-                        ? "text-lg text-emerald-600 dark:text-emerald-400"
-                        : "text-foreground"
-                    }
-                  >
+                  <span>
                     {neighborhood.totalScore.toLocaleString()}
                   </span>
                 </div>
 
                 {/* Residents */}
-                <div className="col-span-2 text-right text-sm text-muted-foreground flex items-center justify-end gap-1">
+                <div className="col-span-2 text-right text-xs text-[#9FA99D] flex items-center justify-end gap-1 tabular-nums">
                   <Users className="w-3.5 h-3.5 opacity-50" />
                   {neighborhood.residents}
                 </div>

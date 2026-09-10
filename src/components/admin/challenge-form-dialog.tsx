@@ -56,8 +56,8 @@ export function ChallengeFormDialog() {
       });
     } else {
       toast({
-        title: "Success",
-        description: "Challenge created successfully!",
+        title: "Challenge Initiated",
+        description: "Community challenge created and queued.",
       });
       setOpen(false);
       // Reset form
@@ -78,83 +78,78 @@ export function ChallengeFormDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
-          <Plus className="h-4 w-4 mr-2" />
-          New Challenge
+        <Button className="bg-[#EBE7DF] hover:bg-[#EBE7DF]/90 text-[#161D18] font-medium rounded-sm text-xs h-9 px-3.5">
+          <Plus className="h-3.5 w-3.5 mr-1.5" />
+          Initiate Challenge
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] bg-[#232B25] border-[#333D35] text-[#EBE7DF] rounded-sm">
         <form onSubmit={handleSubmit}>
-          <DialogHeader>
-            <DialogTitle>Create New Challenge</DialogTitle>
-            <DialogDescription>
-              Set up a new community challenge. Fill in the details below.
+          <DialogHeader className="border-b border-[#333D35] pb-3">
+            <DialogTitle className="font-serif text-xl text-[#EBE7DF]">Design Community Challenge</DialogTitle>
+            <DialogDescription className="text-xs text-[#9FA99D]">
+              Configure participatory neighborhood targets, point rewards, and activation dates.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
-              <Label htmlFor="title">Challenge Title *</Label>
+          <div className="grid gap-3 py-3">
+            <div className="grid gap-1.5">
+              <Label htmlFor="title" className="text-xs text-[#EBE7DF]">Challenge Title *</Label>
               <Input
                 id="title"
-                placeholder="e.g., Plastic Free Week"
+                placeholder="e.g. Ward Polymer Divergence Drive"
                 value={formData.title}
                 onChange={(e) =>
                   setFormData({ ...formData, title: e.target.value })
                 }
                 required
+                className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9"
               />
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="description">Description</Label>
+            <div className="grid gap-1.5">
+              <Label htmlFor="description" className="text-xs text-[#EBE7DF]">Objective Description</Label>
               <Textarea
                 id="description"
-                placeholder="Describe what participants need to do..."
+                placeholder="Detail the behavioral criteria and eligible sorting actions..."
                 value={formData.description}
                 onChange={(e) =>
                   setFormData({ ...formData, description: e.target.value })
                 }
-                rows={3}
+                className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs min-h-[70px]"
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="targetCount">Target Count *</Label>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1.5">
+                <Label htmlFor="targetCount" className="text-xs text-[#EBE7DF]">Target Submissions *</Label>
                 <Input
                   id="targetCount"
                   type="number"
                   min="1"
-                  placeholder="10"
                   value={formData.targetCount}
                   onChange={(e) =>
                     setFormData({ ...formData, targetCount: e.target.value })
                   }
                   required
+                  className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9"
                 />
-                <p className="text-xs text-muted-foreground">
-                  Number of reports to complete
-                </p>
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="rewardPoints">Reward Points *</Label>
+              <div className="grid gap-1.5">
+                <Label htmlFor="rewardPoints" className="text-xs text-[#EBE7DF]">Incentive Points *</Label>
                 <Input
                   id="rewardPoints"
                   type="number"
-                  min="1"
-                  placeholder="50"
+                  min="0"
                   value={formData.rewardPoints}
                   onChange={(e) =>
                     setFormData({ ...formData, rewardPoints: e.target.value })
                   }
                   required
+                  className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9"
                 />
-                <p className="text-xs text-muted-foreground">
-                  Points awarded on completion
-                </p>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="startsAt">Start Date *</Label>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1.5">
+                <Label htmlFor="startsAt" className="text-xs text-[#EBE7DF]">Start Date *</Label>
                 <Input
                   id="startsAt"
                   type="date"
@@ -163,10 +158,11 @@ export function ChallengeFormDialog() {
                     setFormData({ ...formData, startsAt: e.target.value })
                   }
                   required
+                  className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9"
                 />
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="endsAt">End Date *</Label>
+              <div className="grid gap-1.5">
+                <Label htmlFor="endsAt" className="text-xs text-[#EBE7DF]">Conclusion Date *</Label>
                 <Input
                   id="endsAt"
                   type="date"
@@ -175,21 +171,33 @@ export function ChallengeFormDialog() {
                     setFormData({ ...formData, endsAt: e.target.value })
                   }
                   required
+                  className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9"
                 />
               </div>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="border-t border-[#333D35] pt-3">
             <Button
               type="button"
               variant="outline"
               onClick={() => setOpen(false)}
+              className="bg-[#161D18] border-[#333D35] text-[#9FA99D] hover:text-[#EBE7DF] rounded-sm text-xs h-9"
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isLoading || !formData.title}>
-              {isLoading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Create Challenge
+            <Button
+              type="submit"
+              disabled={isLoading}
+              className="bg-[#EBE7DF] hover:bg-[#EBE7DF]/90 text-[#161D18] font-medium rounded-sm text-xs h-9"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" />
+                  Publishing...
+                </>
+              ) : (
+                "Publish Challenge"
+              )}
             </Button>
           </DialogFooter>
         </form>

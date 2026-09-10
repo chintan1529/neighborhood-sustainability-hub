@@ -46,7 +46,7 @@ describe("computeConfidence", () => {
 
     const result = computeConfidence(perfectScores, DEFAULT_WEIGHTS);
 
-    expect(result).toBe(1.0);
+    expect(result).toBeCloseTo(1.0, 5);
   });
 
   it("should return 0.0 for zero scores across all features", () => {

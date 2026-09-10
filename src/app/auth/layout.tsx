@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Leaf, Recycle, MapPin, Trophy } from "lucide-react";
+import Image from "next/image";
+import { Camera, Route, Factory } from "lucide-react";
 
 export default function AuthLayout({
   children,
@@ -7,74 +8,109 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="container relative min-h-screen flex-col items-center justify-center grid lg:max-w-none lg:grid-cols-2 lg:px-0">
-      {/* Left Panel — Branding */}
-      <div className="relative hidden h-full flex-col bg-foreground p-10 text-background lg:flex dark:border-r overflow-hidden">
-        {/* Accent gradient overlay */}
-        <div
-          className="absolute inset-0 opacity-[0.08]"
-          style={{
-            background: "linear-gradient(135deg, hsl(158 64% 40%) 0%, transparent 50%, hsl(158 64% 40% / 0.3) 100%)",
-          }}
-        />
-        {/* Subtle dot pattern */}
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle, currentColor 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
-          }}
-        />
+    <div className="min-h-screen bg-[#161D18] text-[#EBE7DF] font-sans selection:bg-[#232B25] selection:text-[#EBE7DF] flex flex-col lg:grid lg:grid-cols-12">
+      {/* Left Panel — Editorial Documentary & Mission (lg+ screens) */}
+      <div className="relative hidden lg:flex lg:col-span-5 xl:col-span-5 flex-col justify-between p-12 bg-[#121714] border-r border-[#333D35]/60 overflow-hidden">
+        {/* Low-opacity documentary photography backdrop */}
+        <div className="absolute inset-0 z-0">
+          <Image
+            src="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=1600&q=80"
+            alt="Community waste management and recycling sorting"
+            fill
+            sizes="45vw"
+            className="object-cover opacity-20 filter saturate-50"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#121714] via-[#121714]/80 to-[#121714]/60" />
+        </div>
 
-        {/* Logo */}
-        <div className="relative z-20 flex items-center gap-2">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-accent/20 flex items-center justify-center">
-              <Leaf className="h-3.5 w-3.5 text-accent" />
-            </div>
-            <span className="font-semibold text-sm tracking-tight font-display">NHS</span>
+        {/* Top: Wordmark */}
+        <div className="relative z-10">
+          <Link
+            href="/"
+            className="group inline-flex flex-col focus:outline-none focus-visible:ring-1 focus-visible:ring-[#EBE7DF]"
+          >
+            <span className="font-serif text-xl tracking-tight text-[#EBE7DF]">
+              Neighborhood Sustainability Hub
+            </span>
+            <span className="text-[10px] tracking-widest text-[#9FA99D] uppercase">
+              Civic Waste Platform
+            </span>
           </Link>
         </div>
 
-        {/* Features List */}
-        <div className="relative z-20 mt-auto space-y-8">
-          <div className="space-y-5">
+        {/* Middle: Editorial Narrative & Stakeholder Triangle */}
+        <div className="relative z-10 my-auto py-12 space-y-8">
+          <div className="space-y-3">
+            <h2 className="font-serif text-3xl xl:text-4xl text-[#EBE7DF] leading-tight">
+              Hyperlocal waste stewardship, verified from street to sorter.
+            </h2>
+            <p className="text-sm text-[#9FA99D] leading-relaxed">
+              Every login connects directly to Bengaluru ward operations, empowering
+              citizens, informal collectors, and certified recyclers.
+            </p>
+          </div>
+
+          <div className="space-y-4 pt-2 border-t border-[#333D35]/60">
             {[
-              { icon: Recycle, label: "AI-powered waste classification" },
-              { icon: MapPin, label: "Location-based reporting" },
-              { icon: Trophy, label: "Gamified community engagement" },
+              {
+                icon: Camera,
+                title: "Residents",
+                desc: "Instant camera reporting & verified civic karma",
+              },
+              {
+                icon: Route,
+                title: "Collectors",
+                desc: "Algorithmic route dispatch & fair salvage pay",
+              },
+              {
+                icon: Factory,
+                title: "Recyclers",
+                desc: "Certified digital intake & open municipal traceability",
+              },
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.label} className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-accent/15 flex items-center justify-center">
-                    <Icon className="h-4 w-4 text-accent" />
+                <div key={item.title} className="flex items-start gap-3.5">
+                  <div className="w-8 h-8 rounded bg-[#19211B] border border-[#333D35] flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <Icon className="h-4 w-4 text-[#EBE7DF]" />
                   </div>
-                  <span className="text-sm text-background/70">
-                    {item.label}
-                  </span>
+                  <div className="text-xs">
+                    <div className="text-[#EBE7DF] font-medium">{item.title}</div>
+                    <div className="text-[#9FA99D]">{item.desc}</div>
+                  </div>
                 </div>
               );
             })}
           </div>
+        </div>
 
-          <blockquote className="border-l-2 border-accent/30 pl-4">
-            <p className="text-sm text-background/60 leading-relaxed italic">
-              &ldquo;This platform has completely transformed how our
-              neighborhood manages waste. The AI classification is like magic,
-              and earning rewards makes it fun!&rdquo;
+        {/* Bottom: Quiet Pull-quote */}
+        <div className="relative z-10 pt-6 border-t border-[#333D35]/50">
+          <blockquote className="space-y-2">
+            <p className="font-serif italic text-xs text-[#EBE7DF]/80 leading-relaxed">
+              “When waste collection is treated as shared civic infrastructure,
+              entire neighborhoods transform.”
             </p>
-            <footer className="text-xs text-background/40 mt-2">
-              — Community Member
+            <footer className="text-[11px] text-[#9FA99D]">
+              Bengaluru Civic Forum · BBMP Ward Network
             </footer>
           </blockquote>
         </div>
       </div>
 
-      {/* Right Panel — Form */}
-      <div className="lg:p-8 flex items-center justify-center p-6 lg:ml-auto w-full max-w-2xl">
-        <div className="mx-auto flex w-full flex-col justify-center space-y-6">
+      {/* Right Panel — Centered Form Container */}
+      <div className="flex-1 lg:col-span-7 xl:col-span-7 flex items-center justify-center p-6 sm:p-12 lg:p-16 relative">
+        {/* Subtle top bar for mobile back to home */}
+        <div className="lg:hidden absolute top-6 left-6">
+          <Link
+            href="/"
+            className="text-xs text-[#9FA99D] hover:text-[#EBE7DF] transition-colors"
+          >
+            ← Home
+          </Link>
+        </div>
+
+        <div className="w-full max-w-md my-auto">
           {children}
         </div>
       </div>

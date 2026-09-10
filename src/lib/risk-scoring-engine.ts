@@ -139,10 +139,12 @@ function computeScore(
   severitySum: number,
   hoursSinceLastReport: number,
 ): { score: number; level: RiskLevel; norms: Record<string, number> } {
-  const densityNorm = clamp(reportCount / 20, 0, 1);
-  const severityNorm = clamp(severitySum / (reportCount * 5), 0, 1);
-  const recencyNorm = Math.exp(-hoursSinceLastReport / 168); // 7-day decay
-  const unresolvedNorm = clamp(unresolvedCount / 10, 0, 1);
+  // Defensible non-linear saturation: eliminates hard-ceiling clipping and NaN errors on reportCount === 0
+  // Half-saturation point: 10 reports for density, 5 reports for unresolved backlog
+  const densityNorm = reportCount > 0 ? clamp(reportCount / (reportCount + 10), 0, 1) : 0;
+  const severityNorm = reportCount > 0 ? clamp(severitySum / (reportCount * 5), 0, 1) : 0;
+  const recencyNorm = Math.exp(-Math.max(0, hoursSinceLastReport) / 168); // 7-day exponential half-life decay
+  const unresolvedNorm = unresolvedCount > 0 ? clamp(unresolvedCount / (unresolvedCount + 5), 0, 1) : 0;
 
   const raw =
     config.weight_density * densityNorm +

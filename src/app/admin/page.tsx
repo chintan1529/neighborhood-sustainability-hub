@@ -6,16 +6,7 @@ import { RiskZonesWidget } from "@/components/dashboard/risk-zones-widget";
 
 export const dynamic = "force-dynamic";
 
-const CATEGORY_COLORS: Record<string, string> = {
-  plastic: "#3B82F6",
-  organic: "#10B981",
-  metal: "#6366F1",
-  paper: "#F59E0B",
-  cardboard: "#F97316",
-  glass: "#06B6D4",
-  mixed: "#8B5CF6",
-  hazardous: "#EF4444",
-};
+import { CATEGORY_COLORS } from "@/lib/design-tokens";
 
 export default async function AdminDashboard() {
   const supabase = await createClient();
@@ -62,31 +53,58 @@ export default async function AdminDashboard() {
     .order("risk_score", { ascending: false })
     .limit(3);
 
-  // ── Avg completion hours ──
-  const { data: completedData } = await admin
+  // ── 30-Day SLA & Resolution Audit (Eliminating Survivorship Bias) ──
+  const now = new Date();
+  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+  const { data: recentOperationalReports } = await admin
     .from("waste_reports")
-    .select("created_at, completed_at")
-    .eq("status", "completed")
-    .not("completed_at", "is", null)
-    .order("completed_at", { ascending: false })
-    .limit(100);
+    .select("created_at, completed_at, status")
+    .gte("created_at", thirtyDaysAgo.toISOString())
+    .neq("status", "cancelled");
 
   let avgCompletionHours = 0;
-  let slaComplianceRate = 0;
-  if (completedData && completedData.length > 0) {
-    const hours = completedData.map((r: any) => {
-      const diff =
-        new Date(r.completed_at).getTime() - new Date(r.created_at).getTime();
-      return diff / (1000 * 60 * 60);
-    });
-    avgCompletionHours =
-      Math.round((hours.reduce((a, b) => a + b, 0) / hours.length) * 10) / 10;
-    const withinSla = hours.filter((h) => h <= 24).length;
-    slaComplianceRate = Math.round((withinSla / hours.length) * 100);
+  let slaComplianceRate = 100;
+  if (recentOperationalReports && recentOperationalReports.length > 0) {
+    const completedDurations: number[] = [];
+    let compliantCount = 0;
+    let breachedCount = 0;
+
+    for (const r of recentOperationalReports) {
+      const createdTime = new Date(r.created_at).getTime();
+      if (r.status === "completed" && r.completed_at) {
+        const completedTime = new Date(r.completed_at).getTime();
+        // Guard against negative duration from clock drift or manual edits
+        const durationHours = Math.max(0, (completedTime - createdTime) / (1000 * 60 * 60));
+        completedDurations.push(durationHours);
+        if (durationHours <= 24) {
+          compliantCount++;
+        } else {
+          breachedCount++;
+        }
+      } else if (["pending", "assigned", "in_progress"].includes(r.status)) {
+        // Active unresolved ticket: if open > 24 hours, it has breached SLA
+        const ageHours = (now.getTime() - createdTime) / (1000 * 60 * 60);
+        if (ageHours > 24) {
+          breachedCount++;
+        }
+      }
+    }
+
+    if (completedDurations.length > 0) {
+      avgCompletionHours =
+        Math.round(
+          (completedDurations.reduce((a, b) => a + b, 0) /
+            completedDurations.length) *
+            10,
+        ) / 10;
+    }
+
+    const totalEvaluated = compliantCount + breachedCount;
+    slaComplianceRate =
+      totalEvaluated > 0 ? Math.round((compliantCount / totalEvaluated) * 100) : 100;
   }
 
   // ── Weekly trend ──
-  const now = new Date();
   const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
   const twoWeeksAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
 
@@ -282,13 +300,13 @@ export default async function AdminDashboard() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#333D35]">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Admin Dashboard
+          <h1 className="font-serif text-3xl text-[#EBE7DF]">
+            Administrative Operations
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Real-time operational overview
+          <p className="text-xs text-[#9FA99D] mt-1">
+            Real-time urban telemetry, dispatch throughput, and predictive convergence
           </p>
         </div>
         <RunPredictionButton />

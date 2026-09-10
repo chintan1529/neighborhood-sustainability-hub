@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { Bell, Check, Trash2, Settings } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Link from "next/link";
@@ -16,49 +15,49 @@ const TYPE_LABELS: Record<
   report_status: {
     label: "Report Updates",
     icon: "📋",
-    color: "bg-blue-100 text-blue-700",
+    color: "bg-[#161D18] border border-[#4A7A8C]/40 text-[#4A7A8C]",
   },
   message: {
     label: "Messages",
     icon: "💬",
-    color: "bg-green-100 text-green-700",
+    color: "bg-[#161D18] border border-[#5B7B54]/40 text-[#5B7B54]",
   },
   workshop: {
     label: "Workshops",
     icon: "📅",
-    color: "bg-purple-100 text-purple-700",
+    color: "bg-[#161D18] border border-[#8A6D7C]/40 text-[#8A6D7C]",
   },
   challenge: {
     label: "Challenges",
     icon: "🏆",
-    color: "bg-orange-100 text-orange-700",
+    color: "bg-[#161D18] border border-[#A89874]/40 text-[#A89874]",
   },
   points: {
     label: "Points",
     icon: "⭐",
-    color: "bg-yellow-100 text-yellow-700",
+    color: "bg-[#161D18] border border-[#A89874]/40 text-[#A89874]",
   },
-  badge: { label: "Badges", icon: "🏅", color: "bg-amber-100 text-amber-700" },
-  system: { label: "System", icon: "⚙️", color: "bg-gray-100 text-gray-700" },
+  badge: { label: "Badges", icon: "🏅", color: "bg-[#161D18] border border-[#A89874]/40 text-[#A89874]" },
+  system: { label: "System", icon: "⚙️", color: "bg-[#161D18] border border-[#333D35] text-[#9FA99D]" },
   new_offer: {
     label: "New Offer",
     icon: "🔔",
-    color: "bg-blue-100 text-blue-700",
+    color: "bg-[#161D18] border border-[#4A7A8C]/40 text-[#4A7A8C]",
   },
   offer_accepted: {
     label: "Offer Accepted",
     icon: "✅",
-    color: "bg-green-100 text-green-700",
+    color: "bg-[#161D18] border border-[#5B7B54]/40 text-[#5B7B54]",
   },
   pickup_scheduled: {
     label: "Pickup Scheduled",
     icon: "📅",
-    color: "bg-purple-100 text-purple-700",
+    color: "bg-[#161D18] border border-[#8A6D7C]/40 text-[#8A6D7C]",
   },
   transaction_completed: {
     label: "Transaction Completed",
     icon: "✅",
-    color: "bg-green-100 text-green-700",
+    color: "bg-[#161D18] border border-[#5B7B54]/40 text-[#5B7B54]",
   },
 };
 
@@ -174,12 +173,12 @@ async function NotificationsContent() {
 
   if (allNotifications.length === 0) {
     return (
-      <Card className="text-center py-16">
+      <Card className="text-center py-16 bg-[#232B25] border-[#333D35] rounded-sm">
         <CardContent>
-          <Bell className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-          <h3 className="text-lg font-medium mb-2">No notifications</h3>
-          <p className="text-muted-foreground">
-            You&apos;re all caught up! Check back later for updates.
+          <Bell className="h-10 w-10 mx-auto mb-4 text-[#9FA99D]" />
+          <h3 className="font-serif text-lg font-normal text-[#EBE7DF] mb-2">No notifications</h3>
+          <p className="text-sm text-[#9FA99D]">
+            You&apos;re all caught up! Check back later for system updates.
           </p>
         </CardContent>
       </Card>
@@ -190,23 +189,27 @@ async function NotificationsContent() {
     <div className="space-y-6">
       {/* Action Buttons */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Badge variant="outline">{unreadNotifications.length} unread</Badge>
-          <Badge variant="secondary">{allNotifications.length} total</Badge>
+        <div className="flex items-center gap-2 font-mono text-xs">
+          <span className="px-2 py-0.5 rounded-sm border border-[#4A7A8C]/40 bg-[#161D18] text-[#4A7A8C]">
+            {unreadNotifications.length} unread
+          </span>
+          <span className="px-2 py-0.5 rounded-sm border border-[#333D35] bg-[#161D18] text-[#9FA99D]">
+            {allNotifications.length} total
+          </span>
         </div>
         <div className="flex items-center gap-2">
           {unreadNotifications.length > 0 && (
             <form action={markAllAsRead}>
-              <Button type="submit" variant="outline" size="sm">
-                <Check className="h-4 w-4 mr-1" />
+              <Button type="submit" variant="outline" size="sm" className="bg-[#161D18] border-[#333D35] text-xs text-[#EBE7DF] hover:bg-[#232B25] rounded-sm">
+                <Check className="h-3.5 w-3.5 mr-1 text-[#9FA99D]" />
                 Mark all read
               </Button>
             </form>
           )}
           {readNotifications.length > 0 && (
             <form action={clearAllRead}>
-              <Button type="submit" variant="outline" size="sm">
-                <Trash2 className="h-4 w-4 mr-1" />
+              <Button type="submit" variant="outline" size="sm" className="bg-[#161D18] border-[#333D35] text-xs text-[#9FA99D] hover:text-[#EBE7DF] hover:bg-[#232B25] rounded-sm">
+                <Trash2 className="h-3.5 w-3.5 mr-1" />
                 Clear read
               </Button>
             </form>
@@ -216,9 +219,11 @@ async function NotificationsContent() {
 
       {/* Notifications Tabs */}
       <Tabs defaultValue="all">
-        <TabsList>
-          <TabsTrigger value="all">All ({allNotifications.length})</TabsTrigger>
-          <TabsTrigger value="unread">
+        <TabsList className="bg-[#161D18] border border-[#333D35] rounded-sm p-0.5">
+          <TabsTrigger value="all" className="rounded-sm text-xs data-[state=active]:bg-[#232B25] data-[state=active]:text-[#EBE7DF] text-[#9FA99D]">
+            All ({allNotifications.length})
+          </TabsTrigger>
+          <TabsTrigger value="unread" className="rounded-sm text-xs data-[state=active]:bg-[#232B25] data-[state=active]:text-[#EBE7DF] text-[#9FA99D]">
             Unread ({unreadNotifications.length})
           </TabsTrigger>
         </TabsList>
@@ -234,10 +239,10 @@ async function NotificationsContent() {
 
         <TabsContent value="unread" className="space-y-3 mt-4">
           {unreadNotifications.length === 0 ? (
-            <Card className="text-center py-8">
+            <Card className="text-center py-8 bg-[#232B25] border-[#333D35] rounded-sm">
               <CardContent>
-                <Check className="h-8 w-8 mx-auto mb-2 text-green-500" />
-                <p className="text-muted-foreground">All caught up!</p>
+                <Check className="h-6 w-6 mx-auto mb-2 text-[#5B7B54]" />
+                <p className="text-xs text-[#9FA99D]">All caught up!</p>
               </CardContent>
             </Card>
           ) : (
@@ -259,7 +264,11 @@ function NotificationCard({ notification }: { notification: Notification }) {
 
   return (
     <Card
-      className={`transition-colors ${!notification.is_read ? "border-primary/50 bg-primary/5" : ""}`}
+      className={`rounded-sm transition-colors ${
+        !notification.is_read
+          ? "border-[#4A7A8C]/40 bg-[#19211B]"
+          : "border-[#333D35] bg-[#232B25]"
+      }`}
     >
       <CardContent className="py-4">
         <div className="flex items-start gap-4">
@@ -267,31 +276,30 @@ function NotificationCard({ notification }: { notification: Notification }) {
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <Badge
-                  variant="secondary"
-                  className={`text-xs mb-2 ${typeInfo.color}`}
+                <span
+                  className={`inline-block text-[10px] font-mono px-2 py-0.5 rounded-sm mb-1.5 ${typeInfo.color}`}
                 >
                   {typeInfo.label}
-                </Badge>
+                </span>
                 <h4
-                  className={`font-medium ${!notification.is_read ? "" : "text-muted-foreground"}`}
+                  className={`text-sm ${!notification.is_read ? "font-medium text-[#EBE7DF]" : "text-[#9FA99D]"}`}
                 >
                   {notification.title}
                 </h4>
               </div>
-              <span className="text-xs text-muted-foreground whitespace-nowrap">
+              <span className="text-[11px] font-mono text-[#9FA99D] whitespace-nowrap">
                 {formatDate(notification.created_at)}
               </span>
             </div>
             {notification.body && (
-              <p className="text-sm text-muted-foreground mt-1">
+              <p className="text-xs text-[#9FA99D] mt-1 leading-relaxed">
                 {notification.body}
               </p>
             )}
             <div className="flex items-center gap-2 mt-3">
               {notification.action_url && (
                 <Link href={notification.action_url}>
-                  <Button size="sm" variant="outline">
+                  <Button size="sm" variant="outline" className="h-7 text-xs bg-[#161D18] border-[#333D35] text-[#EBE7DF] hover:bg-[#232B25] rounded-sm">
                     View Details
                   </Button>
                 </Link>
@@ -303,8 +311,8 @@ function NotificationCard({ notification }: { notification: Notification }) {
                     name="notificationId"
                     value={notification.id}
                   />
-                  <Button type="submit" size="sm" variant="ghost">
-                    <Check className="h-4 w-4 mr-1" />
+                  <Button type="submit" size="sm" variant="ghost" className="h-7 text-xs text-[#9FA99D] hover:text-[#EBE7DF] hover:bg-[#161D18]">
+                    <Check className="h-3.5 w-3.5 mr-1" />
                     Mark read
                   </Button>
                 </form>
@@ -319,9 +327,9 @@ function NotificationCard({ notification }: { notification: Notification }) {
                   type="submit"
                   size="sm"
                   variant="ghost"
-                  className="text-muted-foreground hover:text-destructive"
+                  className="h-7 w-7 p-0 text-[#9FA99D] hover:text-red-400 hover:bg-[#161D18]"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               </form>
             </div>
@@ -334,18 +342,18 @@ function NotificationCard({ notification }: { notification: Notification }) {
 
 export default function NotificationsPage() {
   return (
-    <div className="container mx-auto py-8 px-4 max-w-4xl">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between pb-2 border-b border-[#333D35]/50">
         <div>
-          <h1 className="text-3xl font-bold mb-2">Notifications</h1>
-          <p className="text-muted-foreground">
-            Stay updated on your reports, points, and community events.
+          <h1 className="font-serif text-3xl font-normal tracking-tight text-[#EBE7DF]">Notifications</h1>
+          <p className="text-sm text-[#9FA99D] mt-1">
+            Activity feed, status updates, and community alerts.
           </p>
         </div>
         <Link href="/resident/settings/notifications">
-          <Button variant="outline">
-            <Settings className="h-4 w-4 mr-2" />
+          <Button variant="outline" className="bg-[#161D18] border-[#333D35] text-xs text-[#EBE7DF] hover:bg-[#232B25] rounded-sm">
+            <Settings className="h-3.5 w-3.5 mr-2 text-[#9FA99D]" />
             Preferences
           </Button>
         </Link>
@@ -355,14 +363,14 @@ export default function NotificationsPage() {
         fallback={
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <Card key={i} className="animate-pulse">
+              <Card key={i} className="animate-pulse bg-[#232B25] border-[#333D35] rounded-sm">
                 <CardContent className="py-4">
                   <div className="flex items-start gap-4">
-                    <div className="h-8 w-8 bg-muted rounded-full" />
-                    <div className="flex-1">
-                      <div className="h-4 bg-muted rounded w-24 mb-2" />
-                      <div className="h-5 bg-muted rounded w-3/4 mb-2" />
-                      <div className="h-4 bg-muted rounded w-1/2" />
+                    <div className="h-8 w-8 bg-[#161D18] rounded-sm" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-3 bg-[#161D18] rounded w-24" />
+                      <div className="h-4 bg-[#161D18] rounded w-3/4" />
+                      <div className="h-3 bg-[#161D18] rounded w-1/2" />
                     </div>
                   </div>
                 </CardContent>

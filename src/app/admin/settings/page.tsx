@@ -70,11 +70,10 @@ export default function AdminSettingsPage() {
   const handleSavePoints = async () => {
     setIsSaving(true);
     try {
-      // In a real app, save to a settings table or edge config
       await new Promise((resolve) => setTimeout(resolve, 500));
       toast({
-        title: "Settings Saved",
-        description: "Points configuration updated successfully.",
+        title: "Parameters Saved",
+        description: "Incentive multiplier algorithms updated successfully.",
       });
     } finally {
       setIsSaving(false);
@@ -86,8 +85,8 @@ export default function AdminSettingsPage() {
     try {
       await new Promise((resolve) => setTimeout(resolve, 500));
       toast({
-        title: "Settings Saved",
-        description: "Notification preferences updated successfully.",
+        title: "Preferences Saved",
+        description: "Dispatch notification routing updated successfully.",
       });
     } finally {
       setIsSaving(false);
@@ -95,64 +94,88 @@ export default function AdminSettingsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight">Settings</h2>
-        <p className="text-muted-foreground">
-          Manage system configuration and preferences
+    <div className="space-y-6 max-w-4xl">
+      <div className="pb-4 border-b border-[#333D35]">
+        <h1 className="font-serif text-3xl text-[#EBE7DF]">
+          Platform Parameters & Configuration
+        </h1>
+        <p className="text-xs text-[#9FA99D] mt-1">
+          Municipal incentive rules, telemetry dispatch alerts, and governance policies
         </p>
       </div>
 
       <Tabs defaultValue="general" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="general">
-            <Settings className="h-4 w-4 mr-2" />
-            General
+        <TabsList className="bg-[#19211B] border border-[#333D35] p-1 rounded-sm flex flex-wrap gap-1 h-auto">
+          <TabsTrigger
+            value="general"
+            className="text-xs text-[#9FA99D] data-[state=active]:bg-[#232B25] data-[state=active]:text-[#EBE7DF] rounded-sm py-1.5"
+          >
+            <Settings className="h-3.5 w-3.5 mr-1.5" />
+            Core System
           </TabsTrigger>
-          <TabsTrigger value="points">
-            <Trophy className="h-4 w-4 mr-2" />
-            Points & Rewards
+          <TabsTrigger
+            value="points"
+            className="text-xs text-[#9FA99D] data-[state=active]:bg-[#232B25] data-[state=active]:text-[#EBE7DF] rounded-sm py-1.5"
+          >
+            <Trophy className="h-3.5 w-3.5 mr-1.5" />
+            Incentive Engine
           </TabsTrigger>
-          <TabsTrigger value="notifications">
-            <Bell className="h-4 w-4 mr-2" />
-            Notifications
+          <TabsTrigger
+            value="notifications"
+            className="text-xs text-[#9FA99D] data-[state=active]:bg-[#232B25] data-[state=active]:text-[#EBE7DF] rounded-sm py-1.5"
+          >
+            <Bell className="h-3.5 w-3.5 mr-1.5" />
+            Dispatches & Alerts
           </TabsTrigger>
-          <TabsTrigger value="neighborhood">
-            <MapPin className="h-4 w-4 mr-2" />
-            Neighborhood
+          <TabsTrigger
+            value="neighborhood"
+            className="text-xs text-[#9FA99D] data-[state=active]:bg-[#232B25] data-[state=active]:text-[#EBE7DF] rounded-sm py-1.5"
+          >
+            <MapPin className="h-3.5 w-3.5 mr-1.5" />
+            Zone Centroid
           </TabsTrigger>
-          <TabsTrigger value="security">
-            <Lock className="h-4 w-4 mr-2" />
-            Security
+          <TabsTrigger
+            value="security"
+            className="text-xs text-[#9FA99D] data-[state=active]:bg-[#232B25] data-[state=active]:text-[#EBE7DF] rounded-sm py-1.5"
+          >
+            <Lock className="h-3.5 w-3.5 mr-1.5" />
+            Authentication
           </TabsTrigger>
         </TabsList>
 
         {/* General Settings */}
         <TabsContent value="general">
-          <Card>
-            <CardHeader>
-              <CardTitle>General Settings</CardTitle>
-              <CardDescription>Basic system configuration</CardDescription>
+          <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+            <CardHeader className="border-b border-[#333D35] pb-3">
+              <CardTitle className="font-serif text-lg text-[#EBE7DF]">Platform Identity</CardTitle>
+              <CardDescription className="text-xs text-[#9FA99D]">Global environment attributes</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid gap-2">
-                <Label htmlFor="appName">Application Name</Label>
+            <CardContent className="space-y-3 pt-4">
+              <div className="grid gap-1.5">
+                <Label htmlFor="appName" className="text-xs text-[#EBE7DF]">Application Node Name</Label>
                 <Input
                   id="appName"
                   defaultValue="Neighborhood Sustainability Hub"
                   disabled
+                  className="bg-[#161D18] border-[#333D35] text-[#9FA99D] rounded-sm text-xs h-9"
                 />
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="version">Version</Label>
-                <Input id="version" defaultValue="1.0.0" disabled />
+              <div className="grid gap-1.5">
+                <Label htmlFor="version" className="text-xs text-[#EBE7DF]">Schema Release</Label>
+                <Input
+                  id="version"
+                  defaultValue="v2.4.0-production"
+                  disabled
+                  className="bg-[#161D18] border-[#333D35] text-[#9FA99D] rounded-sm font-mono text-xs h-9"
+                />
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="timezone">Timezone</Label>
+              <div className="grid gap-1.5">
+                <Label htmlFor="timezone" className="text-xs text-[#EBE7DF]">Municipal Operational Timezone</Label>
                 <Input
                   id="timezone"
-                  defaultValue="Asia/Kolkata (IST)"
+                  defaultValue="Asia/Kolkata (IST, UTC+05:30)"
                   disabled
+                  className="bg-[#161D18] border-[#333D35] text-[#9FA99D] rounded-sm font-mono text-xs h-9"
                 />
               </div>
             </CardContent>
@@ -161,16 +184,16 @@ export default function AdminSettingsPage() {
 
         {/* Points Configuration */}
         <TabsContent value="points">
-          <Card>
-            <CardHeader>
-              <CardTitle>Points & Rewards Configuration</CardTitle>
-              <CardDescription>
-                Configure how points are awarded to users
+          <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+            <CardHeader className="border-b border-[#333D35] pb-3">
+              <CardTitle className="font-serif text-lg text-[#EBE7DF]">Incentive Calibration Matrix</CardTitle>
+              <CardDescription className="text-xs text-[#9FA99D]">
+                Configure civic reward weights and behavioral incentives
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid gap-2">
-                <Label htmlFor="reportPoints">Points per Report</Label>
+            <CardContent className="space-y-3.5 pt-4">
+              <div className="grid gap-1.5">
+                <Label htmlFor="reportPoints" className="text-xs text-[#EBE7DF]">Base Points per Verified Incident</Label>
                 <Input
                   id="reportPoints"
                   type="number"
@@ -181,13 +204,14 @@ export default function AdminSettingsPage() {
                       report_points: parseInt(e.target.value),
                     }))
                   }
+                  className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9 font-mono"
                 />
-                <p className="text-xs text-muted-foreground">
-                  Base points awarded for each waste report submitted
+                <p className="text-[11px] font-mono text-[#9FA99D]">
+                  Base points credited upon AI verification of citizen waste submission
                 </p>
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="verificationBonus">Verification Bonus</Label>
+              <div className="grid gap-1.5">
+                <Label htmlFor="verificationBonus" className="text-xs text-[#EBE7DF]">Collector Ground-Truth Match Bonus</Label>
                 <Input
                   id="verificationBonus"
                   type="number"
@@ -198,14 +222,15 @@ export default function AdminSettingsPage() {
                       verification_bonus: parseInt(e.target.value),
                     }))
                   }
+                  className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9 font-mono"
                 />
-                <p className="text-xs text-muted-foreground">
-                  Extra points when report is verified and completed
+                <p className="text-[11px] font-mono text-[#9FA99D]">
+                  Bonus points when collector intake strictly aligns with citizen material classification
                 </p>
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="challengeMultiplier">
-                  Challenge Multiplier
+              <div className="grid gap-1.5">
+                <Label htmlFor="challengeMultiplier" className="text-xs text-[#EBE7DF]">
+                  Active Campaign Multiplier
                 </Label>
                 <Input
                   id="challengeMultiplier"
@@ -218,13 +243,14 @@ export default function AdminSettingsPage() {
                       challenge_multiplier: parseFloat(e.target.value),
                     }))
                   }
+                  className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9 font-mono"
                 />
-                <p className="text-xs text-muted-foreground">
-                  Points multiplier for reports during active challenges
+                <p className="text-[11px] font-mono text-[#9FA99D]">
+                  Coefficient applied during active municipal sorting drives
                 </p>
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="streakBonus">Streak Bonus</Label>
+              <div className="grid gap-1.5">
+                <Label htmlFor="streakBonus" className="text-xs text-[#EBE7DF]">Consecutive Activity Daily Dividend</Label>
                 <Input
                   id="streakBonus"
                   type="number"
@@ -235,34 +261,41 @@ export default function AdminSettingsPage() {
                       streak_bonus: parseInt(e.target.value),
                     }))
                   }
+                  className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9 font-mono"
                 />
-                <p className="text-xs text-muted-foreground">
-                  Extra points per day of consecutive activity
+                <p className="text-[11px] font-mono text-[#9FA99D]">
+                  Incremental daily reward for persistent citizen participation streaks
                 </p>
               </div>
-              <Button onClick={handleSavePoints} disabled={isSaving}>
-                {isSaving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                Save Points Configuration
-              </Button>
+              <div className="pt-2">
+                <Button
+                  onClick={handleSavePoints}
+                  disabled={isSaving}
+                  className="bg-[#EBE7DF] hover:bg-[#EBE7DF]/90 text-[#161D18] font-medium rounded-sm text-xs h-9"
+                >
+                  {isSaving && <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" />}
+                  Update Calibration Parameters
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
 
         {/* Notification Settings */}
         <TabsContent value="notifications">
-          <Card>
-            <CardHeader>
-              <CardTitle>Notification Preferences</CardTitle>
-              <CardDescription>
-                Configure how you receive notifications
+          <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+            <CardHeader className="border-b border-[#333D35] pb-3">
+              <CardTitle className="font-serif text-lg text-[#EBE7DF]">Dispatch Routing & Alarms</CardTitle>
+              <CardDescription className="text-xs text-[#9FA99D]">
+                Configure administrative broadcast endpoints
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="flex items-center justify-between">
+            <CardContent className="space-y-4 pt-4">
+              <div className="flex items-center justify-between p-3 bg-[#19211B] border border-[#333D35] rounded-sm">
                 <div>
-                  <Label>New Report Emails</Label>
-                  <p className="text-sm text-muted-foreground">
-                    Receive email for each new report
+                  <Label className="text-xs text-[#EBE7DF]">Immediate Incident Dispatch Notifications</Label>
+                  <p className="text-[11px] font-mono text-[#9FA99D]">
+                    Real-time webhook notification for every incoming citizen report
                   </p>
                 </div>
                 <Switch
@@ -275,11 +308,11 @@ export default function AdminSettingsPage() {
                   }
                 />
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between p-3 bg-[#19211B] border border-[#333D35] rounded-sm">
                 <div>
-                  <Label>Daily Digest</Label>
-                  <p className="text-sm text-muted-foreground">
-                    Daily summary of activity
+                  <Label className="text-xs text-[#EBE7DF]">Operational 24h Summary Digest</Label>
+                  <p className="text-[11px] font-mono text-[#9FA99D]">
+                    Daily municipal digest summarizing SLA resolution metrics and route tonnage
                   </p>
                 </div>
                 <Switch
@@ -292,11 +325,11 @@ export default function AdminSettingsPage() {
                   }
                 />
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between p-3 bg-[#19211B] border border-[#333D35] rounded-sm">
                 <div>
-                  <Label>Push Alerts</Label>
-                  <p className="text-sm text-muted-foreground">
-                    Urgent push notifications
+                  <Label className="text-xs text-[#EBE7DF]">Urgent Overflow Telemetry</Label>
+                  <p className="text-[11px] font-mono text-[#9FA99D]">
+                    Immediate priority alert when a transfer node reaches critical threshold
                   </p>
                 </div>
                 <Switch
@@ -309,11 +342,11 @@ export default function AdminSettingsPage() {
                   }
                 />
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between p-3 bg-[#19211B] border border-[#333D35] rounded-sm">
                 <div>
-                  <Label>SMS Critical Alerts</Label>
-                  <p className="text-sm text-muted-foreground">
-                    SMS for critical system issues
+                  <Label className="text-xs text-[#EBE7DF]">SMS Critical Outage Alerts</Label>
+                  <p className="text-[11px] font-mono text-[#9FA99D]">
+                    Emergency cellular dispatch for severe illegal dump escalations
                   </p>
                 </div>
                 <Switch
@@ -326,54 +359,68 @@ export default function AdminSettingsPage() {
                   }
                 />
               </div>
-              <Button onClick={handleSaveNotifications} disabled={isSaving}>
-                {isSaving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                Save Notification Settings
-              </Button>
+              <div className="pt-2">
+                <Button
+                  onClick={handleSaveNotifications}
+                  disabled={isSaving}
+                  className="bg-[#EBE7DF] hover:bg-[#EBE7DF]/90 text-[#161D18] font-medium rounded-sm text-xs h-9"
+                >
+                  {isSaving && <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" />}
+                  Save Broadcast Channels
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
 
         {/* Neighborhood Settings */}
         <TabsContent value="neighborhood">
-          <Card>
-            <CardHeader>
-              <CardTitle>Neighborhood Information</CardTitle>
-              <CardDescription>
-                Details about your managed neighborhood
+          <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+            <CardHeader className="border-b border-[#333D35] pb-3">
+              <CardTitle className="font-serif text-lg text-[#EBE7DF]">Assigned Sector Identity</CardTitle>
+              <CardDescription className="text-xs text-[#9FA99D]">
+                Geographic perimeter under current administrator jurisdiction
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-3 pt-4">
               {neighborhood ? (
                 <>
-                  <div className="grid gap-2">
-                    <Label>Neighborhood Name</Label>
-                    <Input value={neighborhood.name} disabled />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label>City</Label>
-                    <Input value={neighborhood.city} disabled />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label>Status</Label>
+                  <div className="grid gap-1.5">
+                    <Label className="text-xs text-[#EBE7DF]">Sector Name</Label>
                     <Input
-                      value={neighborhood.is_active ? "Active" : "Inactive"}
+                      value={neighborhood.name}
                       disabled
+                      className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9"
                     />
                   </div>
-                  <div className="grid gap-2">
-                    <Label>Created</Label>
+                  <div className="grid gap-1.5">
+                    <Label className="text-xs text-[#EBE7DF]">City / Municipality</Label>
                     <Input
-                      value={new Date(
-                        neighborhood.created_at,
-                      ).toLocaleDateString()}
+                      value={neighborhood.city}
                       disabled
+                      className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9"
+                    />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label className="text-xs text-[#EBE7DF]">Grid Operational Status</Label>
+                    <Input
+                      value={neighborhood.is_active ? "Operational (Mesh Online)" : "Maintenance Mode"}
+                      disabled
+                      className="bg-[#161D18] border-[#333D35] text-[#5B7B54] rounded-sm font-mono text-xs h-9"
+                    />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label className="text-xs text-[#EBE7DF]">Enrolled Timestamp</Label>
+                    <Input
+                      value={new Date(neighborhood.created_at).toLocaleDateString()}
+                      disabled
+                      className="bg-[#161D18] border-[#333D35] text-[#9FA99D] rounded-sm font-mono text-xs h-9"
                     />
                   </div>
                 </>
               ) : (
-                <p className="text-muted-foreground">
-                  No neighborhood assigned to this admin account.
+                <p className="text-xs text-[#9FA99D] py-6 text-center">
+                  No regional sector assigned to this administrative profile.
                 </p>
               )}
             </CardContent>

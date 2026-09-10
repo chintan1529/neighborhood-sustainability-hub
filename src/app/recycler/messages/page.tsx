@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { MessageSquare, Search, FileText, HelpCircle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
@@ -16,14 +15,14 @@ const TYPE_CONFIG: Record<
   direct: {
     label: "Direct Message",
     icon: MessageSquare,
-    color: "text-blue-500",
+    color: "text-[#4A7A8C]",
   },
   report: {
     label: "Report Discussion",
     icon: FileText,
-    color: "text-green-500",
+    color: "text-[#5B7B54]",
   },
-  support: { label: "Support", icon: HelpCircle, color: "text-purple-500" },
+  support: { label: "Support", icon: HelpCircle, color: "text-[#A89874]" },
 };
 
 function formatTimeAgo(dateString: string): string {
@@ -76,16 +75,17 @@ async function ConversationsContent() {
 
   if (!user) {
     return (
-      <Card className="text-center py-10">
+      <Card className="text-center py-10 bg-[#232B25] border-[#333D35]">
         <CardContent>
-          <p className="text-muted-foreground">
-            Please log in to view messages.
+          <p className="text-xs text-[#9FA99D]">
+            Please authenticate to view dispatches.
           </p>
         </CardContent>
       </Card>
     );
   }
 
+  // Get all conversations the user is part of
   const { data: participations, error: partError } = await (
     supabase.from("conversation_participants") as any
   )
@@ -95,101 +95,100 @@ async function ConversationsContent() {
   if (partError) {
     console.error("Error fetching conversations:", partError);
     return (
-      <Card className="text-center py-10">
+      <Card className="text-center py-10 bg-[#232B25] border-[#333D35]">
         <CardContent>
-          <p className="text-muted-foreground">Unable to load messages.</p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const conversations: ConversationPreview[] = [];
-
-  for (const participation of participations || []) {
-    const { data: conv } = await (supabase.from("conversations") as any)
-      .select("id, type, title, last_message_at")
-      .eq("id", participation.conversation_id)
-      .single();
-
-    if (!conv) continue;
-
-    const { data: otherParticipantsData } = await (
-      supabase.from("conversation_participants") as any
-    )
-      .select("user_id")
-      .eq("conversation_id", conv.id)
-      .neq("user_id", user.id)
-      .limit(1);
-
-    let otherParticipant = null;
-    if (otherParticipantsData?.[0]) {
-      const { data: profileData } = await supabase
-        .from("profiles")
-        .select("id, full_name, avatar_url")
-        .eq("id", otherParticipantsData[0].user_id)
-        .single();
-
-      if (profileData) {
-        otherParticipant = {
-          id: profileData.id,
-          full_name: profileData.full_name,
-          avatar_url: profileData.avatar_url,
-        };
-      }
-    }
-
-    const { data: lastMessages } = await (supabase.from("messages") as any)
-      .select("content, sender_id")
-      .eq("conversation_id", conv.id)
-      .order("created_at", { ascending: false })
-      .limit(1);
-
-    const lastMessage = lastMessages?.[0] || null;
-
-    const { count: unreadCount } = await (supabase.from("messages") as any)
-      .select("id", { count: "exact" })
-      .eq("conversation_id", conv.id)
-      .gt("created_at", participation.last_read_at || "1970-01-01");
-
-    conversations.push({
-      id: conv.id,
-      type: conv.type as ConversationType,
-      title: conv.title,
-      last_message_at: conv.last_message_at,
-      other_participant: otherParticipant,
-      last_message: lastMessage,
-      unread_count: unreadCount || 0,
-    });
-  }
-
-  conversations.sort(
-    (a, b) =>
-      new Date(b.last_message_at).getTime() -
-      new Date(a.last_message_at).getTime(),
-  );
-
-  if (conversations.length === 0) {
-    return (
-      <Card className="text-center py-16">
-        <CardContent>
-          <MessageSquare className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-          <h3 className="text-lg font-medium mb-2">No messages yet</h3>
-          <p className="text-muted-foreground mb-4">
-            Click &quot;New Chat&quot; to start a conversation with a resident
-            or admin.
+          <p className="text-xs text-[#9FA99D]">
+            Error loading communications.
           </p>
         </CardContent>
       </Card>
     );
   }
 
+  if (!participations || participations.length === 0) {
+    return (
+      <div className="text-center py-12 border border-[#333D35] bg-[#232B25]">
+        <MessageSquare className="h-8 w-8 text-[#9FA99D] mx-auto mb-2 opacity-50" />
+        <p className="font-serif text-base text-[#EBE7DF]">No Message Threads Yet</p>
+        <p className="text-xs text-[#9FA99D] mt-1">
+          Direct dialogue channels with logistics partners, collectors, and hub administrators will appear here.
+        </p>
+      </div>
+    );
+  }
+
+  const conversationIds = participations.map(
+    (p: { conversation_id: string }) => p.conversation_id,
+  );
+
+  // Fetch conversations details
+  const { data: conversations } = await (
+    supabase.from("conversations") as any
+  )
+    .select("id, type, title, last_message_at")
+    .in("id", conversationIds)
+    .order("last_message_at", { ascending: false });
+
+  if (!conversations || conversations.length === 0) {
+    return (
+      <div className="text-center py-12 border border-[#333D35] bg-[#232B25]">
+        <p className="text-xs text-[#9FA99D]">No active conversations found.</p>
+      </div>
+    );
+  }
+
+  // Fetch other participants for each conversation
+  const { data: allParticipants } = await (
+    supabase.from("conversation_participants") as any
+  )
+    .select("conversation_id, user_id, profiles(id, full_name, avatar_url)")
+    .in("conversation_id", conversationIds)
+    .neq("user_id", user.id);
+
+  // Fetch last message for each conversation
+  const previews: ConversationPreview[] = await Promise.all(
+    conversations.map(async (conv: any) => {
+      const { data: lastMsg } = await (supabase.from("messages") as any)
+        .select("content, sender_id")
+        .eq("conversation_id", conv.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .single();
+
+      const otherPart = allParticipants?.find(
+        (p: any) => p.conversation_id === conv.id,
+      );
+
+      const userPart = participations.find(
+        (p: any) => p.conversation_id === conv.id,
+      );
+      const lastReadAt = userPart?.last_read_at || "1970-01-01";
+
+      const { count } = await (supabase.from("messages") as any)
+        .select("*", { count: "exact", head: true })
+        .eq("conversation_id", conv.id)
+        .gt("created_at", lastReadAt)
+        .neq("sender_id", user.id);
+
+      return {
+        id: conv.id,
+        type: conv.type,
+        title: conv.title,
+        last_message_at: conv.last_message_at,
+        other_participant: otherPart?.profiles || null,
+        last_message: lastMsg || null,
+        unread_count: count || 0,
+      };
+    }),
+  );
+
   return (
     <div className="space-y-2">
-      {conversations.map((conv) => {
-        const typeConfig = TYPE_CONFIG[conv.type];
+      {previews.map((conv) => {
+        const typeConfig = TYPE_CONFIG[conv.type] || TYPE_CONFIG.direct;
         const displayName =
           conv.type === "direct"
-            ? conv.other_participant?.full_name || "Unknown User"
+            ? conv.other_participant?.full_name || "Facility Partner"
             : conv.title || `${typeConfig.label}`;
 
         return (
@@ -199,15 +198,17 @@ async function ConversationsContent() {
             className="block"
           >
             <Card
-              className={`transition-colors hover:bg-muted/50 ${conv.unread_count > 0 ? "border-primary/50 bg-primary/5" : ""}`}
+              className={`bg-[#232B25] border-[#333D35] rounded-sm hover:border-[#9FA99D]/40 transition-colors ${
+                conv.unread_count > 0 ? "border-[#4A7A8C]/50 bg-[#19211B]" : ""
+              }`}
             >
-              <CardContent className="py-3">
+              <CardContent className="py-3 px-4">
                 <div className="flex items-center gap-3">
-                  <Avatar className="h-12 w-12">
+                  <Avatar className="h-10 w-10 border border-[#333D35] rounded-sm">
                     <AvatarImage
                       src={conv.other_participant?.avatar_url || undefined}
                     />
-                    <AvatarFallback className="bg-primary/10 text-primary">
+                    <AvatarFallback className="bg-[#161D18] text-[#EBE7DF] rounded-sm text-xs">
                       {conv.type === "direct"
                         ? getInitials(conv.other_participant?.full_name || null)
                         : typeConfig.icon === FileText
@@ -219,33 +220,36 @@ async function ConversationsContent() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <h4
-                          className={`font-medium truncate ${conv.unread_count > 0 ? "text-foreground" : "text-muted-foreground"}`}
+                          className={`text-sm truncate ${
+                            conv.unread_count > 0 ? "font-medium text-[#EBE7DF]" : "text-[#9FA99D]"
+                          }`}
                         >
                           {displayName}
                         </h4>
                         {conv.type !== "direct" && (
-                          <Badge
-                            variant="outline"
-                            className={`text-xs ${typeConfig.color}`}
+                          <span
+                            className={`text-[10px] font-mono px-1.5 py-0.5 rounded-sm border border-[#333D35] bg-[#161D18] ${typeConfig.color}`}
                           >
                             {typeConfig.label}
-                          </Badge>
+                          </span>
                         )}
                       </div>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-[11px] font-mono text-[#9FA99D]">
                         {formatTimeAgo(conv.last_message_at)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between mt-1">
                       <p
-                        className={`text-sm truncate ${conv.unread_count > 0 ? "text-foreground" : "text-muted-foreground"}`}
+                        className={`text-xs truncate ${
+                          conv.unread_count > 0 ? "text-[#EBE7DF]" : "text-[#9FA99D]"
+                        }`}
                       >
                         {conv.last_message?.content || "No messages yet"}
                       </p>
                       {conv.unread_count > 0 && (
-                        <Badge className="ml-2 bg-primary text-primary-foreground text-xs h-5 min-w-5 flex items-center justify-center">
+                        <span className="ml-2 bg-[#161D18] text-[#5B7B54] border border-[#5B7B54]/40 text-[10px] font-mono h-4 min-w-4 px-1 rounded-sm flex items-center justify-center">
                           {conv.unread_count > 9 ? "9+" : conv.unread_count}
-                        </Badge>
+                        </span>
                       )}
                     </div>
                   </div>
@@ -261,33 +265,41 @@ async function ConversationsContent() {
 
 export default function RecyclerMessagesPage() {
   return (
-    <div className="container mx-auto py-8 px-4 max-w-3xl">
-      <div className="flex items-center justify-between mb-6">
+    <div className="space-y-6 max-w-4xl">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#333D35]">
         <div>
-          <h1 className="text-3xl font-bold mb-2">Messages</h1>
-          <p className="text-muted-foreground">
-            Chat with residents and admins about marketplace listings.
+          <h1 className="font-serif text-3xl text-[#EBE7DF]">
+            Communications
+          </h1>
+          <p className="text-xs text-[#9FA99D] mt-1">
+            Direct dialogue channels with logistics partners, collectors, and hub administrators
           </p>
         </div>
         <NewConversationDialog basePath="/recycler/messages" />
       </div>
 
-      <div className="relative mb-6">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input placeholder="Search messages..." className="pl-10" disabled />
+      {/* Search */}
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#9FA99D]" />
+        <Input
+          placeholder="Search communications..."
+          className="pl-9 bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm placeholder:text-[#9FA99D]/60 focus-visible:ring-1 focus-visible:ring-[#9FA99D] h-9 text-xs"
+          disabled
+        />
       </div>
 
       <Suspense
         fallback={
           <div className="space-y-2">
             {[1, 2, 3].map((i) => (
-              <Card key={i} className="animate-pulse">
-                <CardContent className="py-3">
+              <Card key={i} className="animate-pulse bg-[#232B25] border-[#333D35] rounded-sm">
+                <CardContent className="py-3 px-4">
                   <div className="flex items-center gap-3">
-                    <div className="h-12 w-12 bg-muted rounded-full" />
-                    <div className="flex-1">
-                      <div className="h-4 bg-muted rounded w-32 mb-2" />
-                      <div className="h-3 bg-muted rounded w-48" />
+                    <div className="h-10 w-10 bg-[#161D18] rounded-sm" />
+                    <div className="flex-1 space-y-1.5">
+                      <div className="h-3.5 bg-[#161D18] rounded w-32" />
+                      <div className="h-3 bg-[#161D18] rounded w-48" />
                     </div>
                   </div>
                 </CardContent>

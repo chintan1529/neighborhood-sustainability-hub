@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import {
   Sparkles,
   Lightbulb,
@@ -66,12 +65,12 @@ export function WasteInsightCard() {
 
   if (loading) {
     return (
-      <Card>
+      <Card className="bg-[#232B25] border-[#333D35]">
         <CardContent className="py-6">
           <div className="space-y-3">
-            <Skeleton className="h-4 w-48" />
-            <Skeleton className="h-3 w-full" />
-            <Skeleton className="h-3 w-3/4" />
+            <Skeleton className="h-4 w-48 bg-[#161D18]" />
+            <Skeleton className="h-3 w-full bg-[#161D18]" />
+            <Skeleton className="h-3 w-3/4 bg-[#161D18]" />
           </div>
         </CardContent>
       </Card>
@@ -83,21 +82,21 @@ export function WasteInsightCard() {
   }
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-start justify-between pb-3">
+    <Card className="bg-[#232B25] border-[#333D35]">
+      <CardHeader className="flex flex-row items-start justify-between pb-3 border-b border-[#333D35]">
         <div className="flex items-center gap-2.5">
-          <Sparkles className="h-4 w-4 text-muted-foreground" />
+          <Sparkles className="h-4 w-4 text-[#9FA99D]" />
           <div>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-[#EBE7DF] font-serif text-lg font-normal">
               {insight.title}
-              <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+              <span className="text-[10px] px-1.5 py-0 rounded border border-[#333D35] bg-[#161D18] text-[#9FA99D]">
                 AI
-              </Badge>
+              </span>
             </CardTitle>
             {insight.category_focus && (
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-xs text-[#9FA99D] mt-0.5">
                 Focus: {CATEGORY_EMOJIS[insight.category_focus] || "📊"}{" "}
-                {insight.category_focus}
+                <span className="capitalize">{insight.category_focus}</span>
               </p>
             )}
           </div>
@@ -105,7 +104,7 @@ export function WasteInsightCard() {
         <Button
           variant="ghost"
           size="icon"
-          className="h-7 w-7"
+          className="h-7 w-7 text-[#9FA99D] hover:text-[#EBE7DF] hover:bg-[#161D18]"
           onClick={fetchInsight}
           disabled={loading}
         >
@@ -113,25 +112,25 @@ export function WasteInsightCard() {
         </Button>
       </CardHeader>
 
-      <CardContent>
-        <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+      <CardContent className="pt-4">
+        <p className="text-sm text-[#9FA99D] leading-relaxed mb-4">
           {insight.message}
         </p>
 
         {/* Trend mini-bar */}
         {insight.trend && (
-          <div className="flex items-center gap-2 mb-4 p-2.5 rounded-lg bg-muted/50 border border-border">
-            <TrendingUp className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+          <div className="flex items-center gap-2 mb-4 p-2.5 rounded-sm bg-[#161D18] border border-[#333D35]">
+            <TrendingUp className="h-3.5 w-3.5 text-[#9FA99D] flex-shrink-0" />
             <div className="flex gap-1.5 flex-1 flex-wrap">
               {Object.entries(insight.trend.breakdown).map(([cat, count]) => (
                 <div
                   key={cat}
-                  className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-background text-[11px] font-medium"
+                  className="flex items-center gap-1 px-2 py-0.5 rounded-sm bg-[#232B25] border border-[#333D35] text-[11px] font-medium text-[#EBE7DF]"
                   title={`${cat}: ${count} reports`}
                 >
                   <span>{CATEGORY_EMOJIS[cat] || "📊"}</span>
                   <span className="capitalize">{cat}</span>
-                  <span className="text-muted-foreground">({count})</span>
+                  <span className="text-[#9FA99D]">({count})</span>
                 </div>
               ))}
             </div>
@@ -139,14 +138,14 @@ export function WasteInsightCard() {
         )}
 
         {/* Tips */}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           {insight.tips.map((tip, i) => (
             <div
               key={i}
-              className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-muted/50 transition-colors duration-150"
+              className="flex items-start gap-2.5 p-2 rounded-sm hover:bg-[#161D18]/50 transition-colors duration-150"
             >
-              <Lightbulb className="h-3.5 w-3.5 text-amber-500 flex-shrink-0 mt-0.5" />
-              <p className="text-xs leading-relaxed text-muted-foreground">
+              <Lightbulb className="h-3.5 w-3.5 text-[#A89874] flex-shrink-0 mt-0.5" />
+              <p className="text-xs leading-relaxed text-[#9FA99D]">
                 {tip}
               </p>
             </div>

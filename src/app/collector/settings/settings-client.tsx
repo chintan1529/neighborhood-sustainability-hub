@@ -1,14 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
@@ -63,13 +55,13 @@ export function SettingsPageClient({
       if (error) throw error;
 
       toast({
-        title: "Settings Saved",
-        description: "Your preferences have been updated successfully.",
+        title: "Preferences Synchronized",
+        description: "Your collector configuration and alerts have been updated.",
       });
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Save Failed",
+        title: "Sync Failed",
         description: error.message,
       });
     } finally {
@@ -78,52 +70,54 @@ export function SettingsPageClient({
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight">Settings</h2>
-        <p className="text-muted-foreground">
-          Manage your collector preferences
+    <div className="space-y-8">
+      <div className="border-b border-[#333D35] pb-5">
+        <h2 className="font-serif text-3xl text-[#EBE7DF]">Collector Preferences</h2>
+        <p className="text-xs text-[#9FA99D] mt-1">
+          Configure real-time dispatch availability and outbound telemetry notifications
         </p>
       </div>
 
       <div className="grid gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Availability</CardTitle>
-            <CardDescription>
-              Control whether you appear as available for new pickup assignments
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <Label htmlFor="available">Available for Pickups</Label>
-                <p className="text-sm text-muted-foreground">
-                  When enabled, you can receive and claim new pickup requests
-                </p>
-              </div>
-              <Switch
-                id="available"
-                checked={isAvailable}
-                onCheckedChange={setIsAvailable}
-              />
+        <div className="bg-[#232B25] border border-[#333D35] p-6 space-y-4">
+          <div>
+            <h3 className="font-serif text-lg text-[#EBE7DF]">Dispatch Availability</h3>
+            <p className="text-xs text-[#9FA99D] mt-0.5">
+              Control your visibility in the algorithmic matching pool
+            </p>
+          </div>
+          <div className="flex items-center justify-between pt-3 border-t border-[#333D35]">
+            <div className="space-y-0.5">
+              <Label htmlFor="available" className="text-sm text-[#EBE7DF]">
+                Active on Pickup Network
+              </Label>
+              <p className="text-xs text-[#9FA99D]">
+                When enabled, nearby unassigned requests can route to your terminal
+              </p>
             </div>
-          </CardContent>
-        </Card>
+            <Switch
+              id="available"
+              checked={isAvailable}
+              onCheckedChange={setIsAvailable}
+            />
+          </div>
+        </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Notifications</CardTitle>
-            <CardDescription>
-              Choose how you want to be notified about new pickups and updates
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <div className="bg-[#232B25] border border-[#333D35] p-6 space-y-4">
+          <div>
+            <h3 className="font-serif text-lg text-[#EBE7DF]">Outbound Alerts</h3>
+            <p className="text-xs text-[#9FA99D] mt-0.5">
+              Select channels for urgent SLA warnings and high-priority listings
+            </p>
+          </div>
+          <div className="space-y-4 pt-3 border-t border-[#333D35]">
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label htmlFor="email-notifs">Email Notifications</Label>
-                <p className="text-sm text-muted-foreground">
-                  Receive email alerts for new pickup requests
+                <Label htmlFor="email-notifs" className="text-sm text-[#EBE7DF]">
+                  Email Dispatch Summaries
+                </Label>
+                <p className="text-xs text-[#9FA99D]">
+                  Daily log and end-of-shift manifest reconciliations
                 </p>
               </div>
               <Switch
@@ -132,11 +126,13 @@ export function SettingsPageClient({
                 onCheckedChange={setEmailNotifs}
               />
             </div>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between pt-3 border-t border-[#333D35]">
               <div className="space-y-0.5">
-                <Label htmlFor="push-notifs">Push Notifications</Label>
-                <p className="text-sm text-muted-foreground">
-                  Receive push notifications on your device
+                <Label htmlFor="push-notifs" className="text-sm text-[#EBE7DF]">
+                  Push Notifications
+                </Label>
+                <p className="text-xs text-[#9FA99D]">
+                  Immediate mobile device pings when high-tier reports emerge
                 </p>
               </div>
               <Switch
@@ -145,11 +141,13 @@ export function SettingsPageClient({
                 onCheckedChange={setPushNotifs}
               />
             </div>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between pt-3 border-t border-[#333D35]">
               <div className="space-y-0.5">
-                <Label htmlFor="sms-notifs">SMS Notifications</Label>
-                <p className="text-sm text-muted-foreground">
-                  Receive text messages for urgent updates
+                <Label htmlFor="sms-notifs" className="text-sm text-[#EBE7DF]">
+                  SMS Urgent Dispatch
+                </Label>
+                <p className="text-xs text-[#9FA99D]">
+                  Critical SMS alerts when hazardous or SLA-breaching waste is detected
                 </p>
               </div>
               <Switch
@@ -158,17 +156,19 @@ export function SettingsPageClient({
                 onCheckedChange={setSmsNotifs}
               />
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
-        <Button
-          onClick={handleSave}
-          disabled={isSaving}
-          className="w-full md:w-auto"
-        >
-          {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Save Settings
-        </Button>
+        <div>
+          <button
+            onClick={handleSave}
+            disabled={isSaving}
+            className="inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-medium bg-[#EBE7DF] text-[#161D18] hover:bg-[#DCD7CD] transition-colors disabled:opacity-50"
+          >
+            {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
+            Save Configuration
+          </button>
+        </div>
       </div>
     </div>
   );

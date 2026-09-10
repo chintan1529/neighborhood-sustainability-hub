@@ -14,7 +14,6 @@ import {
   Legend,
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import {
   TrendingUp,
   TrendingDown,
@@ -69,7 +68,7 @@ function KpiCard({
   icon: Icon,
   trend,
   trendLabel,
-  gradient,
+  accentColor = "#9FA99D",
 }: {
   title: string;
   value: string | number;
@@ -77,32 +76,31 @@ function KpiCard({
   icon: any;
   trend?: number;
   trendLabel?: string;
-  gradient: string;
+  accentColor?: string;
 }) {
   const isPositive = trend && trend > 0;
   return (
-    <Card className="relative overflow-hidden border border-border/50 hover:shadow-md transition-shadow">
-      <div
-        className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${gradient}`}
-      />
-      <CardContent className="pt-5 pb-4 px-5">
+    <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+      <CardContent className="pt-4 pb-4 px-4">
         <div className="flex items-start justify-between">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            <p className="text-xs text-[#9FA99D]">
               {title}
             </p>
-            <p className="text-3xl font-semibold tracking-tight">{value}</p>
-            <p className="text-xs text-muted-foreground">{subtitle}</p>
+            <p className="text-2xl font-serif text-[#EBE7DF]">{value}</p>
+            <p className="text-[11px] font-mono text-[#9FA99D]">{subtitle}</p>
           </div>
           <div
-            className={`w-11 h-11 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center shadow-lg`}
+            className="w-9 h-9 rounded-sm bg-[#161D18] border border-[#333D35] flex items-center justify-center"
           >
-            <Icon className="h-5 w-5 text-white" />
+            <Icon className="h-4 w-4" style={{ color: accentColor }} />
           </div>
         </div>
         {trend !== undefined && (
           <div
-            className={`mt-3 flex items-center gap-1 text-xs font-medium ${isPositive ? "text-emerald-600" : "text-red-500"}`}
+            className={`mt-2.5 flex items-center gap-1 text-[11px] font-mono ${
+              isPositive ? "text-[#5B7B54]" : "text-[#8A6D7C]"
+            }`}
           >
             {isPositive ? (
               <TrendingUp className="h-3 w-3" />
@@ -113,7 +111,7 @@ function KpiCard({
               {isPositive ? "+" : ""}
               {trend}%
             </span>
-            <span className="text-muted-foreground font-normal ml-1">
+            <span className="text-[#9FA99D]/70 font-normal ml-1">
               {trendLabel}
             </span>
           </div>
@@ -126,19 +124,19 @@ function KpiCard({
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload) return null;
   return (
-    <div className="bg-popover/95 backdrop-blur-sm border border-border rounded-lg p-3 shadow-xl text-xs">
-      <p className="font-semibold mb-1">{label}</p>
+    <div className="bg-[#161D18] border border-[#333D35] rounded-sm p-3 shadow-2xl text-xs text-[#EBE7DF]">
+      <p className="font-serif text-sm mb-1 text-[#EBE7DF]">{label}</p>
       {payload.map((entry: any, i: number) => (
         <p
           key={i}
+          className="flex items-center gap-1.5 font-mono text-[11px] mt-0.5"
           style={{ color: entry.color }}
-          className="flex items-center gap-1.5"
         >
           <span
-            className="w-2 h-2 rounded-full inline-block"
+            className="w-1.5 h-1.5 rounded-full inline-block"
             style={{ backgroundColor: entry.color }}
           />
-          {entry.name}: <span className="font-bold">{entry.value}</span>
+          {entry.name}: <span className="font-semibold text-[#EBE7DF]">{entry.value}</span>
         </p>
       ))}
     </div>
@@ -164,135 +162,127 @@ export function AnalyticsDashboard({
 
   return (
     <div className="space-y-6">
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Primary KPI Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <KpiCard
-          title="Total Reports"
+          title="Incident Dispatches"
           value={kpis.totalReports}
-          subtitle={`${kpis.reportsThisWeek} this week`}
+          subtitle={`${kpis.reportsThisWeek} logged this week`}
           icon={FileText}
           trend={weeklyTrend}
           trendLabel="vs last week"
-          gradient="from-blue-500 to-indigo-600"
+          accentColor="#4A7A8C"
         />
         <KpiCard
           title="Resolution Rate"
           value={`${kpis.resolutionRate}%`}
-          subtitle={`${kpis.completedReports} completed`}
+          subtitle={`${kpis.completedReports} verified cleared`}
           icon={CheckCircle}
-          gradient="from-emerald-500 to-teal-600"
+          accentColor="#5B7B54"
         />
         <KpiCard
-          title="Avg Completion"
+          title="Turnaround Time"
           value={`${kpis.avgCompletionHours}h`}
-          subtitle="Average pickup time"
+          subtitle="Dispatch-to-clearance avg"
           icon={Clock}
-          gradient="from-amber-500 to-orange-600"
+          accentColor="#A89874"
         />
         <KpiCard
-          title="SLA Compliance"
+          title="SLA Adherence"
           value={`${kpis.slaComplianceRate}%`}
-          subtitle="Within 24h target"
+          subtitle="Within 24h cycle target"
           icon={kpis.slaComplianceRate >= 80 ? Zap : AlertTriangle}
-          gradient={
-            kpis.slaComplianceRate >= 80
-              ? "from-violet-500 to-purple-600"
-              : "from-red-500 to-rose-600"
-          }
+          accentColor={kpis.slaComplianceRate >= 80 ? "#5B7B54" : "#8A6D7C"}
         />
       </div>
 
       {feedbackMetrics && (
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <KpiCard
-            title="Global PAI"
+            title="Global PAI Index"
             value={feedbackMetrics.globalPai.toFixed(3)}
-            subtitle="Feedback accuracy index"
+            subtitle="Predictive accuracy index"
             icon={Activity}
-            gradient="from-violet-500 to-fuchsia-600"
+            accentColor="#4E8580"
           />
           <KpiCard
-            title="Avg Threshold"
+            title="Gating Threshold"
             value={feedbackMetrics.avgThreshold.toFixed(2)}
-            subtitle="Zone confidence gate"
+            subtitle="Zone confidence floor"
             icon={Zap}
-            gradient="from-cyan-500 to-sky-600"
+            accentColor="#4A7A8C"
           />
           <KpiCard
-            title="Verified Predictions"
+            title="Confirmed Hotspots"
             value={feedbackMetrics.verifiedPredictions}
-            subtitle="Closed-loop matches"
+            subtitle="Ground-truth matches"
             icon={CheckCircle}
-            gradient="from-emerald-500 to-green-600"
+            accentColor="#5B7B54"
           />
           <KpiCard
-            title="Missed Predictions"
+            title="Unmatched Cycles"
             value={feedbackMetrics.missedPredictions}
             subtitle="Expired without match"
             icon={AlertTriangle}
-            gradient="from-amber-500 to-orange-600"
+            accentColor="#8A6D7C"
           />
           <KpiCard
             title="Route Efficiency"
             value={`${feedbackMetrics.routeEfficiencyGain.toFixed(1)}%`}
-            subtitle="Distance saved vs naive"
+            subtitle="Logistics distance saved"
             icon={TrendingUp}
-            gradient="from-indigo-500 to-blue-600"
+            accentColor="#987352"
           />
         </div>
       )}
 
-      {/* Second row KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Secondary row KPIs */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <KpiCard
-          title="Active Users"
+          title="Registered Residents"
           value={kpis.totalUsers}
-          subtitle="Residents registered"
+          subtitle="Reporting neighborhood units"
           icon={Users}
-          gradient="from-cyan-500 to-blue-600"
+          accentColor="#889098"
         />
         <KpiCard
-          title="Collectors"
+          title="Active Collectors"
           value={kpis.totalCollectors}
-          subtitle="Active workforce"
+          subtitle="Deployable field team"
           icon={Activity}
-          gradient="from-pink-500 to-rose-600"
+          accentColor="#5B7B54"
         />
         <KpiCard
-          title="Avg Rating"
+          title="Citizen Rating"
           value={
             kpis.avgCollectorRating > 0
               ? kpis.avgCollectorRating.toFixed(1)
               : "—"
           }
-          subtitle={`${kpis.totalReviews} reviews`}
+          subtitle={`${kpis.totalReviews} community evaluations`}
           icon={Star}
-          gradient="from-amber-400 to-yellow-600"
+          accentColor="#A89874"
         />
         <KpiCard
-          title="Pending"
+          title="Pending Queue"
           value={kpis.pendingReports}
-          subtitle="Awaiting pickup"
+          subtitle="Awaiting collector intake"
           icon={AlertTriangle}
-          gradient={
-            kpis.pendingReports > 10
-              ? "from-red-500 to-rose-600"
-              : "from-slate-500 to-slate-600"
-          }
+          accentColor={kpis.pendingReports > 10 ? "#8A6D7C" : "#9FA99D"}
         />
       </div>
 
       {/* Charts Row */}
       <div className="grid gap-6 lg:grid-cols-5">
         {/* 7-Day Activity Area Chart */}
-        <Card className="lg:col-span-3 border border-border/50">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Activity className="h-4 w-4 text-blue-500" />
-              7-Day Activity
+        <Card className="lg:col-span-3 bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardHeader className="pb-2 border-b border-[#333D35]">
+            <CardTitle className="font-serif text-lg text-[#EBE7DF] flex items-center gap-2">
+              <Activity className="h-4 w-4 text-[#4A7A8C]" />
+              7-Day Dispatch Telemetry
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-4">
             <ResponsiveContainer width="100%" height={260}>
               <AreaChart
                 data={dailyActivity}
@@ -306,8 +296,8 @@ export function AnalyticsDashboard({
                     x2="0"
                     y2="1"
                   >
-                    <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#4A7A8C" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#161D18" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient
                     id="completedGradient"
@@ -316,23 +306,23 @@ export function AnalyticsDashboard({
                     x2="0"
                     y2="1"
                   >
-                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#5B7B54" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#161D18" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="hsl(var(--border))"
-                  opacity={0.5}
+                  strokeDasharray="2 2"
+                  stroke="#333D35"
+                  opacity={0.6}
                 />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 11 }}
-                  stroke="hsl(var(--muted-foreground))"
+                  tick={{ fontSize: 11, fill: "#9FA99D" }}
+                  stroke="#333D35"
                 />
                 <YAxis
-                  tick={{ fontSize: 11 }}
-                  stroke="hsl(var(--muted-foreground))"
+                  tick={{ fontSize: 11, fill: "#9FA99D" }}
+                  stroke="#333D35"
                   allowDecimals={false}
                 />
                 <Tooltip content={<CustomTooltip />} />
@@ -340,7 +330,7 @@ export function AnalyticsDashboard({
                   type="monotone"
                   dataKey="reports"
                   name="Submitted"
-                  stroke="#3B82F6"
+                  stroke="#4A7A8C"
                   strokeWidth={2}
                   fill="url(#reportGradient)"
                 />
@@ -348,24 +338,27 @@ export function AnalyticsDashboard({
                   type="monotone"
                   dataKey="completed"
                   name="Completed"
-                  stroke="#10B981"
+                  stroke="#5B7B54"
                   strokeWidth={2}
                   fill="url(#completedGradient)"
                 />
-                <Legend iconSize={8} wrapperStyle={{ fontSize: "11px" }} />
+                <Legend
+                  iconSize={8}
+                  wrapperStyle={{ fontSize: "11px", color: "#9FA99D" }}
+                />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
         {/* Category Distribution Donut */}
-        <Card className="lg:col-span-2 border border-border/50">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold">
-              Waste Categories
+        <Card className="lg:col-span-2 bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardHeader className="pb-2 border-b border-[#333D35]">
+            <CardTitle className="font-serif text-lg text-[#EBE7DF]">
+              Stream Distribution
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-4">
             <ResponsiveContainer width="100%" height={260}>
               <PieChart>
                 <Pie
@@ -387,11 +380,13 @@ export function AnalyticsDashboard({
                   content={({ active, payload }) => {
                     if (!active || !payload?.[0]) return null;
                     return (
-                      <div className="bg-popover/95 backdrop-blur-sm border border-border rounded-lg p-2.5 shadow-xl text-xs">
-                        <p className="font-semibold capitalize">
+                      <div className="bg-[#161D18] border border-[#333D35] rounded-sm p-2.5 shadow-2xl text-xs text-[#EBE7DF]">
+                        <p className="font-serif text-sm capitalize text-[#EBE7DF]">
                           {payload[0].name}
                         </p>
-                        <p>{payload[0].value} reports</p>
+                        <p className="font-mono text-[11px] text-[#9FA99D]">
+                          {payload[0].value} dispatches
+                        </p>
                       </div>
                     );
                   }}
@@ -403,7 +398,9 @@ export function AnalyticsDashboard({
                   align="right"
                   wrapperStyle={{ fontSize: "11px" }}
                   formatter={(value: string) => (
-                    <span className="capitalize text-foreground">{value}</span>
+                    <span className="capitalize text-[#9FA99D] font-mono text-[11px]">
+                      {value}
+                    </span>
                   )}
                 />
               </PieChart>
@@ -413,47 +410,50 @@ export function AnalyticsDashboard({
       </div>
 
       {paiHistory.length > 0 && (
-        <Card className="border border-border/50">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold">
-              PAI And Threshold Trend
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardHeader className="pb-2 border-b border-[#333D35]">
+            <CardTitle className="font-serif text-lg text-[#EBE7DF]">
+              Algorithmic Convergence (PAI vs Threshold)
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-4">
             <ResponsiveContainer width="100%" height={240}>
               <AreaChart data={paiHistory}>
                 <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="hsl(var(--border))"
-                  opacity={0.5}
+                  strokeDasharray="2 2"
+                  stroke="#333D35"
+                  opacity={0.6}
                 />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 11 }}
-                  stroke="hsl(var(--muted-foreground))"
+                  tick={{ fontSize: 11, fill: "#9FA99D" }}
+                  stroke="#333D35"
                 />
                 <YAxis
-                  tick={{ fontSize: 11 }}
-                  stroke="hsl(var(--muted-foreground))"
+                  tick={{ fontSize: 11, fill: "#9FA99D" }}
+                  stroke="#333D35"
                   domain={[0, 1]}
                 />
                 <Tooltip content={<CustomTooltip />} />
-                <Legend iconSize={8} wrapperStyle={{ fontSize: "11px" }} />
+                <Legend
+                  iconSize={8}
+                  wrapperStyle={{ fontSize: "11px", color: "#9FA99D" }}
+                />
                 <Area
                   type="monotone"
                   dataKey="pai"
-                  name="PAI"
-                  stroke="#8B5CF6"
+                  name="PAI Index"
+                  stroke="#4E8580"
                   fillOpacity={0.2}
-                  fill="#8B5CF6"
+                  fill="#4E8580"
                 />
                 <Area
                   type="monotone"
                   dataKey="threshold"
-                  name="Threshold"
-                  stroke="#06B6D4"
+                  name="Confidence Gate"
+                  stroke="#4A7A8C"
                   fillOpacity={0.12}
-                  fill="#06B6D4"
+                  fill="#4A7A8C"
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -462,43 +462,35 @@ export function AnalyticsDashboard({
       )}
 
       {/* Collector Leaderboard */}
-      <Card className="border border-border/50">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <Star className="h-4 w-4 text-amber-500" />
-            Top Collectors
+      <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+        <CardHeader className="pb-3 border-b border-[#333D35]">
+          <CardTitle className="font-serif text-lg text-[#EBE7DF] flex items-center gap-2">
+            <Star className="h-4 w-4 text-[#A89874]" />
+            Field Collector Performance Rank
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-4">
           {collectorLeaderboard.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-6">
-              No collector data available yet.
+            <p className="text-xs text-[#9FA99D] text-center py-6">
+              No collector operations recorded for this period.
             </p>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {collectorLeaderboard.map((collector, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between gap-4 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
+                  className="flex items-center justify-between gap-4 p-3 rounded-sm bg-[#19211B] border border-[#333D35] hover:border-[#9FA99D]/30 transition-colors"
                 >
                   <div className="flex items-center gap-3">
                     <div
-                      className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white ${
-                        i === 0
-                          ? "bg-gradient-to-br from-amber-400 to-amber-600"
-                          : i === 1
-                            ? "bg-gradient-to-br from-slate-300 to-slate-500"
-                            : i === 2
-                              ? "bg-gradient-to-br from-orange-400 to-orange-600"
-                              : "bg-muted-foreground/20 text-muted-foreground"
-                      }`}
+                      className="w-7 h-7 rounded-sm flex items-center justify-center text-xs font-mono text-[#EBE7DF] bg-[#161D18] border border-[#333D35]"
                     >
                       {i + 1}
                     </div>
                     <div>
-                      <p className="font-medium text-sm">{collector.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {collector.completedJobs} jobs completed
+                      <p className="font-medium text-xs text-[#EBE7DF]">{collector.name}</p>
+                      <p className="text-[11px] font-mono text-[#9FA99D]">
+                        {collector.completedJobs} dispatches resolved
                       </p>
                     </div>
                   </div>
@@ -510,22 +502,21 @@ export function AnalyticsDashboard({
                             key={s}
                             className={`h-3 w-3 ${
                               s < Math.round(collector.avgRating)
-                                ? "fill-amber-400 text-amber-400"
-                                : "fill-muted text-muted-foreground/20"
+                                ? "fill-[#A89874] text-[#A89874]"
+                                : "fill-none text-[#333D35]"
                             }`}
                           />
                         ))}
                       </div>
-                      <p className="text-[10px] text-muted-foreground mt-0.5">
+                      <p className="text-[10px] font-mono text-[#9FA99D] mt-0.5">
                         {collector.avgRating > 0
-                          ? collector.avgRating.toFixed(1)
-                          : "No"}{" "}
-                        rating
+                          ? `${collector.avgRating.toFixed(1)} / 5.0`
+                          : "No evaluations"}
                       </p>
                     </div>
-                    <Badge variant="outline" className="text-xs">
+                    <span className="text-[11px] font-mono px-2 py-0.5 rounded-sm border border-[#333D35] bg-[#161D18] text-[#9FA99D]">
                       avg {collector.avgHours}h
-                    </Badge>
+                    </span>
                   </div>
                 </div>
               ))}

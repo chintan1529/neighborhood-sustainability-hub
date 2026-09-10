@@ -9,7 +9,6 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -66,40 +65,37 @@ const STATUS_CONFIG: Record<
 > = {
   submitted: {
     label: "Submitted",
-    color: "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400",
+    color: "bg-[#161D18] border border-[#4A7A8C]/40 text-[#4A7A8C]",
     icon: Clock,
   },
   under_review: {
     label: "Under Review",
-    color:
-      "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400",
+    color: "bg-[#161D18] border border-[#A89874]/40 text-[#A89874]",
     icon: AlertTriangle,
   },
   in_progress: {
     label: "In Progress",
-    color:
-      "bg-violet-100 text-violet-700 dark:bg-violet-950/40 dark:text-violet-400",
+    color: "bg-[#161D18] border border-[#8A6D7C]/40 text-[#8A6D7C]",
     icon: Loader2,
   },
   resolved: {
     label: "Resolved",
-    color:
-      "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400",
+    color: "bg-[#161D18] border border-[#5B7B54]/40 text-[#5B7B54]",
     icon: CheckCircle2,
   },
   rejected: {
     label: "Rejected",
-    color: "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400",
+    color: "bg-[#161D18] border border-[#333D35] text-[#9FA99D]",
     icon: XCircle,
   },
 };
 
 const PRIORITY_LABELS: Record<number, { label: string; color: string }> = {
-  1: { label: "Low", color: "text-slate-500" },
-  2: { label: "Medium", color: "text-blue-500" },
-  3: { label: "High", color: "text-amber-500" },
-  4: { label: "Urgent", color: "text-orange-500" },
-  5: { label: "Critical", color: "text-red-500" },
+  1: { label: "Low", color: "text-[#9FA99D]" },
+  2: { label: "Medium", color: "text-[#4A7A8C]" },
+  3: { label: "High", color: "text-[#A89874]" },
+  4: { label: "Urgent", color: "text-[#8A6D7C]" },
+  5: { label: "Critical", color: "text-red-400" },
 };
 
 export function ComplaintsClient({ complaints }: { complaints: Complaint[] }) {
@@ -138,58 +134,56 @@ export function ComplaintsClient({ complaints }: { complaints: Complaint[] }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#333D35]/50">
         <div>
-          <h2 className="text-3xl font-semibold tracking-tight flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center shadow-lg">
-              <MessageSquareWarning className="h-5 w-5 text-white" />
-            </div>
-            My Complaints
-          </h2>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h1 className="font-serif text-3xl font-normal tracking-tight text-[#EBE7DF]">
+            Service Complaints
+          </h1>
+          <p className="text-sm text-[#9FA99D] mt-1 font-mono">
             {activeCount} active · {resolvedCount} resolved
           </p>
         </div>
         <Button
           onClick={() => setShowForm(!showForm)}
-          className="bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white"
+          className="bg-[#EBE7DF] text-[#161D18] hover:bg-[#EBE7DF]/90 font-medium rounded-sm shadow-none"
         >
-          <Plus className="h-4 w-4 mr-2" />
+          <Plus className="h-4 w-4 mr-1.5" />
           New Complaint
         </Button>
       </div>
 
       {/* Submission Form */}
       {showForm && (
-        <Card className="border-rose-200 dark:border-rose-900/30 animate-in slide-in-from-top-4 duration-300">
-          <CardHeader>
-            <CardTitle className="text-lg">Submit a Complaint</CardTitle>
-            <CardDescription>
-              Describe your issue and we&apos;ll address it as soon as possible
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardHeader className="border-b border-[#333D35]/50 pb-3">
+            <CardTitle className="font-serif text-lg font-normal text-[#EBE7DF]">Submit a Complaint</CardTitle>
+            <CardDescription className="text-xs text-[#9FA99D]">
+              Describe the issue and our neighborhood service team will investigate.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-4">
             <form action={handleSubmit} className="space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="title">Title *</Label>
+                  <Label htmlFor="title" className="text-xs text-[#9FA99D]">Title *</Label>
                   <Input
                     id="title"
                     name="title"
                     placeholder="Brief summary of the issue"
                     required
+                    className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm focus-visible:ring-1 focus-visible:ring-[#9FA99D]"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="category">Category *</Label>
+                  <Label htmlFor="category" className="text-xs text-[#9FA99D]">Category *</Label>
                   <Select name="category" required>
-                    <SelectTrigger>
+                    <SelectTrigger className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm">
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-[#161D18] border-[#333D35] text-[#EBE7DF]">
                       {Object.entries(CATEGORIES).map(
                         ([key, { label, emoji }]) => (
-                          <SelectItem key={key} value={key}>
+                          <SelectItem key={key} value={key} className="text-xs focus:bg-[#232B25]">
                             {emoji} {label}
                           </SelectItem>
                         ),
@@ -200,27 +194,28 @@ export function ComplaintsClient({ complaints }: { complaints: Complaint[] }) {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="description">Description *</Label>
+                <Label htmlFor="description" className="text-xs text-[#9FA99D]">Description *</Label>
                 <Textarea
                   id="description"
                   name="description"
-                  placeholder="Provide details about the issue — what happened, when, how it affects you..."
+                  placeholder="Provide details about the issue — what happened, when, and exact location..."
                   rows={4}
                   required
+                  className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm focus-visible:ring-1 focus-visible:ring-[#9FA99D]"
                 />
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="priority">Priority</Label>
+                  <Label htmlFor="priority" className="text-xs text-[#9FA99D]">Priority</Label>
                   <Select name="priority" defaultValue="2">
-                    <SelectTrigger>
+                    <SelectTrigger className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-[#161D18] border-[#333D35] text-[#EBE7DF]">
                       {Object.entries(PRIORITY_LABELS).map(
                         ([key, { label }]) => (
-                          <SelectItem key={key} value={key}>
+                          <SelectItem key={key} value={key} className="text-xs focus:bg-[#232B25]">
                             {label}
                           </SelectItem>
                         ),
@@ -229,17 +224,18 @@ export function ComplaintsClient({ complaints }: { complaints: Complaint[] }) {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="address">Location (optional)</Label>
+                  <Label htmlFor="address" className="text-xs text-[#9FA99D]">Location (optional)</Label>
                   <Input
                     id="address"
                     name="address"
                     placeholder="Street address or landmark"
+                    className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm focus-visible:ring-1 focus-visible:ring-[#9FA99D]"
                   />
                 </div>
               </div>
 
               <div className="flex gap-3 pt-2">
-                <Button type="submit" disabled={isPending}>
+                <Button type="submit" disabled={isPending} className="bg-[#EBE7DF] text-[#161D18] hover:bg-[#EBE7DF]/90 font-medium rounded-sm shadow-none">
                   {isPending ? (
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   ) : null}
@@ -249,6 +245,7 @@ export function ComplaintsClient({ complaints }: { complaints: Complaint[] }) {
                   type="button"
                   variant="outline"
                   onClick={() => setShowForm(false)}
+                  className="bg-[#161D18] border-[#333D35] text-[#9FA99D] hover:text-[#EBE7DF] hover:bg-[#232B25] rounded-sm"
                 >
                   Cancel
                 </Button>
@@ -260,11 +257,11 @@ export function ComplaintsClient({ complaints }: { complaints: Complaint[] }) {
 
       {/* Complaints List */}
       {complaints.length === 0 ? (
-        <Card>
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
           <CardContent className="text-center py-12">
-            <MessageSquareWarning className="h-12 w-12 text-muted-foreground/30 mx-auto mb-4" />
-            <p className="text-muted-foreground">
-              No complaints yet. Everything running smoothly!
+            <MessageSquareWarning className="h-10 w-10 text-[#9FA99D] mx-auto mb-3" />
+            <p className="text-sm text-[#9FA99D]">
+              No complaints on record. Your neighborhood is running cleanly!
             </p>
           </CardContent>
         </Card>
@@ -282,8 +279,8 @@ export function ComplaintsClient({ complaints }: { complaints: Complaint[] }) {
             return (
               <Card
                 key={complaint.id}
-                className={`transition-all duration-200 cursor-pointer hover:shadow-md ${
-                  complaint.status === "resolved" ? "opacity-70" : ""
+                className={`bg-[#232B25] border-[#333D35] rounded-sm transition-colors cursor-pointer hover:border-[#9FA99D]/40 ${
+                  complaint.status === "resolved" ? "opacity-75" : ""
                 }`}
                 onClick={() => setExpandedId(isExpanded ? null : complaint.id)}
               >
@@ -295,26 +292,25 @@ export function ComplaintsClient({ complaints }: { complaints: Complaint[] }) {
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="font-semibold text-sm truncate">
+                          <h3 className="font-serif text-base font-normal text-[#EBE7DF] truncate">
                             {complaint.title}
                           </h3>
-                          <Badge
-                            variant="secondary"
-                            className={`text-[10px] ${st.color} border-none`}
+                          <span
+                            className={`text-[10px] font-mono px-2 py-0.5 rounded-sm flex items-center ${st.color}`}
                           >
                             <StatusIcon className="h-3 w-3 mr-1" />
                             {st.label}
-                          </Badge>
+                          </span>
                           <span
-                            className={`text-[10px] font-medium ${pri.color}`}
+                            className={`text-[10px] font-mono ${pri.color}`}
                           >
                             {pri.label}
                           </span>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
+                        <p className="text-xs text-[#9FA99D] mt-1 line-clamp-1">
                           {complaint.description}
                         </p>
-                        <div className="flex items-center gap-3 mt-1.5 text-[10px] text-muted-foreground">
+                        <div className="flex items-center gap-3 mt-1.5 text-[10px] text-[#9FA99D] font-mono">
                           <span>{cat.label}</span>
                           <span>·</span>
                           <span>
@@ -335,41 +331,41 @@ export function ComplaintsClient({ complaints }: { complaints: Complaint[] }) {
                       </div>
                     </div>
                     {isExpanded ? (
-                      <ChevronUp className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                      <ChevronUp className="h-4 w-4 text-[#9FA99D] flex-shrink-0" />
                     ) : (
-                      <ChevronDown className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                      <ChevronDown className="h-4 w-4 text-[#9FA99D] flex-shrink-0" />
                     )}
                   </div>
 
                   {/* Expanded details */}
                   {isExpanded && (
-                    <div className="mt-4 pt-4 border-t space-y-3 animate-in slide-in-from-top-2 duration-200">
+                    <div className="mt-4 pt-4 border-t border-[#333D35]/50 space-y-3">
                       <div>
-                        <p className="text-xs font-medium text-muted-foreground mb-1">
+                        <p className="text-[11px] font-mono uppercase tracking-wider text-[#9FA99D] mb-1">
                           Full Description
                         </p>
-                        <p className="text-sm">{complaint.description}</p>
+                        <p className="text-xs text-[#EBE7DF] leading-relaxed">{complaint.description}</p>
                       </div>
                       {complaint.admin_response && (
-                        <div className="bg-blue-50 dark:bg-blue-950/20 rounded-lg p-3">
-                          <p className="text-xs font-medium text-blue-700 dark:text-blue-400 mb-1">
+                        <div className="bg-[#161D18] border border-[#333D35] rounded-sm p-3">
+                          <p className="text-xs font-medium text-[#4A7A8C] mb-1">
                             Admin Response
                           </p>
-                          <p className="text-sm">{complaint.admin_response}</p>
+                          <p className="text-xs text-[#EBE7DF]">{complaint.admin_response}</p>
                         </div>
                       )}
                       {complaint.resolution_notes && (
-                        <div className="bg-emerald-50 dark:bg-emerald-950/20 rounded-lg p-3">
-                          <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400 mb-1">
+                        <div className="bg-[#161D18] border border-[#5B7B54]/40 rounded-sm p-3">
+                          <p className="text-xs font-medium text-[#5B7B54] mb-1">
                             Resolution
                           </p>
-                          <p className="text-sm">
+                          <p className="text-xs text-[#EBE7DF]">
                             {complaint.resolution_notes}
                           </p>
                         </div>
                       )}
                       {complaint.resolved_at && (
-                        <p className="text-[10px] text-muted-foreground">
+                        <p className="text-[10px] font-mono text-[#9FA99D]">
                           Resolved on{" "}
                           {new Date(complaint.resolved_at).toLocaleString()}
                         </p>

@@ -12,12 +12,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/utils";
 import { REPORT_STATUSES } from "@/lib/constants";
 import Link from "next/link";
 import { ReportViewDialog } from "@/components/admin/report-view-dialog";
+import { getCategoryToken } from "@/lib/design-tokens";
 
 // Force dynamic rendering for fresh data
 export const dynamic = "force-dynamic";
@@ -60,27 +60,37 @@ export default async function AdminReportsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold tracking-tight">
-          Reports Management
-        </h2>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#333D35]">
+        <div>
+          <h1 className="font-serif text-3xl text-[#EBE7DF]">
+            Incident Dispatches
+          </h1>
+          <p className="text-xs text-[#9FA99D] mt-1">
+            Master waste audit log, multi-tier queue routing, and geographic location triage
+          </p>
+        </div>
         <Link href="/admin/export">
-          <Button>Export CSV</Button>
+          <Button
+            variant="outline"
+            className="bg-[#232B25] border-[#333D35] text-[#EBE7DF] hover:bg-[#19211B] rounded-sm text-xs h-9 px-4"
+          >
+            Export Ledger CSV
+          </Button>
         </Link>
       </div>
 
-      <div className="rounded-md border">
+      <div className="rounded-sm border border-[#333D35] bg-[#232B25] overflow-hidden">
         <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>ID</TableHead>
-              <TableHead>User</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Priority</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Location</TableHead>
-              <TableHead>Created</TableHead>
-              <TableHead>Actions</TableHead>
+          <TableHeader className="bg-[#19211B] border-b border-[#333D35]">
+            <TableRow className="border-b border-[#333D35] hover:bg-transparent">
+              <TableHead className="text-[#9FA99D] font-mono text-[11px]">Dispatch ID</TableHead>
+              <TableHead className="text-[#9FA99D] font-mono text-[11px]">Reporter</TableHead>
+              <TableHead className="text-[#9FA99D] font-mono text-[11px]">Status</TableHead>
+              <TableHead className="text-[#9FA99D] font-mono text-[11px]">Priority Tier</TableHead>
+              <TableHead className="text-[#9FA99D] font-mono text-[11px]">Stream</TableHead>
+              <TableHead className="text-[#9FA99D] font-mono text-[11px]">Coordinates</TableHead>
+              <TableHead className="text-[#9FA99D] font-mono text-[11px]">Logged</TableHead>
+              <TableHead className="text-right text-[#9FA99D] font-mono text-[11px]">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -89,56 +99,64 @@ export default async function AdminReportsPage() {
                 report.status as keyof typeof REPORT_STATUSES
               ] || {
                 label: report.status,
-                color: "text-gray-500",
+                color: "text-[#9FA99D]",
               };
+              const stream = getCategoryToken(
+                report.confirmed_class || report.predicted_class || "mixed"
+              );
+
               return (
-                <TableRow key={report.id}>
-                  <TableCell className="font-mono text-xs">
-                    {report.id.substring(0, 8)}...
+                <TableRow key={report.id} className="border-b border-[#333D35] hover:bg-[#19211B]/60 transition-colors">
+                  <TableCell className="py-3 font-mono text-xs text-[#9FA99D]">
+                    {report.id.substring(0, 8)}
                   </TableCell>
-                  <TableCell>
-                    {report.profiles?.full_name || "Unknown"}
+                  <TableCell className="py-3 text-xs text-[#EBE7DF]">
+                    {report.profiles?.full_name || "Anonymous"}
                   </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="outline"
-                      className={status.color.replace("text-", "border-")}
-                    >
+                  <TableCell className="py-3">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-sm border border-[#333D35] bg-[#161D18] text-[#EBE7DF]">
                       {status.label}
-                    </Badge>
+                    </span>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="py-3">
                     {(() => {
                       const p = priorities.get(report.id);
                       if (!p)
                         return (
-                          <span className="text-xs text-muted-foreground">
+                          <span className="text-[11px] font-mono text-[#9FA99D]">
                             —
                           </span>
                         );
                       return (
-                        <Badge
-                          variant="outline"
-                          className={`text-[10px] ${p.color} ${p.borderColor} ${p.darkBorderColor}`}
-                        >
-                          {p.icon} {getTierLabel(p.tier)} ({p.score})
-                        </Badge>
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-sm border border-[#333D35] bg-[#161D18] text-[#EBE7DF] inline-flex items-center gap-1">
+                          <span>{p.icon}</span>
+                          <span>{getTierLabel(p.tier)}</span>
+                          <span className="text-[#9FA99D]">({p.score})</span>
+                        </span>
                       );
                     })()}
                   </TableCell>
-                  <TableCell className="capitalize">
-                    {report.confirmed_class ||
-                      report.predicted_class ||
-                      "Processing"}
+                  <TableCell className="py-3">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className="w-2 h-2 rounded-full flex-shrink-0"
+                        style={{ backgroundColor: stream.color }}
+                      />
+                      <span className="text-xs text-[#EBE7DF] capitalize">
+                        {stream.name}
+                      </span>
+                    </div>
                   </TableCell>
                   <TableCell
-                    className="max-w-[200px] truncate"
+                    className="py-3 font-mono text-xs text-[#9FA99D] max-w-[200px] truncate"
                     title={report.address_text}
                   >
-                    {report.address_text || "No address"}
+                    {report.address_text || "Coordinates logged"}
                   </TableCell>
-                  <TableCell>{formatDate(report.created_at)}</TableCell>
-                  <TableCell>
+                  <TableCell className="py-3 font-mono text-xs text-[#9FA99D]">
+                    {formatDate(report.created_at)}
+                  </TableCell>
+                  <TableCell className="py-3 text-right">
                     <ReportViewDialog report={report} />
                   </TableCell>
                 </TableRow>
@@ -148,9 +166,9 @@ export default async function AdminReportsPage() {
               <TableRow>
                 <TableCell
                   colSpan={8}
-                  className="text-center py-8 text-muted-foreground"
+                  className="text-center py-8 text-xs text-[#9FA99D]"
                 >
-                  No reports found.
+                  No dispatches recorded.
                 </TableCell>
               </TableRow>
             )}

@@ -21,7 +21,6 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import {
   AlertTriangle,
   Shield,
@@ -33,6 +32,7 @@ import {
   BarChart3,
   Globe,
 } from "lucide-react";
+import { CATEGORY_COLORS } from "@/lib/design-tokens";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -113,38 +113,28 @@ interface IntelligenceChartsProps {
 // ── Shared ─────────────────────────────────────────────────────────────────────
 
 const RISK_COLORS: Record<string, string> = {
-  critical: "#EF4444",
-  high: "#F97316",
-  medium: "#EAB308",
-  low: "#22C55E",
-};
-
-const CATEGORY_COLORS: Record<string, string> = {
-  plastic: "#3B82F6",
-  organic: "#10B981",
-  metal: "#6366F1",
-  paper: "#F59E0B",
-  cardboard: "#F97316",
-  glass: "#06B6D4",
-  mixed: "#8B5CF6",
+  critical: "#8A6D7C",
+  high: "#987352",
+  medium: "#A89874",
+  low: "#5B7B54",
 };
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload) return null;
   return (
-    <div className="bg-popover/95 backdrop-blur-sm border border-border rounded-lg p-3 shadow-xl text-xs">
-      <p className="font-semibold mb-1">{label}</p>
+    <div className="bg-[#161D18] border border-[#333D35] rounded-sm p-3 shadow-2xl text-xs text-[#EBE7DF]">
+      <p className="font-serif text-sm mb-1 text-[#EBE7DF]">{label}</p>
       {payload.map((entry: any, i: number) => (
         <p
           key={i}
+          className="flex items-center gap-1.5 font-mono text-[11px] mt-0.5"
           style={{ color: entry.color }}
-          className="flex items-center gap-1.5"
         >
           <span
-            className="w-2 h-2 rounded-full inline-block"
+            className="w-1.5 h-1.5 rounded-full inline-block"
             style={{ backgroundColor: entry.color }}
           />
-          {entry.name}: <span className="font-bold">{entry.value}</span>
+          {entry.name}: <span className="font-semibold text-[#EBE7DF]">{entry.value}</span>
         </p>
       ))}
     </div>
@@ -158,32 +148,29 @@ function KpiCard({
   value,
   subtitle,
   icon: Icon,
-  gradient,
+  accentColor = "#9FA99D",
 }: {
   title: string;
   value: string | number;
   subtitle: string;
   icon: any;
-  gradient: string;
+  accentColor?: string;
 }) {
   return (
-    <Card className="relative overflow-hidden border border-border/50 hover:shadow-md transition-shadow">
-      <div
-        className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${gradient}`}
-      />
-      <CardContent className="pt-5 pb-4 px-5">
+    <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+      <CardContent className="pt-4 pb-4 px-4">
         <div className="flex items-start justify-between">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            <p className="text-xs text-[#9FA99D]">
               {title}
             </p>
-            <p className="text-3xl font-semibold tracking-tight">{value}</p>
-            <p className="text-xs text-muted-foreground">{subtitle}</p>
+            <p className="text-2xl font-serif text-[#EBE7DF]">{value}</p>
+            <p className="text-[11px] font-mono text-[#9FA99D]">{subtitle}</p>
           </div>
           <div
-            className={`w-11 h-11 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center shadow-lg`}
+            className="w-9 h-9 rounded-sm bg-[#161D18] border border-[#333D35] flex items-center justify-center"
           >
-            <Icon className="h-5 w-5 text-white" />
+            <Icon className="h-4 w-4" style={{ color: accentColor }} />
           </div>
         </div>
       </CardContent>
@@ -210,99 +197,89 @@ export function IntelligenceCharts({
   return (
     <div className="space-y-6">
       {/* ── Risk KPIs ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <KpiCard
-          title="Monitored Zones"
+          title="Monitored Sectors"
           value={riskKpis.totalZones}
-          subtitle={`${riskKpis.criticalCount + riskKpis.highCount} need attention`}
+          subtitle={`${riskKpis.criticalCount + riskKpis.highCount} elevated risk nodes`}
           icon={MapPin}
-          gradient="from-blue-500 to-indigo-600"
+          accentColor="#4A7A8C"
         />
         <KpiCard
           title="Critical Zones"
           value={riskKpis.criticalCount}
-          subtitle={`${riskKpis.highCount} high risk`}
+          subtitle={`${riskKpis.highCount} high priority`}
           icon={AlertTriangle}
-          gradient={
-            riskKpis.criticalCount > 0
-              ? "from-red-500 to-rose-600"
-              : "from-emerald-500 to-green-600"
-          }
+          accentColor={riskKpis.criticalCount > 0 ? "#8A6D7C" : "#5B7B54"}
         />
         <KpiCard
-          title="Avg Risk Score"
+          title="Composite Risk Index"
           value={riskKpis.avgScore.toFixed(1)}
-          subtitle="Across all zones"
+          subtitle="Cross-sector baseline"
           icon={Activity}
-          gradient={
-            riskKpis.avgScore >= 60
-              ? "from-red-500 to-orange-600"
-              : riskKpis.avgScore >= 30
-                ? "from-amber-500 to-yellow-600"
-                : "from-emerald-500 to-teal-600"
-          }
+          accentColor="#A89874"
         />
         <KpiCard
-          title="Unresolved Reports"
+          title="Unresolved Queue"
           value={riskKpis.totalUnresolved}
-          subtitle="Pending action"
+          subtitle="Pending collector dispatch"
           icon={Eye}
-          gradient="from-violet-500 to-purple-600"
+          accentColor="#987352"
         />
       </div>
 
       {/* ── City Benchmark Comparison ── */}
       {platformBenchmark && (
-        <Card className="border border-border/50 bg-gradient-to-r from-blue-50/30 to-indigo-50/30 dark:from-blue-950/10 dark:to-indigo-950/10">
+        <Card className="bg-[#19211B] border-[#333D35] rounded-sm">
           <CardContent className="py-4 px-5">
             <div className="flex items-center justify-between flex-wrap gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg">
-                  <Globe className="h-5 w-5 text-white" />
+                <div className="w-9 h-9 rounded-sm bg-[#161D18] border border-[#333D35] flex items-center justify-center">
+                  <Globe className="h-4 w-4 text-[#4A7A8C]" />
                 </div>
                 <div>
-                  <p className="font-semibold text-sm">
-                    {platformCity} — Swachh Survekshan 2024
+                  <p className="font-serif text-base text-[#EBE7DF]">
+                    {platformCity} — Swachh Survekshan Comparative Baseline
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    Rank #{platformBenchmark.cleanliness_rank} nationally
+                  <p className="text-[11px] font-mono text-[#9FA99D]">
+                    National Rank #{platformBenchmark.cleanliness_rank} | Population {platformBenchmark.population_lakhs}L
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-6 text-sm">
+              <div className="flex items-center gap-6 text-xs font-mono">
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-blue-600">
+                  <p className="text-xl font-bold text-[#EBE7DF]">
                     {platformBenchmark.cleanliness_score}
                   </p>
-                  <p className="text-[10px] text-muted-foreground uppercase">
+                  <p className="text-[10px] text-[#9FA99D]">
                     Gov Score
                   </p>
                 </div>
-                <div className="w-px h-10 bg-border" />
+                <div className="w-px h-8 bg-[#333D35]" />
                 <div className="text-center">
                   <p
-                    className="text-2xl font-bold"
+                    className="text-xl font-bold"
                     style={{
                       color:
                         riskKpis.avgScore >= 60
-                          ? "#EF4444"
+                          ? "#8A6D7C"
                           : riskKpis.avgScore >= 30
-                            ? "#EAB308"
-                            : "#22C55E",
+                            ? "#A89874"
+                            : "#5B7B54",
                     }}
                   >
                     {riskKpis.avgScore.toFixed(1)}
                   </p>
-                  <p className="text-[10px] text-muted-foreground uppercase">
+                  <p className="text-[10px] text-[#9FA99D]">
                     Platform Risk
                   </p>
                 </div>
-                <div className="w-px h-10 bg-border" />
+                <div className="w-px h-8 bg-[#333D35]" />
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-purple-600">
+                  <p className="text-xl font-bold text-[#5B7B54]">
                     {platformBenchmark.source_segregation_pct}%
                   </p>
-                  <p className="text-[10px] text-muted-foreground uppercase">
+                  <p className="text-[10px] text-[#9FA99D]">
                     Segregation
                   </p>
                 </div>
@@ -314,55 +291,44 @@ export function IntelligenceCharts({
 
       {/* ── Mismatch Alerts ── */}
       {mismatches.length > 0 && (
-        <Card className="border-2 border-amber-200 dark:border-amber-800 bg-amber-50/30 dark:bg-amber-950/10">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-amber-700 dark:text-amber-400">
-              <Zap className="h-4 w-4" /> Data Mismatch Alerts
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardHeader className="pb-3 border-b border-[#333D35]">
+            <CardTitle className="font-serif text-lg text-[#EBE7DF] flex items-center gap-2">
+              <Zap className="h-4 w-4 text-[#A89874]" />
+              Data Divergence Discrepancies
             </CardTitle>
-            <CardDescription className="text-xs">
-              Zones where platform risk data contradicts government cleanliness
-              benchmarks
+            <CardDescription className="text-xs text-[#9FA99D]">
+              Geospatial sectors where ground-truth citizen reports contradict municipal cleanliness scores
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="grid gap-3 md:grid-cols-2">
+          <CardContent className="pt-4">
+            <div className="grid gap-2.5 md:grid-cols-2">
               {mismatches.slice(0, 4).map((m) => (
                 <div
                   key={m.zone_id}
-                  className="flex items-center gap-3 p-3 bg-white dark:bg-gray-900/50 rounded-lg border shadow-sm"
+                  className="flex items-center gap-3 p-3 bg-[#19211B] border border-[#333D35] rounded-sm"
                 >
                   <div
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white"
-                    style={{ backgroundColor: RISK_COLORS[m.risk_level] }}
+                    className="w-7 h-7 rounded-sm flex items-center justify-center text-xs font-mono text-[#EBE7DF] bg-[#161D18] border border-[#333D35]"
+                    style={{ color: RISK_COLORS[m.risk_level] }}
                   >
                     {Math.round(m.risk_score)}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium truncate">
-                      Zone {m.zone_id}
+                    <p className="text-xs font-medium text-[#EBE7DF] truncate">
+                      Grid Sector {m.zone_id}
                     </p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-[11px] font-mono text-[#9FA99D]">
                       {m.mismatch_type === "high_risk_clean_city"
-                        ? `High risk despite ${m.city} ranking well (score ${m.gov_cleanliness_score})`
-                        : `Low risk but ${m.city} ranks poorly (score ${m.gov_cleanliness_score})`}
+                        ? `Elevated reports despite ${m.city} high score (${m.gov_cleanliness_score})`
+                        : `Low reported volume while ${m.city} underperforms (${m.gov_cleanliness_score})`}
                     </p>
                   </div>
-                  <Badge
-                    variant="outline"
-                    className="text-[10px] shrink-0"
-                    style={{
-                      borderColor:
-                        m.mismatch_type === "high_risk_clean_city"
-                          ? "#EF4444"
-                          : "#EAB308",
-                      color:
-                        m.mismatch_type === "high_risk_clean_city"
-                          ? "#EF4444"
-                          : "#EAB308",
-                    }}
+                  <span
+                    className="text-[10px] font-mono px-2 py-0.5 rounded-sm border border-[#333D35] bg-[#161D18] shrink-0 text-[#EBE7DF]"
                   >
-                    {Math.round(m.mismatch_severity * 100)}% mismatch
-                  </Badge>
+                    {Math.round(m.mismatch_severity * 100)}% divergence
+                  </span>
                 </div>
               ))}
             </div>
@@ -373,13 +339,13 @@ export function IntelligenceCharts({
       {/* ── Charts Row 1: Trend + Zone Density ── */}
       <div className="grid gap-6 lg:grid-cols-5">
         {/* 30-day waste volume trend */}
-        <Card className="lg:col-span-3 border border-border/50">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Activity className="h-4 w-4 text-blue-500" /> 30-Day Waste Volume
+        <Card className="lg:col-span-3 bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardHeader className="pb-2 border-b border-[#333D35]">
+            <CardTitle className="font-serif text-lg text-[#EBE7DF] flex items-center gap-2">
+              <Activity className="h-4 w-4 text-[#4A7A8C]" /> 30-Day Material Volume Cycle
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-4">
             <ResponsiveContainer width="100%" height={280}>
               <AreaChart
                 data={dailyTrend}
@@ -393,8 +359,8 @@ export function IntelligenceCharts({
                     x2="0"
                     y2="1"
                   >
-                    <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#4A7A8C" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#161D18" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient
                     id="intCompletedGrad"
@@ -403,23 +369,23 @@ export function IntelligenceCharts({
                     x2="0"
                     y2="1"
                   >
-                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#5B7B54" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#161D18" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="hsl(var(--border))"
-                  opacity={0.5}
+                  strokeDasharray="2 2"
+                  stroke="#333D35"
+                  opacity={0.6}
                 />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 10 }}
-                  stroke="hsl(var(--muted-foreground))"
+                  tick={{ fontSize: 10, fill: "#9FA99D" }}
+                  stroke="#333D35"
                 />
                 <YAxis
-                  tick={{ fontSize: 10 }}
-                  stroke="hsl(var(--muted-foreground))"
+                  tick={{ fontSize: 10, fill: "#9FA99D" }}
+                  stroke="#333D35"
                   allowDecimals={false}
                 />
                 <Tooltip content={<CustomTooltip />} />
@@ -427,7 +393,7 @@ export function IntelligenceCharts({
                   type="monotone"
                   dataKey="submitted"
                   name="Submitted"
-                  stroke="#3B82F6"
+                  stroke="#4A7A8C"
                   strokeWidth={2}
                   fill="url(#intSubmittedGrad)"
                 />
@@ -435,24 +401,24 @@ export function IntelligenceCharts({
                   type="monotone"
                   dataKey="completed"
                   name="Completed"
-                  stroke="#10B981"
+                  stroke="#5B7B54"
                   strokeWidth={2}
                   fill="url(#intCompletedGrad)"
                 />
-                <Legend iconSize={8} wrapperStyle={{ fontSize: "11px" }} />
+                <Legend iconSize={8} wrapperStyle={{ fontSize: "11px", color: "#9FA99D" }} />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
         {/* Top zones by density */}
-        <Card className="lg:col-span-2 border border-border/50">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 text-orange-500" /> Top Risk Zones
+        <Card className="lg:col-span-2 bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardHeader className="pb-2 border-b border-[#333D35]">
+            <CardTitle className="font-serif text-lg text-[#EBE7DF] flex items-center gap-2">
+              <BarChart3 className="h-4 w-4 text-[#A89874]" /> Priority Incident Density
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-4">
             <ResponsiveContainer width="100%" height={280}>
               <BarChart
                 data={topZones.slice(0, 8)}
@@ -460,32 +426,32 @@ export function IntelligenceCharts({
                 margin={{ top: 0, right: 10, left: 0, bottom: 0 }}
               >
                 <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="hsl(var(--border))"
-                  opacity={0.5}
+                  strokeDasharray="2 2"
+                  stroke="#333D35"
+                  opacity={0.6}
                 />
                 <XAxis
                   type="number"
-                  tick={{ fontSize: 10 }}
-                  stroke="hsl(var(--muted-foreground))"
+                  tick={{ fontSize: 10, fill: "#9FA99D" }}
+                  stroke="#333D35"
                 />
                 <YAxis
                   type="category"
                   dataKey="zone_id"
                   width={60}
-                  tick={{ fontSize: 9 }}
-                  stroke="hsl(var(--muted-foreground))"
+                  tick={{ fontSize: 9, fill: "#9FA99D" }}
+                  stroke="#333D35"
                 />
                 <Tooltip content={<CustomTooltip />} />
                 <Bar
                   dataKey="report_count"
                   name="Reports"
-                  radius={[0, 4, 4, 0]}
+                  radius={[0, 2, 2, 0]}
                 >
                   {topZones.slice(0, 8).map((entry, i) => (
                     <Cell
                       key={i}
-                      fill={RISK_COLORS[entry.risk_level] || "#9CA3AF"}
+                      fill={RISK_COLORS[entry.risk_level] || "#9FA99D"}
                     />
                   ))}
                 </Bar>
@@ -498,35 +464,35 @@ export function IntelligenceCharts({
       {/* ── Charts Row 2: Category Trend + Forecast ── */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Weekly category breakdown */}
-        <Card className="border border-border/50">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold">
-              Category Breakdown (Weekly)
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardHeader className="pb-2 border-b border-[#333D35]">
+            <CardTitle className="font-serif text-lg text-[#EBE7DF]">
+              Stream Composition (Weekly Breakdown)
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-4">
             <ResponsiveContainer width="100%" height={260}>
               <BarChart
                 data={categoryWeekly}
                 margin={{ top: 5, right: 10, left: -20, bottom: 0 }}
               >
                 <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="hsl(var(--border))"
-                  opacity={0.5}
+                  strokeDasharray="2 2"
+                  stroke="#333D35"
+                  opacity={0.6}
                 />
                 <XAxis
                   dataKey="week"
-                  tick={{ fontSize: 10 }}
-                  stroke="hsl(var(--muted-foreground))"
+                  tick={{ fontSize: 10, fill: "#9FA99D" }}
+                  stroke="#333D35"
                 />
                 <YAxis
-                  tick={{ fontSize: 10 }}
-                  stroke="hsl(var(--muted-foreground))"
+                  tick={{ fontSize: 10, fill: "#9FA99D" }}
+                  stroke="#333D35"
                   allowDecimals={false}
                 />
                 <Tooltip content={<CustomTooltip />} />
-                <Legend iconSize={8} wrapperStyle={{ fontSize: "10px" }} />
+                <Legend iconSize={8} wrapperStyle={{ fontSize: "10px", color: "#9FA99D" }} />
                 {Object.entries(CATEGORY_COLORS).map(([cat, color]) => (
                   <Bar
                     key={cat}
@@ -542,16 +508,16 @@ export function IntelligenceCharts({
         </Card>
 
         {/* 7-day forecast */}
-        <Card className="border border-border/50">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-violet-500" /> 7-Day Forecast
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardHeader className="pb-2 border-b border-[#333D35]">
+            <CardTitle className="font-serif text-lg text-[#EBE7DF] flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-[#4E8580]" /> 7-Day Anticipated Dispatch Rate
             </CardTitle>
-            <CardDescription className="text-xs">
-              Weighted moving average prediction with confidence band
+            <CardDescription className="text-xs text-[#9FA99D]">
+              EWMA projection model with adaptive confidence bounds
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-4">
             <ResponsiveContainer width="100%" height={260}>
               <AreaChart
                 data={forecast}
@@ -559,49 +525,49 @@ export function IntelligenceCharts({
               >
                 <defs>
                   <linearGradient id="forecastBand" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#4E8580" stopOpacity={0.2} />
+                    <stop offset="95%" stopColor="#161D18" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="hsl(var(--border))"
-                  opacity={0.5}
+                  strokeDasharray="2 2"
+                  stroke="#333D35"
+                  opacity={0.6}
                 />
                 <XAxis
                   dataKey="day"
-                  tick={{ fontSize: 10 }}
-                  stroke="hsl(var(--muted-foreground))"
+                  tick={{ fontSize: 10, fill: "#9FA99D" }}
+                  stroke="#333D35"
                 />
                 <YAxis
-                  tick={{ fontSize: 10 }}
-                  stroke="hsl(var(--muted-foreground))"
+                  tick={{ fontSize: 10, fill: "#9FA99D" }}
+                  stroke="#333D35"
                   allowDecimals={false}
                 />
                 <Tooltip content={<CustomTooltip />} />
                 <Area
                   type="monotone"
                   dataKey="upper"
-                  name="Upper Bound"
+                  name="Confidence Upper"
                   stroke="none"
                   fill="url(#forecastBand)"
                 />
                 <Area
                   type="monotone"
                   dataKey="lower"
-                  name="Lower Bound"
+                  name="Confidence Lower"
                   stroke="none"
                   fill="none"
                 />
                 <Line
                   type="monotone"
                   dataKey="predicted"
-                  name="Predicted"
-                  stroke="#8B5CF6"
-                  strokeWidth={2.5}
-                  dot={{ r: 3, fill: "#8B5CF6" }}
+                  name="Anticipated Load"
+                  stroke="#4E8580"
+                  strokeWidth={2}
+                  dot={{ r: 2.5, fill: "#4E8580" }}
                 />
-                <Legend iconSize={8} wrapperStyle={{ fontSize: "10px" }} />
+                <Legend iconSize={8} wrapperStyle={{ fontSize: "10px", color: "#9FA99D" }} />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
@@ -609,98 +575,76 @@ export function IntelligenceCharts({
       </div>
 
       {/* ── Government Benchmark Table ── */}
-      <Card className="border border-border/50">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <Shield className="h-4 w-4 text-blue-500" /> Swachh Survekshan 2024
-            — City Comparison
+      <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+        <CardHeader className="pb-3 border-b border-[#333D35]">
+          <CardTitle className="font-serif text-lg text-[#EBE7DF] flex items-center gap-2">
+            <Shield className="h-4 w-4 text-[#A89874]" /> Swachh Survekshan 2024 — Municipal Performance Matrix
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-2">
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b">
-                  <th className="text-left py-2 px-3 font-semibold text-muted-foreground">
-                    Rank
-                  </th>
-                  <th className="text-left py-2 px-3 font-semibold text-muted-foreground">
-                    City
-                  </th>
-                  <th className="text-left py-2 px-3 font-semibold text-muted-foreground">
-                    State
-                  </th>
-                  <th className="text-right py-2 px-3 font-semibold text-muted-foreground">
-                    Score
-                  </th>
-                  <th className="text-right py-2 px-3 font-semibold text-muted-foreground">
-                    Waste TPD
-                  </th>
-                  <th className="text-right py-2 px-3 font-semibold text-muted-foreground">
-                    D2D %
-                  </th>
-                  <th className="text-right py-2 px-3 font-semibold text-muted-foreground">
-                    Segregation %
-                  </th>
+                <tr className="border-b border-[#333D35] text-[#9FA99D] font-mono text-[11px]">
+                  <th className="text-left py-2.5 px-3 font-normal">Rank</th>
+                  <th className="text-left py-2.5 px-3 font-normal">Municipal City</th>
+                  <th className="text-left py-2.5 px-3 font-normal">State</th>
+                  <th className="text-right py-2.5 px-3 font-normal">Index Score</th>
+                  <th className="text-right py-2.5 px-3 font-normal">Processed (TPD)</th>
+                  <th className="text-right py-2.5 px-3 font-normal">D2D Coverage</th>
+                  <th className="text-right py-2.5 px-3 font-normal">Segregation %</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-[#333D35]">
                 {benchmarks.slice(0, 15).map((b) => {
                   const isHighlighted =
                     b.city.toLowerCase() === platformCity.toLowerCase();
                   return (
                     <tr
                       key={b.city}
-                      className={`border-b last:border-0 transition-colors ${
+                      className={`transition-colors ${
                         isHighlighted
-                          ? "bg-blue-50 dark:bg-blue-950/20 font-medium"
-                          : "hover:bg-muted/30"
+                          ? "bg-[#19211B] text-[#EBE7DF]"
+                          : "hover:bg-[#19211B]/60 text-[#EBE7DF]"
                       }`}
                     >
-                      <td className="py-2 px-3">
+                      <td className="py-2.5 px-3">
                         <span
-                          className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-bold ${
-                            b.cleanliness_rank <= 3
-                              ? "bg-emerald-100 text-emerald-700"
-                              : b.cleanliness_rank <= 10
-                                ? "bg-blue-100 text-blue-700"
-                                : "bg-muted text-muted-foreground"
-                          }`}
+                          className="inline-flex items-center justify-center w-5 h-5 rounded-sm text-[10px] font-mono border border-[#333D35] bg-[#161D18] text-[#EBE7DF]"
                         >
                           {b.cleanliness_rank}
                         </span>
                       </td>
-                      <td className="py-2 px-3">
-                        {b.city}
+                      <td className="py-2.5 px-3">
+                        <span className="font-medium">{b.city}</span>
                         {isHighlighted && (
-                          <Badge
-                            variant="outline"
-                            className="ml-2 text-[9px] px-1.5 py-0 bg-blue-100 text-blue-700 border-blue-200"
+                          <span
+                            className="ml-2 text-[9px] font-mono px-1.5 py-0.2 rounded-sm border border-[#4A7A8C]/50 bg-[#161D18] text-[#4A7A8C]"
                           >
-                            YOUR CITY
-                          </Badge>
+                            LOCAL HUB
+                          </span>
                         )}
                       </td>
-                      <td className="py-2 px-3 text-muted-foreground">
+                      <td className="py-2.5 px-3 font-mono text-[#9FA99D]">
                         {b.state}
                       </td>
-                      <td className="py-2 px-3 text-right font-mono">
+                      <td className="py-2.5 px-3 text-right font-mono text-[#EBE7DF]">
                         {b.cleanliness_score}
                       </td>
-                      <td className="py-2 px-3 text-right font-mono">
+                      <td className="py-2.5 px-3 text-right font-mono text-[#9FA99D]">
                         {b.waste_processed_tpd.toLocaleString()}
                       </td>
-                      <td className="py-2 px-3 text-right font-mono">
+                      <td className="py-2.5 px-3 text-right font-mono text-[#9FA99D]">
                         {b.door_to_door_coverage_pct}%
                       </td>
-                      <td className="py-2 px-3 text-right">
+                      <td className="py-2.5 px-3 text-right">
                         <span
-                          className={`font-mono ${
+                          className={`font-mono text-xs ${
                             b.source_segregation_pct >= 80
-                              ? "text-emerald-600"
+                              ? "text-[#5B7B54]"
                               : b.source_segregation_pct >= 50
-                                ? "text-amber-600"
-                                : "text-red-600"
+                                ? "text-[#A89874]"
+                                : "text-[#8A6D7C]"
                           }`}
                         >
                           {b.source_segregation_pct}%

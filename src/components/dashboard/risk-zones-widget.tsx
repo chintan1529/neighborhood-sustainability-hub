@@ -1,6 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { AlertTriangle, MapPin, ArrowRight, Shield } from "lucide-react";
+import { AlertTriangle, MapPin, Shield } from "lucide-react";
 import Link from "next/link";
 
 interface RiskZoneItem {
@@ -13,10 +12,10 @@ interface RiskZoneItem {
 }
 
 const RISK_LABELS: Record<string, { label: string; dot: string }> = {
-  critical: { label: "Critical", dot: "bg-red-500" },
-  high: { label: "High", dot: "bg-amber-500" },
-  medium: { label: "Medium", dot: "bg-yellow-500" },
-  low: { label: "Low", dot: "bg-emerald-500" },
+  critical: { label: "Critical", dot: "bg-red-400" },
+  high: { label: "High", dot: "bg-[#A89874]" },
+  medium: { label: "Medium", dot: "bg-[#889098]" },
+  low: { label: "Low", dot: "bg-[#5B7B54]" },
 };
 
 interface RiskZonesWidgetProps {
@@ -34,20 +33,20 @@ export function RiskZonesWidget({
 }: RiskZonesWidgetProps) {
   if (zones.length === 0) {
     return (
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-muted-foreground" />
+      <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+        <CardHeader className="pb-2 border-b border-[#333D35]/50">
+          <CardTitle className="font-serif text-lg font-normal text-[#EBE7DF] flex items-center gap-2">
+            <Shield className="w-4 h-4 text-[#9FA99D]" />
             Risk Zones
           </CardTitle>
         </CardHeader>
         <CardContent className="text-center py-8">
-          <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center mx-auto mb-2">
-            <Shield className="w-4 h-4 text-emerald-500" />
+          <div className="w-10 h-10 rounded-sm bg-[#161D18] border border-[#333D35] flex items-center justify-center mx-auto mb-2">
+            <Shield className="w-4 h-4 text-[#5B7B54]" />
           </div>
-          <p className="text-sm font-medium text-muted-foreground">All Clear</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            No high-risk areas detected.
+          <p className="text-sm font-medium text-[#EBE7DF]">All Clear</p>
+          <p className="text-xs text-[#9FA99D] mt-1">
+            No high-risk zones currently reported in your sector.
           </p>
         </CardContent>
       </Card>
@@ -55,51 +54,50 @@ export function RiskZonesWidget({
   }
 
   return (
-    <Card>
-      <CardHeader className="pb-3">
+    <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+      <CardHeader className="pb-3 border-b border-[#333D35]/50">
         <div className="flex justify-between items-center">
-          <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-muted-foreground" />
+          <CardTitle className="font-serif text-lg font-normal text-[#EBE7DF] flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-[#9FA99D]" />
             {role === "collector" ? "Priority Zones" : "Risk Alerts"}
           </CardTitle>
           {showViewAll && (
             <Link
               href={viewAllHref}
-              className="text-xs font-medium text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors duration-150"
+              className="text-xs text-[#9FA99D] hover:text-[#EBE7DF] transition-colors"
             >
               View All
-              <ArrowRight className="w-3 h-3" />
             </Link>
           )}
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pt-4">
         <div className="space-y-2">
           {zones.slice(0, 3).map((zone) => {
             const config = RISK_LABELS[zone.risk_level] || RISK_LABELS.low;
             return (
               <div
                 key={zone.zone_id}
-                className="flex items-center gap-3 p-3 rounded-lg border border-border hover:bg-muted/50 transition-colors duration-150"
+                className="flex items-center gap-3 p-3 rounded-sm border border-[#333D35] bg-[#161D18] hover:border-[#9FA99D]/40 transition-colors"
               >
                 <div className="flex items-center gap-2.5 flex-1 min-w-0">
                   <div className={`w-2 h-2 rounded-full ${config.dot} shrink-0`} />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
-                      <p className="text-sm font-medium truncate">
+                      <p className="text-sm font-medium text-[#EBE7DF] truncate">
                         Zone {zone.zone_id}
                       </p>
-                      <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                      <span className="text-[10px] font-mono px-1.5 py-0 rounded-sm border border-[#333D35] bg-[#232B25] text-[#9FA99D]">
                         {config.label}
-                      </Badge>
+                      </span>
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <div className="flex items-center gap-2 text-xs text-[#9FA99D] font-mono">
                       <span>{zone.report_count} reports</span>
-                      <span className="text-muted-foreground/40">·</span>
+                      <span className="text-[#333D35]">·</span>
                       <span>{zone.unresolved_count} unresolved</span>
                       {zone.dominant_category && (
                         <>
-                          <span className="text-muted-foreground/40">·</span>
+                          <span className="text-[#333D35]">·</span>
                           <span className="capitalize">
                             {zone.dominant_category}
                           </span>
@@ -111,7 +109,7 @@ export function RiskZonesWidget({
                 {role === "collector" && (
                   <Link
                     href="/collector/map"
-                    className="text-xs font-medium text-muted-foreground hover:text-foreground flex items-center gap-1 shrink-0 transition-colors duration-150"
+                    className="text-xs text-[#9FA99D] hover:text-[#EBE7DF] flex items-center gap-1 shrink-0 transition-colors"
                   >
                     <MapPin className="w-3 h-3" /> Map
                   </Link>

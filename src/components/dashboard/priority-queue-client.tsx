@@ -1,10 +1,6 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Clock,
   AlertTriangle,
@@ -21,7 +17,6 @@ import { WASTE_CATEGORIES } from "@/lib/constants";
 import {
   type PriorityTier,
   getTierLabel,
-  getSLAColor,
 } from "@/lib/priority-engine";
 
 interface PriorityReport {
@@ -108,93 +103,86 @@ export default function PriorityQueueClient() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between border-b border-[#333D35] pb-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-3">
-            Priority Queue
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            AI-scored waste reports ranked by urgency
+          <h2 className="font-serif text-2xl text-[#EBE7DF]">
+            Dynamic Dispatch Ranking
+          </h2>
+          <p className="text-xs text-[#9FA99D] mt-0.5">
+            Algorithmic score ordering combining degradation half-life and logistical density
           </p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
+        <button
           onClick={fetchPriorities}
           disabled={loading}
-          className="gap-2"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#9FA99D] border border-[#333D35] hover:text-[#EBE7DF] hover:border-[#EBE7DF]/40 transition-colors"
         >
-          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
           Refresh
-        </Button>
+        </button>
       </div>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {[
           {
-            label: "Total",
+            label: "Total Queue",
             count: summary.total,
-            color: "from-slate-500 to-slate-600",
             icon: Activity,
           },
           {
-            label: "Critical",
+            label: "Critical (SLA <2h)",
             count: summary.critical,
-            color: "from-red-500 to-red-600",
             icon: AlertTriangle,
           },
           {
-            label: "High",
+            label: "High Urgency",
             count: summary.high,
-            color: "from-amber-500 to-amber-600",
             icon: Zap,
           },
           {
-            label: "Medium",
+            label: "Standard",
             count: summary.medium,
-            color: "from-blue-500 to-blue-600",
             icon: Clock,
           },
           {
             label: "Low",
             count: summary.low,
-            color: "from-emerald-500 to-emerald-600",
             icon: Timer,
           },
         ].map(({ label, count, icon: Icon }) => (
-          <Card key={label}>
-            <CardContent className="pt-5 pb-3 px-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">
-                    {label}
-                  </p>
-                  <p className="text-2xl font-semibold mt-0.5 tabular-nums">{count}</p>
-                </div>
-                <Icon className="h-4 w-4 text-muted-foreground/60" />
-              </div>
-            </CardContent>
-          </Card>
+          <div
+            key={label}
+            className="p-3.5 bg-[#161D18] border border-[#333D35] flex items-center justify-between"
+          >
+            <div>
+              <p className="text-[11px] text-[#9FA99D]">{label}</p>
+              <p className="font-serif text-2xl text-[#EBE7DF] mt-1 font-mono font-normal">
+                {count}
+              </p>
+            </div>
+            <Icon className="h-4 w-4 text-[#9FA99D]" />
+          </div>
         ))}
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 border-b pb-3">
-        <Filter className="h-4 w-4 text-muted-foreground" />
+      <div className="flex items-center gap-2 border-b border-[#333D35] pb-3">
+        <Filter className="h-3.5 w-3.5 text-[#9FA99D]" />
         {TIER_FILTERS.map((t) => (
           <button
             key={t.value}
             onClick={() => setFilter(t.value)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+            className={`px-3 py-1 text-xs font-mono transition-colors border ${
               filter === t.value
-                ? "bg-foreground text-background shadow-sm"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                ? "bg-[#EBE7DF] text-[#161D18] border-[#EBE7DF]"
+                : "text-[#9FA99D] border-[#333D35] hover:text-[#EBE7DF]"
             }`}
           >
             {t.label}
             {t.value !== "all" && (
-              <span className="ml-1 opacity-70">
+              <span className="ml-1.5 opacity-60">
+                (
                 {t.value === "critical"
                   ? summary.critical
                   : t.value === "high"
@@ -202,6 +190,7 @@ export default function PriorityQueueClient() {
                     : t.value === "medium"
                       ? summary.medium
                       : summary.low}
+                )
               </span>
             )}
           </button>
@@ -212,23 +201,19 @@ export default function PriorityQueueClient() {
       {loading ? (
         <div className="space-y-3">
           {[...Array(4)].map((_, i) => (
-            <Skeleton key={i} className="h-24 rounded-xl" />
+            <div key={i} className="h-20 bg-[#161D18] border border-[#333D35] animate-pulse" />
           ))}
         </div>
       ) : reports.length === 0 ? (
-        <Card className="border-dashed">
-          <CardContent className="py-12 text-center">
-            <Activity className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" />
-            <p className="font-medium text-muted-foreground">
-              No pending reports
-            </p>
-            <p className="text-xs text-muted-foreground/70 mt-1">
-              {filter !== "all"
-                ? `No ${filter} priority reports. Try a different filter.`
-                : "All caught up!"}
-            </p>
-          </CardContent>
-        </Card>
+        <div className="py-12 text-center border border-dashed border-[#333D35]">
+          <Activity className="h-8 w-8 text-[#9FA99D] mx-auto mb-2 opacity-50" />
+          <p className="font-serif text-base text-[#EBE7DF]">No Pending Dispatches</p>
+          <p className="text-xs text-[#9FA99D] mt-1">
+            {filter !== "all"
+              ? `No ${filter} priority assignments in this queue.`
+              : "All collection tickets are currently resolved or assigned."}
+          </p>
+        </div>
       ) : (
         <div className="space-y-3">
           {reports.map((report) => {
@@ -240,148 +225,98 @@ export default function PriorityQueueClient() {
             const isExpanded = expandedId === report.id;
 
             return (
-              <Card
+              <div
                 key={report.id}
-                className={`group relative overflow-hidden border transition-all duration-200 cursor-pointer hover:shadow-md ${p.borderColor} ${p.darkBorderColor}`}
+                className="bg-[#161D18] border border-[#333D35] p-4 cursor-pointer hover:border-[#EBE7DF]/40 transition-colors"
                 onClick={() => setExpandedId(isExpanded ? null : report.id)}
               >
-                {/* Priority accent bar */}
-                <div
-                  className={`absolute left-0 top-0 bottom-0 w-1 ${
-                    p.tier === "critical"
-                      ? "bg-red-500"
-                      : p.tier === "high"
-                        ? "bg-amber-500"
-                        : p.tier === "medium"
-                          ? "bg-blue-500"
-                          : "bg-emerald-500"
-                  }`}
-                />
-
-                <CardContent className="py-4 px-5 pl-6">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-start gap-3 min-w-0 flex-1">
-                      {/* Waste icon */}
-                      <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center text-lg flex-shrink-0 mt-0.5">
-                        {cat?.icon || "🗑️"}
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        {/* Title row */}
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-semibold text-sm capitalize">
-                            {cat?.label || wasteType}
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <div className="min-w-0 flex-1">
+                      {/* Title row */}
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-serif text-base text-[#EBE7DF] capitalize">
+                          {cat?.label || wasteType} Stream
+                        </span>
+                        <span className="text-[10px] font-mono px-2 py-0.5 border border-[#333D35] text-[#9FA99D]">
+                          {getTierLabel(p.tier)}
+                        </span>
+                        {p.slaStatus !== "safe" && (
+                          <span className="text-[10px] font-mono px-2 py-0.5 border border-[#8A6D7C] text-[#8A6D7C] bg-[#8A6D7C]/10 flex items-center gap-1">
+                            <AlertTriangle className="h-2.5 w-2.5" />
+                            {p.slaStatus === "breached"
+                              ? "SLA Breached"
+                              : `${p.hoursRemaining}h remaining`}
                           </span>
-                          <Badge
-                            variant="outline"
-                            className={`text-[10px] px-1.5 py-0 font-medium ${p.color} ${p.borderColor} ${p.darkBorderColor}`}
-                          >
-                            {p.icon} {getTierLabel(p.tier)}
-                          </Badge>
-                          {p.slaStatus !== "safe" && (
-                            <Badge
-                              variant="outline"
-                              className={`text-[10px] px-1.5 py-0 ${getSLAColor(p.slaStatus as any)} border-current`}
-                            >
-                              <AlertTriangle className="h-2.5 w-2.5 mr-0.5" />
-                              {p.slaStatus === "breached"
-                                ? "SLA Breached"
-                                : p.slaStatus === "critical"
-                                  ? `${p.hoursRemaining}h left`
-                                  : `${p.hoursRemaining}h left`}
-                            </Badge>
-                          )}
-                        </div>
-
-                        {/* Address */}
-                        <div className="flex items-center gap-1 mt-1">
-                          <MapPin className="h-3 w-3 text-muted-foreground flex-shrink-0" />
-                          <p className="text-xs text-muted-foreground truncate">
-                            {report.address_text || "Unknown location"}
-                          </p>
-                        </div>
-
-                        {/* Priority score bar */}
-                        <div className="mt-2 flex items-center gap-2">
-                          <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden max-w-[200px]">
-                            <div
-                              className={`h-full rounded-full transition-all duration-500 ${
-                                p.tier === "critical"
-                                  ? "bg-gradient-to-r from-red-500 to-red-600"
-                                  : p.tier === "high"
-                                    ? "bg-gradient-to-r from-amber-500 to-amber-600"
-                                    : p.tier === "medium"
-                                      ? "bg-gradient-to-r from-blue-500 to-blue-600"
-                                      : "bg-gradient-to-r from-emerald-500 to-emerald-600"
-                              }`}
-                              style={{ width: `${p.score}%` }}
-                            />
-                          </div>
-                          <span className="text-[10px] font-mono font-bold text-muted-foreground w-8">
-                            {p.score}
-                          </span>
-                        </div>
-
-                        {/* Expanded: breakdown + reasons */}
-                        {isExpanded && (
-                          <div className="mt-3 pt-3 border-t border-border space-y-2">
-                            <div className="grid grid-cols-5 gap-2">
-                              {[
-                                {
-                                  label: "Waste",
-                                  val: p.breakdown.wasteTypeScore,
-                                },
-                                { label: "Age", val: p.breakdown.ageScore },
-                                {
-                                  label: "Qty",
-                                  val: p.breakdown.quantityScore,
-                                },
-                                {
-                                  label: "Density",
-                                  val: p.breakdown.densityScore,
-                                },
-                                {
-                                  label: "AI Conf",
-                                  val: p.breakdown.confidenceScore,
-                                },
-                              ].map((f) => (
-                                <div key={f.label} className="text-center">
-                                  <div className="text-[10px] text-muted-foreground">
-                                    {f.label}
-                                  </div>
-                                  <div className="text-xs font-bold">
-                                    {f.val}
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                            <div className="flex flex-wrap gap-1">
-                              {p.reasons.map((r, i) => (
-                                <span
-                                  key={i}
-                                  className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground"
-                                >
-                                  {r}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
                         )}
                       </div>
-                    </div>
 
-                    {/* Right side: time + chevron */}
-                    <div className="flex flex-col items-end gap-2 flex-shrink-0">
-                      <span className="text-[10px] text-muted-foreground">
-                        {formatDate(report.created_at)}
-                      </span>
-                      <ChevronRight
-                        className={`h-4 w-4 text-muted-foreground/40 transition-transform ${isExpanded ? "rotate-90" : ""}`}
-                      />
+                      {/* Address */}
+                      <div className="flex items-center gap-1.5 mt-1.5">
+                        <MapPin className="h-3 w-3 text-[#9FA99D] flex-shrink-0" />
+                        <p className="text-xs text-[#9FA99D] truncate">
+                          {report.address_text || "Unspecified pickup location"}
+                        </p>
+                      </div>
+
+                      {/* Priority score bar */}
+                      <div className="mt-2.5 flex items-center gap-3">
+                        <div className="flex-1 h-1 bg-[#232B25] max-w-[180px]">
+                          <div
+                            className="h-full bg-[#EBE7DF]"
+                            style={{ width: `${p.score}%` }}
+                          />
+                        </div>
+                        <span className="text-[11px] font-mono text-[#9FA99D]">
+                          Score: {p.score}/100
+                        </span>
+                      </div>
+
+                      {/* Expanded: breakdown + reasons */}
+                      {isExpanded && (
+                        <div className="mt-4 pt-3 border-t border-[#333D35] space-y-3">
+                          <div className="grid grid-cols-5 gap-2 bg-[#232B25] p-2.5 border border-[#333D35]">
+                            {[
+                              { label: "Stream", val: p.breakdown.wasteTypeScore },
+                              { label: "Decay", val: p.breakdown.ageScore },
+                              { label: "Volume", val: p.breakdown.quantityScore },
+                              { label: "Density", val: p.breakdown.densityScore },
+                              { label: "Confidence", val: p.breakdown.confidenceScore },
+                            ].map((f) => (
+                              <div key={f.label} className="text-center">
+                                <div className="text-[10px] text-[#9FA99D]">{f.label}</div>
+                                <div className="text-xs font-mono text-[#EBE7DF] mt-0.5 font-bold">
+                                  {f.val}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {p.reasons.map((r, i) => (
+                              <span
+                                key={i}
+                                className="text-[10px] px-2 py-0.5 border border-[#333D35] bg-[#232B25] text-[#9FA99D]"
+                              >
+                                {r}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+
+                  {/* Right side: time + chevron */}
+                  <div className="flex flex-col items-end gap-2 flex-shrink-0">
+                    <span className="text-[10px] font-mono text-[#9FA99D]">
+                      {formatDate(report.created_at)}
+                    </span>
+                    <ChevronRight
+                      className={`h-4 w-4 text-[#9FA99D] transition-transform ${isExpanded ? "rotate-90" : ""}`}
+                    />
+                  </div>
+                </div>
+              </div>
             );
           })}
         </div>

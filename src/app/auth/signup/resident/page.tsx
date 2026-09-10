@@ -93,14 +93,13 @@ export default function ResidentSignupPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
-      <div className="flex flex-col space-y-2 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Create Resident Account
+    <div className="bg-[#19211B] border border-[#333D35] p-8 sm:p-10 shadow-2xl">
+      <div className="flex flex-col space-y-2 text-left mb-8 pb-6 border-b border-[#333D35]">
+        <h1 className="font-serif text-3xl sm:text-4xl text-[#EBE7DF] tracking-tight">
+          Resident Registration
         </h1>
-        <p className="text-sm text-muted-foreground">
-          Enter your email below to create your account and start reporting
-          waste
+        <p className="text-sm text-[#9FA99D]">
+          Join your ward to report waste and earn civic karma
         </p>
       </div>
 
@@ -112,11 +111,17 @@ export default function ResidentSignupPage() {
               name="fullName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Full Name</FormLabel>
+                  <FormLabel className="text-xs uppercase tracking-wider text-[#9FA99D]">
+                    Full Name
+                  </FormLabel>
                   <FormControl>
-                    <Input placeholder="John Doe" {...field} />
+                    <Input
+                      placeholder="e.g. Arvind Kumar"
+                      className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] placeholder-[#9FA99D]/50 h-11 focus-visible:border-[#EBE7DF] focus-visible:ring-0"
+                      {...field}
+                    />
                   </FormControl>
-                  <FormMessage />
+                  <FormMessage className="text-xs text-red-400" />
                 </FormItem>
               )}
             />
@@ -125,11 +130,18 @@ export default function ResidentSignupPage() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel className="text-xs uppercase tracking-wider text-[#9FA99D]">
+                    Email Address
+                  </FormLabel>
                   <FormControl>
-                    <Input placeholder="name@example.com" {...field} />
+                    <Input
+                      type="email"
+                      placeholder="arvind@neighborhood.org"
+                      className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] placeholder-[#9FA99D]/50 h-11 focus-visible:border-[#EBE7DF] focus-visible:ring-0"
+                      {...field}
+                    />
                   </FormControl>
-                  <FormMessage />
+                  <FormMessage className="text-xs text-red-400" />
                 </FormItem>
               )}
             />
@@ -138,11 +150,18 @@ export default function ResidentSignupPage() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Password</FormLabel>
+                  <FormLabel className="text-xs uppercase tracking-wider text-[#9FA99D]">
+                    Password
+                  </FormLabel>
                   <FormControl>
-                    <Input type="password" placeholder="******" {...field} />
+                    <Input
+                      type="password"
+                      placeholder="••••••••"
+                      className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] placeholder-[#9FA99D]/50 h-11 focus-visible:border-[#EBE7DF] focus-visible:ring-0"
+                      {...field}
+                    />
                   </FormControl>
-                  <FormMessage />
+                  <FormMessage className="text-xs text-red-400" />
                 </FormItem>
               )}
             />
@@ -151,37 +170,53 @@ export default function ResidentSignupPage() {
               name="confirmPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Confirm Password</FormLabel>
+                  <FormLabel className="text-xs uppercase tracking-wider text-[#9FA99D]">
+                    Confirm Password
+                  </FormLabel>
                   <FormControl>
-                    <Input type="password" placeholder="******" {...field} />
+                    <Input
+                      type="password"
+                      placeholder="••••••••"
+                      className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] placeholder-[#9FA99D]/50 h-11 focus-visible:border-[#EBE7DF] focus-visible:ring-0"
+                      {...field}
+                    />
                   </FormControl>
-                  <FormMessage />
+                  <FormMessage className="text-xs text-red-400" />
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Create Account
+            <Button
+              type="submit"
+              className="w-full h-11 bg-[#EBE7DF] text-[#161D18] hover:bg-[#DCD7CD] font-medium text-sm transition-colors mt-2"
+              disabled={isLoading}
+            >
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#161D18]" />}
+              Complete Registration
             </Button>
           </form>
         </Form>
       </div>
 
-      <p className="px-8 text-center text-sm text-muted-foreground">
-        Already have an account?{" "}
-        <Link
-          href="/auth/login"
-          className="underline underline-offset-4 hover:text-primary"
-        >
-          Login
-        </Link>
-      </p>
-
-      <p className="px-8 text-center text-sm text-muted-foreground mt-4">
-        <Link href="/auth/signup" className="underline underline-offset-4">
-          Sign up as a different role
-        </Link>
-      </p>
+      <div className="mt-8 pt-6 border-t border-[#333D35] flex flex-col gap-3 text-xs text-[#9FA99D]">
+        <div className="flex items-center justify-between">
+          <span>Already registered?</span>
+          <Link
+            href="/auth/login"
+            className="text-[#EBE7DF] hover:underline underline-offset-4 font-medium"
+          >
+            Sign in
+          </Link>
+        </div>
+        <div className="flex items-center justify-between pt-1">
+          <span>Register as collector or recycler?</span>
+          <Link
+            href="/auth/signup"
+            className="text-[#9FA99D] hover:text-[#EBE7DF] transition-colors"
+          >
+            Change role
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

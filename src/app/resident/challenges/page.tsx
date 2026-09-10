@@ -8,8 +8,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
 import { Trophy, Calendar, Users } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { joinChallenge } from "@/app/actions/challenges";
@@ -61,10 +59,10 @@ export default async function ChallengesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight">Challenges</h2>
-        <p className="text-muted-foreground">
-          Join challenges to earn bonus points and badges!
+      <div className="pb-2 border-b border-[#333D35]/50">
+        <h1 className="font-serif text-3xl font-normal tracking-tight text-[#EBE7DF]">Challenges</h1>
+        <p className="text-sm text-[#9FA99D] mt-1">
+          Join community challenges to earn verification points and regional milestones.
         </p>
       </div>
 
@@ -82,30 +80,29 @@ export default async function ChallengesPage() {
             : 0;
 
           return (
-            <Card key={challenge.id} className="flex flex-col">
-              <CardHeader>
+            <Card key={challenge.id} className="flex flex-col bg-[#232B25] border-[#333D35] rounded-sm">
+              <CardHeader className="border-b border-[#333D35]/50 pb-4">
                 <div className="flex justify-between items-start">
-                  <CardTitle className="text-xl">{challenge.title}</CardTitle>
-                  <Badge
-                    variant="outline"
-                    className="flex items-center gap-1 border-nhs-amber text-nhs-amber"
+                  <CardTitle className="font-serif text-xl font-normal text-[#EBE7DF]">{challenge.title}</CardTitle>
+                  <span
+                    className="flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-sm border border-[#A89874]/40 bg-[#161D18] text-[#A89874]"
                   >
                     <Trophy className="h-3 w-3" />
                     {challenge.reward_points} pts
-                  </Badge>
+                  </span>
                 </div>
-                <CardDescription className="line-clamp-2">
+                <CardDescription className="line-clamp-2 text-xs text-[#9FA99D] mt-2">
                   {challenge.description}
                 </CardDescription>
               </CardHeader>
-              <CardContent className="flex-1 space-y-4">
-                <div className="space-y-2 text-sm text-muted-foreground">
+              <CardContent className="flex-1 space-y-4 pt-4">
+                <div className="space-y-2 text-xs text-[#9FA99D]">
                   <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4" />
+                    <Calendar className="h-3.5 w-3.5 text-[#9FA99D]" />
                     <span>Ends {formatDate(challenge.ends_at)}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Users className="h-4 w-4" />
+                    <Users className="h-3.5 w-3.5 text-[#9FA99D]" />
                     <span>
                       {challenge.neighborhood_id
                         ? "Neighborhood Exclusive"
@@ -115,22 +112,27 @@ export default async function ChallengesPage() {
                 </div>
 
                 {isEnrolled && (
-                  <div className="space-y-1 pt-2">
-                    <div className="flex justify-between text-xs font-medium">
+                  <div className="space-y-1.5 pt-2">
+                    <div className="flex justify-between text-xs font-mono text-[#EBE7DF]">
                       <span>Progress</span>
                       <span>{Math.round(progress)}%</span>
                     </div>
-                    <Progress value={progress} className="h-2" />
-                    <p className="text-xs text-muted-foreground text-center pt-1">
+                    <div className="h-1.5 rounded-full bg-[#161D18] border border-[#333D35]/50 overflow-hidden">
+                      <div
+                        className="h-full bg-[#5B7B54] transition-all duration-300"
+                        style={{ width: `${progress}%` }}
+                      />
+                    </div>
+                    <p className="text-[11px] text-[#9FA99D] text-center pt-1 font-mono">
                       {participation.current_count} of {challenge.target_count}{" "}
                       items reported
                     </p>
                   </div>
                 )}
               </CardContent>
-              <CardFooter className="pt-0">
+              <CardFooter className="pt-0 border-t border-[#333D35]/50 pt-4">
                 {isEnrolled ? (
-                  <Button className="w-full" variant="secondary" disabled>
+                  <Button className="w-full bg-[#161D18] text-[#9FA99D] border border-[#333D35] rounded-sm hover:bg-[#161D18]" variant="secondary" disabled>
                     {progress >= 100 ? "Completed" : "Enrolled"}
                   </Button>
                 ) : (
@@ -143,7 +145,7 @@ export default async function ChallengesPage() {
                       name="challengeId"
                       value={challenge.id}
                     />
-                    <Button type="submit" className="w-full">
+                    <Button type="submit" className="w-full bg-[#EBE7DF] text-[#161D18] hover:bg-[#EBE7DF]/90 font-medium rounded-sm shadow-none">
                       Join Challenge
                     </Button>
                   </form>

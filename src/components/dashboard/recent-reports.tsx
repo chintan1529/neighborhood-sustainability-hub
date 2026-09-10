@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { REPORT_STATUSES, WASTE_CATEGORIES } from "@/lib/constants";
 import { formatRelativeTime } from "@/lib/utils";
-import { ArrowRight, FileText, Clock, Inbox, Star } from "lucide-react";
+import { FileText, Clock, Inbox, Star } from "lucide-react";
 import { RateCollectorDialog } from "@/components/report/rate-collector-dialog";
 
 interface RecentReportsProps {
@@ -12,29 +12,29 @@ interface RecentReportsProps {
 }
 
 const STATUS_DOT_COLORS: Record<string, string> = {
-  pending: "bg-amber-500",
-  assigned: "bg-blue-500",
-  in_progress: "bg-purple-500",
-  completed: "bg-emerald-500",
+  pending: "bg-[#A89874]",
+  assigned: "bg-[#4A7A8C]",
+  in_progress: "bg-[#8A6D7C]",
+  completed: "bg-[#5B7B54]",
   cancelled: "bg-red-500",
 };
 
 export function RecentReports({ reports }: RecentReportsProps) {
   return (
-    <Card className="col-span-1">
+    <Card className="col-span-1 bg-[#232B25] border-[#333D35] text-[#EBE7DF]">
       <CardHeader className="flex flex-row items-center justify-between pb-4">
         <div className="flex items-center gap-2.5">
-          <FileText className="h-4 w-4 text-muted-foreground" />
+          <FileText className="h-4 w-4 text-[#9FA99D]" />
           <div>
-            <CardTitle>Recent Reports</CardTitle>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {reports.length} report{reports.length !== 1 ? "s" : ""} recently
+            <CardTitle className="font-serif text-xl text-[#EBE7DF]">Recent Reports</CardTitle>
+            <p className="text-xs text-[#9FA99D] mt-0.5">
+              {reports.length} report{reports.length !== 1 ? "s" : ""} recorded in your ward
             </p>
           </div>
         </div>
-        <Button asChild variant="ghost" size="sm" className="text-xs">
+        <Button asChild variant="ghost" size="sm" className="text-xs text-[#9FA99D] hover:text-[#EBE7DF]">
           <Link href="/resident/reports">
-            View All <ArrowRight className="ml-1 h-3 w-3" />
+            View all reports
           </Link>
         </Button>
       </CardHeader>

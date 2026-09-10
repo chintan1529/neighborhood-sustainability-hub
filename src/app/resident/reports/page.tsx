@@ -17,11 +17,11 @@ export default async function MyReportsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between pb-2 border-b border-[#333D35]/50">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">My Reports</h2>
-          <p className="text-muted-foreground">
-            History of your waste reports and their status.
+          <h1 className="font-serif text-3xl font-normal tracking-tight text-[#EBE7DF]">My Reports</h1>
+          <p className="text-sm text-[#9FA99D] mt-1">
+            History of your waste reports and verification milestones.
           </p>
         </div>
       </div>

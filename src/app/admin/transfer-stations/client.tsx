@@ -8,21 +8,17 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-
 import { Progress } from "@/components/ui/progress";
 import {
   Warehouse,
   MapPin,
   Clock,
   Phone,
-  Truck,
   TrendingUp,
   CheckCircle2,
   AlertTriangle,
-  Package,
-  Zap,
 } from "lucide-react";
+import { getCategoryToken } from "@/lib/design-tokens";
 
 interface TransferStation {
   id: string;
@@ -66,24 +62,21 @@ function haversine(
 
 const STATUS_CONFIG = {
   low: {
-    color: "bg-emerald-500",
-    text: "text-emerald-700",
-    bg: "bg-emerald-50 dark:bg-emerald-950/30",
-    label: "Low Load",
+    color: "text-[#5B7B54]",
+    border: "border-[#5B7B54]/40",
+    label: "Optimal Capacity",
     icon: CheckCircle2,
   },
   medium: {
-    color: "bg-amber-500",
-    text: "text-amber-700",
-    bg: "bg-amber-50 dark:bg-amber-950/30",
-    label: "Moderate",
+    color: "text-[#A89874]",
+    border: "border-[#A89874]/40",
+    label: "Moderate Intake",
     icon: TrendingUp,
   },
   high: {
-    color: "bg-red-500",
-    text: "text-red-700",
-    bg: "bg-red-50 dark:bg-red-950/30",
-    label: "Near Capacity",
+    color: "text-[#8A6D7C]",
+    border: "border-[#8A6D7C]/40",
+    label: "Near Maximum Limit",
     icon: AlertTriangle,
   },
 };
@@ -94,18 +87,6 @@ function getLoadStatus(current: number, capacity: number) {
   if (pct < 80) return STATUS_CONFIG.medium;
   return STATUS_CONFIG.high;
 }
-
-const WASTE_COLORS: Record<string, string> = {
-  plastic: "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400",
-  cardboard:
-    "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400",
-  paper: "bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-400",
-  metal: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
-  glass: "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400",
-  organic: "bg-lime-100 text-lime-700 dark:bg-lime-950/40 dark:text-lime-400",
-  mixed:
-    "bg-violet-100 text-violet-700 dark:bg-violet-950/40 dark:text-violet-400",
-};
 
 export function TransferStationsClient({
   stations,
@@ -170,94 +151,61 @@ export function TransferStationsClient({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h2 className="text-3xl font-semibold tracking-tight flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg">
-            <Warehouse className="h-5 w-5 text-white" />
-          </div>
-          Transfer Stations
-          <Badge variant="secondary" className="text-xs font-medium">
-            {activeStations} Active
-          </Badge>
-        </h2>
-        <p className="text-sm text-muted-foreground mt-1">
-          Intermediate depots that minimize long-distance waste hauling across
-          the city
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#333D35]">
+        <div>
+          <h1 className="font-serif text-3xl text-[#EBE7DF] flex items-center gap-2.5">
+            <Warehouse className="h-6 w-6 text-[#A89874]" />
+            Municipal Transfer Stations & Depots
+          </h1>
+          <p className="text-xs text-[#9FA99D] mt-1">
+            Intermediate holding yards that optimize multi-leg municipal haulage and aggregate neighborhood streams
+          </p>
+        </div>
+        <span className="text-xs font-mono px-2.5 py-1 rounded-sm border border-[#5B7B54]/50 bg-[#161D18] text-[#5B7B54]">
+          {activeStations} of {stations.length} Nodes Active
+        </span>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="border-orange-100 dark:border-orange-900/30">
-          <CardContent className="pt-5 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-orange-100 dark:bg-orange-950/40 flex items-center justify-center">
-                <Warehouse className="h-4 w-4 text-orange-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{stations.length}</p>
-                <p className="text-xs text-muted-foreground">Total Stations</p>
-              </div>
-            </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardContent className="p-4 space-y-1">
+            <p className="font-serif text-2xl text-[#EBE7DF]">{stations.length}</p>
+            <p className="text-xs text-[#9FA99D]">Configured Facilities</p>
           </CardContent>
         </Card>
 
-        <Card className="border-blue-100 dark:border-blue-900/30">
-          <CardContent className="pt-5 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-blue-100 dark:bg-blue-950/40 flex items-center justify-center">
-                <Package className="h-4 w-4 text-blue-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">
-                  {totalCapacity}
-                  <span className="text-sm font-normal text-muted-foreground">
-                    {" "}
-                    t
-                  </span>
-                </p>
-                <p className="text-xs text-muted-foreground">Total Capacity</p>
-              </div>
-            </div>
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardContent className="p-4 space-y-1">
+            <p className="font-serif text-2xl text-[#EBE7DF]">
+              {totalCapacity}
+              <span className="text-xs font-mono font-normal text-[#9FA99D] ml-1">
+                tons
+              </span>
+            </p>
+            <p className="text-xs text-[#9FA99D]">Cumulative Capacity</p>
           </CardContent>
         </Card>
 
-        <Card className="border-emerald-100 dark:border-emerald-900/30">
-          <CardContent className="pt-5 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-emerald-100 dark:bg-emerald-950/40 flex items-center justify-center">
-                <Zap className="h-4 w-4 text-emerald-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">
-                  {avgUtilization}
-                  <span className="text-sm font-normal text-muted-foreground">
-                    %
-                  </span>
-                </p>
-                <p className="text-xs text-muted-foreground">Avg Utilization</p>
-              </div>
-            </div>
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardContent className="p-4 space-y-1">
+            <p className="font-serif text-2xl text-[#5B7B54]">
+              {avgUtilization}%
+            </p>
+            <p className="text-xs text-[#9FA99D]">Mean Load Utilization</p>
           </CardContent>
         </Card>
 
-        <Card className="border-violet-100 dark:border-violet-900/30">
-          <CardContent className="pt-5 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-violet-100 dark:bg-violet-950/40 flex items-center justify-center">
-                <Truck className="h-4 w-4 text-violet-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{recentReports.length}</p>
-                <p className="text-xs text-muted-foreground">Reports (7d)</p>
-              </div>
-            </div>
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardContent className="p-4 space-y-1">
+            <p className="font-serif text-2xl text-[#4A7A8C]">{recentReports.length}</p>
+            <p className="text-xs text-[#9FA99D]">7-Day Incident Tonnage</p>
           </CardContent>
         </Card>
       </div>
 
       {/* Station Cards Grid */}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {stations.map((station) => {
           const metrics = stationMetrics.get(station.id);
           const loadPct =
@@ -274,37 +222,29 @@ export function TransferStationsClient({
           return (
             <Card
               key={station.id}
-              className={`relative overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-lg ${
+              className={`bg-[#232B25] border border-[#333D35] rounded-sm cursor-pointer transition-colors ${
                 isSelected
-                  ? "ring-2 ring-orange-500 shadow-lg"
-                  : "hover:border-orange-200 dark:hover:border-orange-900/40"
-              } ${!station.is_active ? "opacity-60" : ""}`}
+                  ? "border-[#9FA99D] bg-[#19211B]"
+                  : "hover:border-[#9FA99D]/40"
+              } ${!station.is_active ? "opacity-50" : ""}`}
               onClick={() => setSelectedStation(isSelected ? null : station.id)}
             >
-              {/* Decorative gradient bar */}
-              <div
-                className={`absolute top-0 left-0 right-0 h-1 ${status.color}`}
-              />
-
-              <CardHeader className="pb-3 pt-5">
-                <div className="flex items-start justify-between">
+              <CardHeader className="p-4 pb-3 border-b border-[#333D35]">
+                <div className="flex items-start justify-between gap-2">
                   <div>
-                    <CardTitle className="text-base flex items-center gap-2">
+                    <CardTitle className="font-serif text-base text-[#EBE7DF] flex items-center gap-2">
                       {station.name}
-                      <Badge
-                        variant="outline"
-                        className="text-[10px] font-mono"
-                      >
+                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-sm border border-[#333D35] bg-[#161D18] text-[#9FA99D]">
                         {station.code}
-                      </Badge>
+                      </span>
                     </CardTitle>
-                    <CardDescription className="flex items-center gap-1 mt-1">
-                      <MapPin className="h-3 w-3" />
+                    <CardDescription className="flex items-center gap-1 mt-1 text-[11px] font-mono text-[#9FA99D]">
+                      <MapPin className="h-3 w-3 text-[#5B7B54]" />
                       {station.address_text}
                     </CardDescription>
                   </div>
                   <div
-                    className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${status.bg} ${status.text}`}
+                    className={`flex items-center gap-1 px-2 py-0.5 rounded-sm border bg-[#161D18] text-[10px] font-mono shrink-0 ${status.border} ${status.color}`}
                   >
                     <StatusIcon className="h-3 w-3" />
                     {status.label}
@@ -312,22 +252,22 @@ export function TransferStationsClient({
                 </div>
               </CardHeader>
 
-              <CardContent className="space-y-4">
+              <CardContent className="p-4 space-y-3">
                 {/* Capacity bar */}
                 <div>
-                  <div className="flex justify-between text-xs mb-1.5">
-                    <span className="text-muted-foreground">
-                      Capacity Utilization
+                  <div className="flex justify-between text-xs font-mono mb-1.5">
+                    <span className="text-[#9FA99D]">
+                      Load Utilization
                     </span>
-                    <span className="font-semibold">
+                    <span className="text-[#EBE7DF]">
                       {station.current_load_tons}t / {station.capacity_tons}t
                     </span>
                   </div>
-                  <Progress value={loadPct} className="h-2" />
+                  <Progress value={loadPct} className="h-1.5 bg-[#161D18]" />
                 </div>
 
                 {/* Info row */}
-                <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                <div className="flex items-center gap-4 text-xs font-mono text-[#9FA99D]">
                   <span className="flex items-center gap-1">
                     <Clock className="h-3 w-3" />
                     {station.operating_hours}
@@ -342,45 +282,51 @@ export function TransferStationsClient({
 
                 {/* Accepted waste types */}
                 <div className="flex flex-wrap gap-1">
-                  {station.waste_types_accepted.map((type) => (
-                    <Badge
-                      key={type}
-                      variant="secondary"
-                      className={`text-[10px] capitalize border-none ${WASTE_COLORS[type] || "bg-gray-100 text-gray-700"}`}
-                    >
-                      {type}
-                    </Badge>
-                  ))}
+                  {station.waste_types_accepted.map((type) => {
+                    const token = getCategoryToken(type);
+                    return (
+                      <span
+                        key={type}
+                        className="text-[10px] font-mono px-1.5 py-0.2 rounded-sm border border-[#333D35] bg-[#161D18] flex items-center gap-1"
+                      >
+                        <span
+                          className="w-1.5 h-1.5 rounded-full"
+                          style={{ backgroundColor: token.color }}
+                        />
+                        <span className="text-[#9FA99D] capitalize">{token.name}</span>
+                      </span>
+                    );
+                  })}
                 </div>
 
                 {/* Expanded metrics */}
                 {isSelected && metrics && (
-                  <div className="pt-3 border-t space-y-2 animate-in slide-in-from-top-2 duration-300">
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      7-Day Activity
+                  <div className="pt-3 border-t border-[#333D35] space-y-2">
+                    <p className="text-[10px] font-mono text-[#9FA99D]">
+                      7-Day Intermediate Log
                     </p>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="bg-muted/50 rounded-lg p-2.5 text-center">
-                        <p className="text-lg font-bold">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="bg-[#161D18] border border-[#333D35] rounded-sm p-2 text-center">
+                        <p className="font-serif text-lg text-[#EBE7DF]">
                           {metrics.reportCount}
                         </p>
-                        <p className="text-[10px] text-muted-foreground">
-                          Reports Served
+                        <p className="text-[10px] font-mono text-[#9FA99D]">
+                          Dispatches Handled
                         </p>
                       </div>
-                      <div className="bg-muted/50 rounded-lg p-2.5 text-center">
-                        <p className="text-lg font-bold">
+                      <div className="bg-[#161D18] border border-[#333D35] rounded-sm p-2 text-center">
+                        <p className="font-serif text-lg text-[#EBE7DF]">
                           {metrics.estimatedTons.toFixed(1)}
-                          <span className="text-xs font-normal">t</span>
+                          <span className="text-xs font-mono text-[#9FA99D] ml-0.5">t</span>
                         </p>
-                        <p className="text-[10px] text-muted-foreground">
-                          Est. Throughput
+                        <p className="text-[10px] font-mono text-[#9FA99D]">
+                          Throughput Mass
                         </p>
                       </div>
                     </div>
                     {station.notes && (
-                      <p className="text-xs text-muted-foreground italic">
-                        📝 {station.notes}
+                      <p className="text-xs text-[#9FA99D] italic mt-1">
+                        Notice: {station.notes}
                       </p>
                     )}
                   </div>

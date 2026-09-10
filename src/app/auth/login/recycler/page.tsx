@@ -6,15 +6,7 @@ import { login } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Recycle, Loader2, ArrowLeft } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function RecyclerLoginPage() {
@@ -24,7 +16,7 @@ export default function RecyclerLoginPage() {
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setIsLoading(true);
-    
+
     const formData = new FormData(e.currentTarget);
     try {
       const result = await login(formData);
@@ -49,84 +41,83 @@ export default function RecyclerLoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-teal-50 via-background to-green-50 dark:from-teal-950/20 dark:via-background dark:to-green-950/20 p-4">
-      <div className="w-full max-w-md animate-in fade-in zoom-in-95 duration-500">
-        <div className="text-center mb-8">
-          <div className="mx-auto w-16 h-16 bg-teal-100 dark:bg-teal-900/40 text-teal-600 dark:text-teal-400 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-teal-500/20">
-            <Recycle className="w-8 h-8" />
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight">Recycler Portal</h1>
-          <p className="text-muted-foreground mt-2">
-            Sign in to manage your recycling business
-          </p>
+    <div className="bg-[#19211B] border border-[#333D35] p-8 sm:p-10 shadow-2xl">
+      <div className="flex flex-col space-y-2 text-left mb-8 pb-6 border-b border-[#333D35]">
+        <h1 className="font-serif text-3xl sm:text-4xl text-[#EBE7DF] tracking-tight">
+          Recycler Facility Portal
+        </h1>
+        <p className="text-sm text-[#9FA99D]">
+          Intake verification, digital scale certificates, and municipal trade
+        </p>
+      </div>
+
+      <form onSubmit={onSubmit} className="space-y-5">
+        <div className="space-y-2">
+          <Label
+            htmlFor="email"
+            className="text-xs uppercase tracking-wider text-[#9FA99D]"
+          >
+            Facility Email
+          </Label>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="operations@recycler.in"
+            required
+            className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] placeholder-[#9FA99D]/50 h-11 focus-visible:border-[#EBE7DF] focus-visible:ring-0"
+          />
         </div>
 
-        <Card className="shadow-2xl border-teal-100 dark:border-teal-900/50">
-          <CardHeader>
-            <CardTitle>Sign In</CardTitle>
-            <CardDescription>
-              Enter your credentials to access the marketplace
-            </CardDescription>
-          </CardHeader>
-          <form onSubmit={onSubmit}>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  placeholder="recycler@example.com"
-                  required
-                  className="focus-visible:ring-teal-500"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  name="password"
-                  type="password"
-                  placeholder="••••••••"
-                  required
-                  className="focus-visible:ring-teal-500"
-                />
-              </div>
-            </CardContent>
-            <CardFooter className="flex flex-col gap-4">
-              <Button
-                type="submit"
-                disabled={isLoading}
-                className="w-full bg-teal-600 hover:bg-teal-700 shadow-lg shadow-teal-500/20"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Signing
-                    in...
-                  </>
-                ) : (
-                  "Sign In"
-                )}
-              </Button>
-              <p className="text-sm text-muted-foreground text-center">
-                Don&apos;t have an account?{" "}
-                <Link
-                  href="/auth/signup/recycler"
-                  className="text-teal-600 font-semibold hover:underline"
-                >
-                  Register as Recycler
-                </Link>
-              </p>
-            </CardFooter>
-          </form>
-        </Card>
+        <div className="space-y-2">
+          <Label
+            htmlFor="password"
+            className="text-xs uppercase tracking-wider text-[#9FA99D]"
+          >
+            Password
+          </Label>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="••••••••"
+            required
+            className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] placeholder-[#9FA99D]/50 h-11 focus-visible:border-[#EBE7DF] focus-visible:ring-0"
+          />
+        </div>
 
-        <div className="mt-6 text-center">
+        <Button
+          type="submit"
+          disabled={isLoading}
+          className="w-full h-11 bg-[#EBE7DF] text-[#161D18] hover:bg-[#DCD7CD] font-medium text-sm transition-colors mt-2"
+        >
+          {isLoading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#161D18]" /> Accessing Facility
+            </>
+          ) : (
+            "Access Facility Console"
+          )}
+        </Button>
+      </form>
+
+      <div className="mt-8 pt-6 border-t border-[#333D35] flex flex-col gap-3 text-xs text-[#9FA99D]">
+        <div className="flex items-center justify-between">
+          <span>Unregistered recycling facility?</span>
+          <Link
+            href="/auth/signup/recycler"
+            className="text-[#EBE7DF] hover:underline underline-offset-4 font-medium"
+          >
+            Register facility
+          </Link>
+        </div>
+        <div className="flex items-center justify-between pt-1">
+          <span>Resident or independent collector?</span>
           <Link
             href="/auth/login"
-            className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+            className="text-[#9FA99D] hover:text-[#EBE7DF] transition-colors"
           >
-            <ArrowLeft className="w-3 h-3" /> Back to main login
+            Main portal login
           </Link>
         </div>
       </div>

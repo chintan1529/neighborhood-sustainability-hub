@@ -46,24 +46,22 @@ export function StatsCards({ stats }: StatsCardsProps) {
         const Icon = config.icon;
         const value = stats[config.key];
         return (
-          <Card key={config.key} className="card-hover relative overflow-hidden">
-            {/* Accent top border */}
-            <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-accent/30 via-accent to-accent/30" />
-            <CardContent className="pt-5">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+          <Card key={config.key} className="card-hover bg-[#232B25] border-[#333D35] text-[#EBE7DF]">
+            <CardContent className="pt-5 pb-5">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-xs font-medium text-[#9FA99D]">
                   {config.label}
                 </p>
-                <div className="w-8 h-8 rounded-lg bg-accent-soft flex items-center justify-center">
-                  <Icon className="h-4 w-4 text-accent" />
+                <div className="w-8 h-8 rounded bg-[#161D18] border border-[#333D35] flex items-center justify-center">
+                  <Icon className="h-4 w-4 text-[#EBE7DF]" />
                 </div>
               </div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-2xl font-semibold tracking-tight tabular-nums">
+              <div className="flex items-baseline gap-2">
+                <span className="font-serif text-3xl tracking-tight tabular-nums text-[#EBE7DF]">
                   {config.format(value)}
                 </span>
                 {"suffix" in config && (
-                  <span className="text-sm text-muted-foreground">
+                  <span className="text-xs text-[#9FA99D]">
                     {config.suffix}
                   </span>
                 )}

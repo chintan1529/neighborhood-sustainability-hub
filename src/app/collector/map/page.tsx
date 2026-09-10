@@ -1,16 +1,14 @@
 import { createClient } from "@/lib/supabase/server";
 import dynamic from "next/dynamic";
-import { Skeleton } from "@/components/ui/skeleton";
 import { getPredictionGeoJson } from "@/lib/predictive-engine";
-
-// Dynamic import of the map client component (it wraps LeafletMap)
-// Actually we can reuse `Map` component with `markers` prop if we pass it through.
-// Let's use a simpler approach: Re-export the Map component locally as client component,
-// or create a page wrapper that loads the map.
 
 const LeafletMap = dynamic(() => import("@/components/ui/leaflet-map"), {
   ssr: false,
-  loading: () => <Skeleton className="h-[80vh] w-full rounded-md" />,
+  loading: () => (
+    <div className="h-[80vh] w-full bg-[#232B25] border border-[#333D35] animate-pulse flex items-center justify-center">
+      <span className="text-xs font-mono text-[#9FA99D]">Loading Geospatial Engine...</span>
+    </div>
+  ),
 });
 
 export default async function CollectorMapPage() {
@@ -92,15 +90,28 @@ export default async function CollectorMapPage() {
 
   return (
     <div className="space-y-6 h-full flex flex-col">
-      <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold tracking-tight">Pickup Map</h2>
-        <p className="text-muted-foreground md:block hidden">
-          Visualizing {reportMarkers.length} active reports and{" "}
-          {hotspotMarkers.length} predicted hotspots
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#333D35] pb-5">
+        <div>
+          <h2 className="font-serif text-3xl text-[#EBE7DF]">
+            Geospatial Field Telemetry
+          </h2>
+          <p className="text-xs text-[#9FA99D] mt-1">
+            Real-time visual feed of verified collection requests and predictive density surfaces
+          </p>
+        </div>
+        <div className="flex items-center gap-3 text-xs font-mono text-[#9FA99D]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#232B25] border border-[#333D35]">
+            <span className="h-2 w-2 bg-[#5B7B54]" />
+            {reportMarkers.length} Active Points
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#232B25] border border-[#333D35]">
+            <span className="h-2 w-2 bg-[#A89874]" />
+            {hotspotMarkers.length} Hotspots
+          </span>
+        </div>
       </div>
 
-      <div className="flex-1 min-h-[600px] border rounded-lg overflow-hidden relative">
+      <div className="flex-1 min-h-[600px] border border-[#333D35] bg-[#232B25] overflow-hidden relative">
         <LeafletMap
           center={center}
           zoom={13}

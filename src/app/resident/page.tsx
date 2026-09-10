@@ -95,16 +95,16 @@ export default async function ResidentDashboard() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#333D35]/50">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="font-serif text-3xl font-normal tracking-tight text-[#EBE7DF]">
             {greeting}, {firstName}
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Here&apos;s what&apos;s happening in your neighborhood today.
+          <p className="text-sm text-[#9FA99D] mt-1">
+            Here&apos;s your neighborhood ecological stream and impact overview.
           </p>
         </div>
-        <Button asChild size="default">
+        <Button asChild size="default" className="bg-[#EBE7DF] text-[#161D18] hover:bg-[#EBE7DF]/90 font-medium rounded-sm shadow-none">
           <Link href="/resident/report/new">
             <PlusCircle className="mr-2 h-4 w-4" />
             Report Waste

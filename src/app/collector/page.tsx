@@ -1,7 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { MapPin, Route } from "lucide-react";
 import { formatDate } from "@/lib/utils";
@@ -41,25 +40,25 @@ export default async function CollectorDashboard() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#333D35]/50">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Collector Dashboard
+          <h1 className="font-serif text-3xl font-normal tracking-tight text-[#EBE7DF]">
+            Collector Dispatch
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Manage your collection queue and routes.
+          <p className="text-sm text-[#9FA99D] mt-1">
+            Active routes, pending collection queue, and sector coverage.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" asChild>
+          <Button variant="outline" asChild className="bg-[#161D18] border-[#333D35] text-xs text-[#EBE7DF] hover:bg-[#232B25] rounded-sm">
             <Link href="/collector/routes">
-              <Route className="mr-2 h-4 w-4" />
+              <Route className="mr-2 h-3.5 w-3.5 text-[#9FA99D]" />
               Smart Routes
             </Link>
           </Button>
-          <Button asChild>
+          <Button asChild className="bg-[#EBE7DF] text-[#161D18] hover:bg-[#EBE7DF]/90 font-medium rounded-sm shadow-none text-xs">
             <Link href="/collector/map">
-              <MapPin className="mr-2 h-4 w-4" />
+              <MapPin className="mr-2 h-3.5 w-3.5" />
               View Map
             </Link>
           </Button>
@@ -68,20 +67,20 @@ export default async function CollectorDashboard() {
 
       {/* Stats */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardContent className="pt-5">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardContent className="pt-4 pb-4">
+            <p className="text-[11px] font-mono text-[#9FA99D] uppercase tracking-wider mb-1">
               My Active Jobs
             </p>
-            <p className="text-2xl font-semibold tabular-nums">{myJobs?.length || 0}</p>
+            <p className="font-serif text-3xl font-normal text-[#EBE7DF] tabular-nums">{myJobs?.length || 0}</p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="pt-5">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardContent className="pt-4 pb-4">
+            <p className="text-[11px] font-mono text-[#9FA99D] uppercase tracking-wider mb-1">
               Pending Requests
             </p>
-            <p className="text-2xl font-semibold tabular-nums">{pendingReports?.length || 0}</p>
+            <p className="font-serif text-3xl font-normal text-[#EBE7DF] tabular-nums">{pendingReports?.length || 0}</p>
           </CardContent>
         </Card>
       </div>
@@ -95,39 +94,39 @@ export default async function CollectorDashboard() {
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* My Jobs Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle>My Jobs</CardTitle>
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardHeader className="border-b border-[#333D35]/50 pb-3">
+            <CardTitle className="font-serif text-lg font-normal text-[#EBE7DF]">Assigned Jobs</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-4">
             {myJobs?.length === 0 ? (
               <div className="text-center py-8">
-                <p className="text-sm text-muted-foreground mb-1">No active jobs</p>
-                <p className="text-xs text-muted-foreground">Claim some from the queue to get started.</p>
+                <p className="text-sm font-medium text-[#EBE7DF] mb-1">No active jobs</p>
+                <p className="text-xs text-[#9FA99D]">Claim pickups from the available queue to get started.</p>
               </div>
             ) : (
               <div className="space-y-2">
                 {myJobs?.map((job) => (
                   <div
                     key={job.id}
-                    className="border border-border p-3 rounded-lg flex justify-between items-center hover:bg-muted/50 transition-colors duration-150"
+                    className="border border-[#333D35] bg-[#161D18] p-3 rounded-sm flex justify-between items-center hover:border-[#9FA99D]/40 transition-colors"
                   >
                     <div>
-                      <div className="font-medium text-sm flex items-center gap-2">
+                      <div className="font-medium text-sm flex items-center gap-2 text-[#EBE7DF]">
                         <span className="capitalize">
                           {job.confirmed_class || "Waste"}
                         </span>
-                        <Badge variant="secondary" className="text-[11px]">
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm border border-[#333D35] bg-[#232B25] text-[#9FA99D]">
                           {job.status === "in_progress"
                             ? "Picked Up"
                             : "Assigned"}
-                        </Badge>
+                        </span>
                       </div>
-                      <p className="text-xs text-muted-foreground truncate max-w-[200px] mt-0.5">
+                      <p className="text-xs text-[#9FA99D] truncate max-w-[200px] mt-0.5">
                         {job.address_text}
                       </p>
                     </div>
-                    <Button size="sm" variant="outline" asChild>
+                    <Button size="sm" variant="outline" asChild className="h-7 text-xs bg-[#232B25] border-[#333D35] text-[#EBE7DF] hover:bg-[#333D35] rounded-sm">
                       <Link href={`/collector/jobs/${job.id}`}>Update</Link>
                     </Button>
                   </div>
@@ -138,31 +137,31 @@ export default async function CollectorDashboard() {
         </Card>
 
         {/* Available Jobs Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Available Pickup Requests</CardTitle>
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardHeader className="border-b border-[#333D35]/50 pb-3">
+            <CardTitle className="font-serif text-lg font-normal text-[#EBE7DF]">Available Pickup Requests</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-4">
             <div className="space-y-2">
               {pendingReports?.length === 0 ? (
                 <div className="text-center py-8">
-                  <p className="text-sm text-muted-foreground mb-1">No pending requests</p>
-                  <p className="text-xs text-muted-foreground">Check back later for new pickups.</p>
+                  <p className="text-sm font-medium text-[#EBE7DF] mb-1">No pending requests</p>
+                  <p className="text-xs text-[#9FA99D]">All regional requests have been assigned.</p>
                 </div>
               ) : (
                 pendingReports?.map((report) => (
                   <div
                     key={report.id}
-                    className="flex justify-between items-center border-b border-border pb-3 last:border-0 last:pb-0"
+                    className="flex justify-between items-center border border-[#333D35] bg-[#161D18] p-3 rounded-sm hover:border-[#9FA99D]/40 transition-colors"
                   >
                     <div className="space-y-0.5">
-                      <div className="font-medium text-sm capitalize flex items-center gap-2">
+                      <div className="font-medium text-sm capitalize flex items-center gap-2 text-[#EBE7DF]">
                         {report.confirmed_class}
-                        <span className="text-xs text-muted-foreground font-normal">
+                        <span className="text-[11px] font-mono text-[#9FA99D]">
                           {formatDate(report.created_at)}
                         </span>
                       </div>
-                      <p className="text-xs text-muted-foreground truncate max-w-[200px]">
+                      <p className="text-xs text-[#9FA99D] truncate max-w-[200px]">
                         {report.address_text}
                       </p>
                     </div>
@@ -186,7 +185,7 @@ export default async function CollectorDashboard() {
                         revalidatePath("/collector");
                       }}
                     >
-                      <Button size="sm">Claim</Button>
+                      <Button size="sm" className="h-7 text-xs bg-[#EBE7DF] text-[#161D18] hover:bg-[#EBE7DF]/90 font-medium rounded-sm shadow-none">Claim</Button>
                     </form>
                   </div>
                 ))

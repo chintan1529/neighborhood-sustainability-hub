@@ -1,8 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import dynamic from "next/dynamic";
-import { Skeleton } from "@/components/ui/skeleton";
-
 
 const RouteOptimizerMap = dynamic(
   () => import("@/components/dashboard/route-optimizer-map"),
@@ -10,13 +8,13 @@ const RouteOptimizerMap = dynamic(
     ssr: false,
     loading: () => (
       <div className="space-y-6">
-        <Skeleton className="h-10 w-72" />
+        <div className="h-10 w-72 bg-[#232B25] border border-[#333D35] animate-pulse" />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[...Array(4)].map((_, i) => (
-            <Skeleton key={i} className="h-24 rounded-xl" />
+            <div key={i} className="h-24 bg-[#232B25] border border-[#333D35] animate-pulse" />
           ))}
         </div>
-        <Skeleton className="h-[550px] rounded-xl" />
+        <div className="h-[550px] bg-[#232B25] border border-[#333D35] animate-pulse" />
       </div>
     ),
   },
@@ -65,20 +63,22 @@ export default async function SmartRoutesPage() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Smart Routes
+      <div className="border-b border-[#333D35] pb-5">
+        <h1 className="font-serif text-3xl text-[#EBE7DF]">
+          Algorithmic Routing & Transit Plan
         </h1>
-        <p className="text-sm text-muted-foreground mt-1 max-w-lg">
-          AI-optimized collection routes based on waste urgency, proximity, and report age.
+        <p className="text-xs text-[#9FA99D] mt-1.5 max-w-xl leading-relaxed">
+          Optimized multi-stop collection itineraries arranged by spatial proximity, stream urgency, and dwell-time constraints.
         </p>
       </div>
 
       {/* Route Optimizer */}
-      <RouteOptimizerMap
-        reports={reports || []}
-        defaultCenter={defaultCenter}
-      />
+      <div className="border border-[#333D35] bg-[#232B25]">
+        <RouteOptimizerMap
+          reports={reports || []}
+          defaultCenter={defaultCenter}
+        />
+      </div>
     </div>
   );
 }

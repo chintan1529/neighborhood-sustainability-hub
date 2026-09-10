@@ -36,9 +36,9 @@ export default async function ResidentLayout({
   };
 
   return (
-    <div className="flex min-h-screen flex-col md:flex-row bg-background">
+    <div className="flex min-h-screen flex-col md:flex-row bg-[#161D18] text-[#EBE7DF]">
       {/* Desktop Sidebar */}
-      <div className="hidden border-r border-border bg-card md:block md:w-60 lg:w-64 shrink-0">
+      <div className="hidden border-r border-[#333D35] bg-[#121714] md:block md:w-60 lg:w-64 shrink-0">
         <Sidebar role="resident" className="h-screen sticky top-0" />
       </div>
 

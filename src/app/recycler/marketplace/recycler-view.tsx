@@ -2,9 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -19,6 +16,7 @@ import { Flame, Clock, Navigation, Store, Send, Search } from "lucide-react";
 import MapLoader from "@/components/marketplace/map-loader";
 import { useToast } from "@/hooks/use-toast";
 import { makeOffer } from "@/app/actions/marketplace";
+import { getCategoryToken } from "@/lib/design-tokens";
 
 export default function RecyclerView({
   initialListings,
@@ -50,7 +48,7 @@ export default function RecyclerView({
     if (!offerPrice || !pickupTime || !selectedListing) {
       toast({
         title: "Missing parameters",
-        description: "Fill out price and time.",
+        description: "Specify bid price and scheduled pickup date.",
         variant: "destructive",
       });
       return;
@@ -66,8 +64,8 @@ export default function RecyclerView({
 
     if (result.success) {
       toast({
-        title: "Offer Sent! 🎉",
-        description: `Your ₹${offerPrice}/kg offer was sent blindly to the resident. Keep an eye on your status!`,
+        title: "Offer Dispatched",
+        description: `Your ₹${offerPrice}/kg bid was submitted to the material holder.`,
       });
       setIsOfferOpen(false);
       setListings((prev) => prev.filter((l) => l.id !== selectedListing.id));
@@ -91,51 +89,60 @@ export default function RecyclerView({
   return (
     <>
       {/* Left Sidebar Feed */}
-      <div className="w-full md:w-1/3 max-w-sm lg:max-w-md bg-background border-r flex flex-col z-20 shadow-xl overflow-hidden animate-in slide-in-from-left duration-500">
-        <div className="p-4 border-b bg-muted/20">
-          <h2 className="text-xl font-bold tracking-tight">Nearby Leads</h2>
-          <p className="text-sm text-muted-foreground mb-4">
-            Discover verified raw materials.
+      <div className="w-full md:w-1/3 max-w-sm lg:max-w-md bg-[#121714] border-r border-[#333D35] flex flex-col z-20 overflow-hidden">
+        <div className="p-4 border-b border-[#333D35] bg-[#161D18]">
+          <h2 className="font-serif text-xl text-[#EBE7DF]">Available Feed</h2>
+          <p className="text-xs text-[#9FA99D] mb-3">
+            Verified secondary raw materials awaiting procurement
           </p>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#9FA99D]" />
             <Input
-              placeholder="Filter plastic, metal..."
-              className="pl-9 bg-background focus-visible:ring-teal-500"
+              placeholder="Filter by polymer, fiber, alloy..."
+              className="pl-9 bg-[#121714] border-[#333D35] text-xs text-[#EBE7DF] placeholder:text-[#9FA99D]/60 focus-visible:ring-1 focus-visible:ring-[#9FA99D]"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {filteredFeed.length === 0 ? (
             <div className="text-center py-12 px-4">
-              <Store className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
-              <p className="text-muted-foreground font-medium">
-                No nearby recyclables found matching your search.
+              <Store className="w-8 h-8 text-[#9FA99D] opacity-40 mx-auto mb-3" />
+              <p className="text-xs text-[#9FA99D]">
+                No matching materials found in this sector.
               </p>
             </div>
           ) : (
             filteredFeed.map((listing: any) => {
               const isUrgent = getUrgencyScore(listing.created_at);
               const isSelected = selectedListing?.id === listing.id;
+              const cat = getCategoryToken(listing.category || "mixed");
 
               return (
-                <Card
+                <div
                   key={listing.id}
-                  className={`cursor-pointer transition-all duration-200 border-2 ${isSelected ? "border-teal-500 ring-2 ring-teal-500/20 bg-teal-50/50 dark:bg-teal-950/20 shadow-md" : "border-transparent hover:border-teal-500/30"} ${isUrgent ? "shadow-[0_0_15px_-3px_rgba(249,115,22,0.2)]" : ""}`}
+                  className={`p-4 cursor-pointer transition-colors border ${
+                    isSelected
+                      ? "bg-[#232B25] border-[#EBE7DF]"
+                      : "bg-[#19211B] border-[#333D35] hover:border-[#EBE7DF]/40"
+                  }`}
                   onClick={() => setSelectedListing(listing)}
                 >
-                  <div className="p-4 flex flex-col gap-2 relative overflow-hidden">
+                  <div className="flex flex-col gap-2 relative">
                     <div className="flex justify-between items-start">
-                      <Badge
-                        variant="outline"
-                        className="capitalize text-xs font-semibold"
+                      <span
+                        className="inline-flex items-center px-2 py-0.5 text-[10px] font-mono border"
+                        style={{
+                          borderColor: cat.color,
+                          color: cat.color,
+                          backgroundColor: `${cat.color}15`,
+                        }}
                       >
-                        {listing.category}
-                      </Badge>
-                      <span className="text-xs text-muted-foreground flex items-center gap-1">
+                        {cat.name}
+                      </span>
+                      <span className="text-[10px] font-mono text-[#9FA99D] flex items-center gap-1">
                         <Clock className="w-3 h-3" />
                         {new Date(listing.created_at).toLocaleDateString(
                           "en-IN",
@@ -143,35 +150,36 @@ export default function RecyclerView({
                       </span>
                     </div>
                     <div>
-                      <h3 className="font-semibold text-base line-clamp-1">
+                      <h3 className="font-serif text-base text-[#EBE7DF] line-clamp-1">
                         {listing.title}
                       </h3>
-                      <p className="text-sm text-muted-foreground bg-muted w-fit px-2 py-0.5 rounded flex items-center gap-1 mt-1">
-                        <Navigation className="w-3 h-3 text-blue-500" />{" "}
-                        {listing.weight_kg} kg Approx
+                      <p className="text-xs text-[#9FA99D] flex items-center gap-1 mt-1 font-mono">
+                        <Navigation className="w-3 h-3 text-[#9FA99D]" />
+                        {listing.weight_kg} kg estimated
                       </p>
                     </div>
                     <div className="mt-1 flex items-center justify-between">
                       {listing.expected_price ? (
-                        <span className="font-bold text-lg text-teal-600">
+                        <span className="font-mono text-base text-[#EBE7DF]">
                           ₹{listing.expected_price}
-                          <span className="text-xs font-normal text-muted-foreground">
-                            /kg expect
+                          <span className="text-xs text-[#9FA99D] ml-1">
+                            /kg reserve
                           </span>
                         </span>
                       ) : (
-                        <span className="font-bold text-lg text-teal-600">
-                          Open Bid
+                        <span className="text-xs font-mono text-[#9FA99D]">
+                          Open Market Bid
                         </span>
                       )}
                     </div>
                     {isUrgent && (
-                      <div className="absolute top-0 right-0 p-1 bg-orange-500 text-white rounded-bl-lg transform origin-top-right rotate-12 -mr-3 -mt-3 scale-75">
-                        <Flame className="w-5 h-5 ml-1 mt-1" />
+                      <div className="absolute top-0 right-0 p-1 bg-[#8A6D7C] text-[#EBE7DF] text-[10px] font-mono flex items-center gap-0.5">
+                        <Flame className="w-3 h-3" />
+                        Urgent
                       </div>
                     )}
                   </div>
-                </Card>
+                </div>
               );
             })
           )}
@@ -179,7 +187,7 @@ export default function RecyclerView({
       </div>
 
       {/* Right Map Pane */}
-      <div className="flex-1 relative bg-blue-50">
+      <div className="flex-1 relative bg-[#161D18]">
         <MapLoader
           listings={listings}
           onSelectListing={(l: any) => setSelectedListing(l)}
@@ -202,107 +210,100 @@ export default function RecyclerView({
 
         {/* Floating Bottom Panel */}
         {selectedListing && !isOfferOpen && (
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-background/90 backdrop-blur-md shadow-2xl rounded-2xl p-4 md:p-6 w-[90%] max-w-xl z-[500] border shadow-teal-900/10 animate-in slide-in-from-bottom flex flex-col sm:flex-row gap-4 justify-between items-center whitespace-nowrap overflow-hidden">
-            <div className="flex items-center gap-4 w-full">
-              <div className="h-12 w-12 rounded-full bg-teal-100 flex items-center justify-center flex-shrink-0">
-                <Store className="h-6 w-6 text-teal-600" />
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-[#161D18] border border-[#333D35] p-4 md:p-5 w-[90%] max-w-xl z-[500] flex flex-col sm:flex-row gap-4 justify-between items-center whitespace-nowrap overflow-hidden">
+            <div className="flex items-center gap-3 w-full">
+              <div className="h-10 w-10 bg-[#232B25] border border-[#333D35] flex items-center justify-center flex-shrink-0">
+                <Store className="h-4 w-4 text-[#EBE7DF]" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-0.5">
+                <p className="text-[10px] font-mono text-[#9FA99D] uppercase tracking-wider mb-0.5">
                   {selectedListing.category}
                 </p>
-                <h3 className="font-bold text-lg truncate">
+                <h3 className="font-serif text-lg text-[#EBE7DF] truncate">
                   {selectedListing.title}
                 </h3>
               </div>
             </div>
-            <Button
-              size="lg"
-              className="bg-teal-600 hover:bg-teal-700 w-full sm:w-auto shadow-lg shadow-teal-500/30"
+            <button
+              className="px-5 py-2.5 text-xs font-medium bg-[#EBE7DF] text-[#161D18] hover:bg-[#DCD7CD] transition-colors w-full sm:w-auto"
               onClick={() => setIsOfferOpen(true)}
             >
-              Make Offer
-            </Button>
+              Submit Tender Offer
+            </button>
           </div>
         )}
       </div>
 
       {/* Negotiation Modal */}
       <Dialog open={isOfferOpen} onOpenChange={setIsOfferOpen}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="sm:max-w-[425px] bg-[#232B25] border border-[#333D35] text-[#EBE7DF]">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-2xl">
-              <Send className="w-5 h-5 text-teal-500" /> Blind Bid Offer
+            <DialogTitle className="font-serif text-2xl text-[#EBE7DF] flex items-center gap-2">
+              <Send className="w-4 h-4 text-[#9FA99D]" />
+              Material Procurement Tender
             </DialogTitle>
-            <DialogDescription>
-              Submit a competitive price. The resident cannot see competing bids
-              until they accept.
+            <DialogDescription className="text-xs text-[#9FA99D]">
+              Submit a firm price per kilogram. Bids remain confidential to the generator until accepted.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-6 py-4">
-            <div className="p-3 bg-muted/30 border border-border rounded-lg flex justify-between items-center">
+          <div className="grid gap-4 py-3">
+            <div className="p-3 bg-[#161D18] border border-[#333D35] flex justify-between items-center">
               <div>
-                <p className="text-xs text-muted-foreground line-clamp-1">
+                <p className="text-xs text-[#9FA99D] line-clamp-1">
                   {selectedListing?.title}
                 </p>
-                <p className="font-bold">{selectedListing?.weight_kg}kg</p>
+                <p className="font-mono text-sm text-[#EBE7DF]">{selectedListing?.weight_kg}kg batch</p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-muted-foreground">Expected</p>
-                <p className="font-bold text-teal-600">
+                <p className="text-xs text-[#9FA99D]">Reserve Rate</p>
+                <p className="font-mono text-sm text-[#EBE7DF]">
                   {selectedListing?.expected_price
-                    ? `₹${selectedListing.expected_price}`
-                    : "None"}
+                    ? `₹${selectedListing.expected_price}/kg`
+                    : "Open"}
                 </p>
               </div>
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="price" className="font-bold flex justify-between">
-                Your Offer (per kg)
+              <Label htmlFor="price" className="text-xs text-[#9FA99D] flex justify-between">
+                <span>Proposed Rate (₹/kg)</span>
                 {selectedListing?.ai_suggested_price && (
-                  <span className="font-normal text-teal-600 text-xs bg-teal-50 dark:bg-teal-950/30 px-2 py-0.5 rounded">
-                    Median Area Rate: ₹{selectedListing.ai_suggested_price}
+                  <span className="font-mono text-[11px] text-[#A89874]">
+                    Sector median: ₹{selectedListing.ai_suggested_price}/kg
                   </span>
                 )}
               </Label>
-              <div className="relative">
-                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-bold">
-                  ₹
-                </div>
-                <Input
-                  id="price"
-                  type="number"
-                  className="pl-8 h-12 text-lg focus-visible:ring-teal-500"
-                  placeholder="Enter your highest price"
-                  value={offerPrice}
-                  onChange={(e) => setOfferPrice(e.target.value)}
-                />
-              </div>
+              <Input
+                id="price"
+                type="number"
+                className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] font-mono text-sm focus-visible:ring-1 focus-visible:ring-[#9FA99D]"
+                placeholder="Enter bid amount"
+                value={offerPrice}
+                onChange={(e) => setOfferPrice(e.target.value)}
+              />
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="date" className="font-bold">
-                Proposed Pickup Time
+              <Label htmlFor="date" className="text-xs text-[#9FA99D]">
+                Proposed Logistics Window
               </Label>
               <Input
                 id="date"
                 type="datetime-local"
-                className="h-12 focus-visible:ring-teal-500"
+                className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] font-mono text-xs focus-visible:ring-1 focus-visible:ring-[#9FA99D]"
                 value={pickupTime}
                 onChange={(e) => setPickupTime(e.target.value)}
               />
             </div>
           </div>
           <DialogFooter>
-            <Button
-              variant="default"
-              className="w-full h-12 text-md font-bold bg-teal-600 hover:bg-teal-700 shadow-xl shadow-teal-500/20"
+            <button
+              className="w-full py-2.5 text-xs font-medium bg-[#EBE7DF] text-[#161D18] hover:bg-[#DCD7CD] transition-colors disabled:opacity-50"
               onClick={handleMakeOffer}
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Securing Bid..." : "Submit Binding Offer"}
-            </Button>
+              {isSubmitting ? "Dispatching Tender..." : "Submit Formal Tender"}
+            </button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

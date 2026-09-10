@@ -1,7 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import {
   ShieldCheck,
   Clock,
@@ -13,6 +11,7 @@ import {
   Recycle,
 } from "lucide-react";
 import Link from "next/link";
+import { getCategoryToken } from "@/lib/design-tokens";
 
 export default async function RecyclerVerificationPage() {
   const supabase = await createClient();
@@ -28,33 +27,31 @@ export default async function RecyclerVerificationPage() {
     .eq("id", user.id)
     .single();
 
-  // No profile yet — redirect to marketplace which shows onboarding
+  // No profile yet — prompt onboarding
   if (!profile) {
     return (
-      <div className="space-y-6 animate-in fade-in duration-500">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-            <ShieldCheck className="w-8 h-8 text-teal-600" /> Verification
+      <div className="space-y-8">
+        <div className="border-b border-[#333D35] pb-5">
+          <h2 className="font-serif text-3xl text-[#EBE7DF] flex items-center gap-2.5">
+            <ShieldCheck className="w-6 h-6 text-[#9FA99D]" />
+            Enterprise Verification
           </h2>
-          <p className="text-muted-foreground">
-            Set up your recycler business profile to get started.
+          <p className="text-xs text-[#9FA99D] mt-1">
+            Establish certified processing credentials to trade on the materials exchange
           </p>
         </div>
-        <Card className="shadow-xl">
-          <CardContent className="py-16 text-center">
-            <Recycle className="mx-auto h-16 w-16 text-muted-foreground/30 mb-4" />
-            <h3 className="text-xl font-bold mb-2">No Profile Found</h3>
-            <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-              You haven&apos;t set up your recycler business profile yet.
-              Complete the onboarding to start accepting marketplace listings.
-            </p>
-            <Link href="/recycler/marketplace">
-              <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2.5 rounded-lg font-semibold shadow-lg shadow-teal-500/20 transition-colors">
-                Start Onboarding →
-              </button>
-            </Link>
-          </CardContent>
-        </Card>
+        <div className="bg-[#232B25] border border-[#333D35] p-16 text-center">
+          <Recycle className="mx-auto h-12 w-12 text-[#9FA99D] opacity-40 mb-3" />
+          <h3 className="font-serif text-xl text-[#EBE7DF] mb-1">Unregistered Facility Record</h3>
+          <p className="text-xs text-[#9FA99D] mb-6 max-w-md mx-auto leading-relaxed">
+            Your organization has not completed verified recycler onboarding. Provide facility registration and licensing to activate procurement.
+          </p>
+          <Link href="/recycler/marketplace">
+            <button className="bg-[#EBE7DF] hover:bg-[#DCD7CD] text-[#161D18] px-6 py-2.5 text-xs font-medium transition-colors">
+              Begin Facility Onboarding
+            </button>
+          </Link>
+        </div>
       </div>
     );
   }
@@ -71,35 +68,35 @@ export default async function RecyclerVerificationPage() {
   > = {
     pending: {
       icon: Clock,
-      color: "text-blue-600",
-      bgColor: "bg-blue-100 dark:bg-blue-900/30",
-      title: "Application Under Review",
+      color: "text-[#A89874]",
+      bgColor: "bg-[#A89874]/10 border-[#A89874]/40",
+      title: "Credentials Under Audit",
       description:
-        "Your recycler profile has been submitted and is pending review by an administrator. This usually takes 1-2 business days.",
+        "Your facility credentials and statutory compliance filings are undergoing verification by municipal auditors. Audit cycles typically conclude in 24-48 business hours.",
     },
     approved: {
       icon: CheckCircle2,
-      color: "text-green-600",
-      bgColor: "bg-green-100 dark:bg-green-900/30",
-      title: "Verified Recycler ✓",
+      color: "text-[#5B7B54]",
+      bgColor: "bg-[#5B7B54]/10 border-[#5B7B54]/40",
+      title: "Verified Materials Processing Partner",
       description:
-        "Your profile has been approved. You have full access to the marketplace and can start bidding on listings.",
+        "Your recycling license and facility credentials have achieved verified status. Your procurement terminal is active across all regional waste streams.",
     },
     rejected: {
       icon: XCircle,
-      color: "text-red-600",
-      bgColor: "bg-red-100 dark:bg-red-900/30",
-      title: "Application Rejected",
+      color: "text-[#8A6D7C]",
+      bgColor: "bg-[#8A6D7C]/10 border-[#8A6D7C]/40",
+      title: "Verification Audit Flagged",
       description:
-        "Your profile was not approved. Please review your details and re-submit through the marketplace onboarding.",
+        "Your submission could not be verified against the municipal registry. Rectify your filings and re-submit for credential review.",
     },
     suspended: {
       icon: AlertTriangle,
-      color: "text-orange-600",
-      bgColor: "bg-orange-100 dark:bg-orange-900/30",
-      title: "Account Suspended",
+      color: "text-[#8A6D7C]",
+      bgColor: "bg-[#8A6D7C]/10 border-[#8A6D7C]/40",
+      title: "Trading Privileges Suspended",
       description:
-        "Your recycler account has been suspended. Please contact support for more information.",
+        "Your account is temporarily suspended due to compliance exceptions. Contact administrative governance for resolution.",
     },
   };
 
@@ -108,105 +105,109 @@ export default async function RecyclerVerificationPage() {
   const StatusIcon = config.icon;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-          <ShieldCheck className="w-8 h-8 text-teal-600" /> Verification Status
+    <div className="space-y-8">
+      <div className="border-b border-[#333D35] pb-5">
+        <h2 className="font-serif text-3xl text-[#EBE7DF] flex items-center gap-2.5">
+          <ShieldCheck className="w-6 h-6 text-[#9FA99D]" />
+          Accreditation & Compliance Status
         </h2>
-        <p className="text-muted-foreground">
-          Your recycler business verification details.
+        <p className="text-xs text-[#9FA99D] mt-1">
+          Statutory certification details and regional processing authorizations
         </p>
       </div>
 
       {/* Status Banner */}
-      <Card className="shadow-xl">
-        <CardContent className="py-8">
-          <div className="text-center">
-            <div
-              className={`mx-auto w-20 h-20 rounded-2xl ${config.bgColor} flex items-center justify-center mb-4`}
-            >
-              <StatusIcon className={`w-10 h-10 ${config.color}`} />
-            </div>
-            <h3 className="text-2xl font-bold mb-2">{config.title}</h3>
-            <p className="text-muted-foreground max-w-lg mx-auto">
-              {config.description}
-            </p>
+      <div className="bg-[#232B25] border border-[#333D35] p-8 text-center">
+        <div
+          className={`mx-auto w-14 h-14 border ${config.bgColor} flex items-center justify-center mb-4`}
+        >
+          <StatusIcon className={`w-6 h-6 ${config.color}`} />
+        </div>
+        <h3 className="font-serif text-2xl text-[#EBE7DF] mb-2">{config.title}</h3>
+        <p className="text-xs text-[#9FA99D] max-w-md mx-auto leading-relaxed">
+          {config.description}
+        </p>
 
-            {profile.verification_status === "rejected" && (
-              <Link href="/recycler/marketplace" className="inline-block mt-4">
-                <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2.5 rounded-lg font-semibold shadow-lg shadow-teal-500/20 transition-colors">
-                  Re-submit Application
-                </button>
-              </Link>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+        {profile.verification_status === "rejected" && (
+          <Link href="/recycler/marketplace" className="inline-block mt-4">
+            <button className="bg-[#EBE7DF] hover:bg-[#DCD7CD] text-[#161D18] px-5 py-2 text-xs font-medium transition-colors">
+              Re-submit Documentation
+            </button>
+          </Link>
+        )}
+      </div>
 
       {/* Profile Details */}
-      <Card className="shadow-lg">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Store className="w-5 h-5 text-teal-600" /> Business Details
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid sm:grid-cols-2 gap-6">
-            <div>
-              <p className="text-sm text-muted-foreground">Business Name</p>
-              <p className="font-semibold text-lg">{profile.business_name}</p>
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Tax ID / GST</p>
-              <p className="font-semibold text-lg font-mono">
-                {profile.tax_id || "Not provided"}
-              </p>
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Service Radius</p>
-              <p className="font-semibold text-lg flex items-center gap-1">
-                <MapPin className="w-4 h-4 text-teal-600" />{" "}
-                {profile.service_radius_km} km
-              </p>
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Rating</p>
-              <p className="font-semibold text-lg">
-                ★ {profile.total_rating?.toFixed(1) || "0.0"} (
-                {profile.review_count || 0} reviews)
-              </p>
-            </div>
-            <div className="sm:col-span-2">
-              <p className="text-sm text-muted-foreground mb-2">
-                Accepted Categories
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {profile.accepted_categories?.map((cat: string) => (
-                  <Badge
-                    key={cat}
-                    variant="outline"
-                    className="capitalize px-3 py-1"
-                  >
-                    {cat}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-            {profile.verified_at && (
-              <div>
-                <p className="text-sm text-muted-foreground">Verified On</p>
-                <p className="font-semibold">
-                  {new Date(profile.verified_at).toLocaleDateString("en-IN", {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                  })}
-                </p>
-              </div>
-            )}
+      <div className="bg-[#232B25] border border-[#333D35] p-6 space-y-4">
+        <div className="border-b border-[#333D35] pb-3">
+          <h3 className="font-serif text-lg text-[#EBE7DF] flex items-center gap-2">
+            <Store className="w-4 h-4 text-[#9FA99D]" />
+            Registered Business Registry
+          </h3>
+          <p className="text-xs text-[#9FA99D] mt-0.5">Verified corporate ledger particulars</p>
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-6 pt-2">
+          <div>
+            <p className="text-xs text-[#9FA99D]">Corporate Entity Name</p>
+            <p className="font-serif text-base text-[#EBE7DF] mt-1">{profile.business_name}</p>
           </div>
-        </CardContent>
-      </Card>
+          <div>
+            <p className="text-xs text-[#9FA99D]">Statutory GST / Tax Identification</p>
+            <p className="font-mono text-sm text-[#EBE7DF] mt-1">
+              {profile.tax_id || "Unregistered"}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-[#9FA99D]">Authorized Logistical Perimeter</p>
+            <p className="font-mono text-sm text-[#EBE7DF] flex items-center gap-1 mt-1">
+              <MapPin className="w-3.5 h-3.5 text-[#9FA99D]" />
+              {profile.service_radius_km} km radius
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-[#9FA99D]">Verified Processing Reputation</p>
+            <p className="font-mono text-sm text-[#EBE7DF] mt-1">
+              ★ {profile.total_rating?.toFixed(1) || "0.0"} ({profile.review_count || 0} audits)
+            </p>
+          </div>
+          <div className="sm:col-span-2">
+            <p className="text-xs text-[#9FA99D] mb-2">
+              Licensed Stream Intake Authorizations
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {profile.accepted_categories?.map((catKey: string) => {
+                const cat = getCategoryToken(catKey);
+                return (
+                  <span
+                    key={catKey}
+                    className="inline-flex items-center px-2.5 py-1 text-[11px] font-mono border"
+                    style={{
+                      borderColor: cat.color,
+                      color: cat.color,
+                      backgroundColor: `${cat.color}15`,
+                    }}
+                  >
+                    {cat.name}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+          {profile.verified_at && (
+            <div>
+              <p className="text-xs text-[#9FA99D]">Accreditation Date</p>
+              <p className="font-mono text-xs text-[#EBE7DF] mt-1">
+                {new Date(profile.verified_at).toLocaleDateString("en-IN", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

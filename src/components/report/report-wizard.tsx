@@ -268,35 +268,38 @@ export function ReportWizard() {
         {steps.map((label, idx) => (
           <div key={label} className="flex flex-col items-center">
             <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${step >= idx
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground"
-                }`}
+              className={`w-8 h-8 rounded border flex items-center justify-center text-xs font-medium transition-colors ${
+                step > idx
+                  ? "bg-[#232B25] border-[#5B7B54] text-[#5B7B54]"
+                  : step === idx
+                  ? "bg-[#EBE7DF] border-[#EBE7DF] text-[#161D18]"
+                  : "bg-[#161D18] border-[#333D35] text-[#9FA99D]"
+              }`}
             >
               {step > idx ? <CheckCircle2 className="h-4 w-4" /> : idx + 1}
             </div>
-            <span className="text-xs mt-1 text-muted-foreground hidden sm:block">
+            <span className="text-[11px] mt-1.5 text-[#9FA99D] hidden sm:block">
               {label}
             </span>
           </div>
         ))}
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{steps[step]}</CardTitle>
-          <CardDescription>
+      <Card className="bg-[#232B25] border-[#333D35] text-[#EBE7DF]">
+        <CardHeader className="border-b border-[#333D35] pb-4">
+          <CardTitle className="font-serif text-2xl text-[#EBE7DF]">{steps[step]}</CardTitle>
+          <CardDescription className="text-xs text-[#9FA99D]">
             Step {step + 1} of {steps.length}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               {/* Step 0: Photo */}
               {step === 0 && (
-                <div className="flex flex-col items-center justify-center gap-6 py-8">
+                <div className="flex flex-col items-center justify-center gap-6 py-6">
                   <div
-                    className="w-full h-64 border-2 border-dashed rounded-xl flex flex-col items-center justify-center cursor-pointer hover:bg-muted/50 transition bg-muted/20 relative overflow-hidden"
+                    className="w-full h-64 border border-dashed border-[#333D35] rounded flex flex-col items-center justify-center cursor-pointer hover:border-[#EBE7DF]/40 hover:bg-[#19211B] transition bg-[#161D18] relative overflow-hidden"
                     onClick={() => fileInputRef.current?.click()}
                   >
                     {photoPreview ? (
@@ -308,12 +311,12 @@ export function ReportWizard() {
                       />
                     ) : (
                       <>
-                        <UploadCloud className="h-12 w-12 text-muted-foreground mb-4" />
-                        <p className="text-sm font-medium">
-                          Click to upload or take photo
+                        <UploadCloud className="h-10 w-10 text-[#9FA99D] mb-3" />
+                        <p className="text-sm font-medium text-[#EBE7DF]">
+                          Upload or capture waste photo
                         </p>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          JPG, PNG, HEIC up to 5MB
+                        <p className="text-xs text-[#9FA99D] mt-1">
+                          Camera snapshot or JPG, PNG up to 10MB
                         </p>
                       </>
                     )}
@@ -340,7 +343,7 @@ export function ReportWizard() {
                           50% { top: 100%; }
                         }
                       `}</style>
-                      <div className="relative w-56 h-56 rounded-2xl overflow-hidden border-2 border-primary/30 shadow-2xl">
+                      <div className="relative w-56 h-56 rounded border border-[#333D35] overflow-hidden shadow-2xl bg-[#161D18]">
                         {photoPreview ? (
                           <Image
                             src={photoPreview}
@@ -349,28 +352,28 @@ export function ReportWizard() {
                             className="object-cover opacity-80"
                           />
                         ) : (
-                          <div className="w-full h-full bg-muted flex items-center justify-center">
-                            <UploadCloud className="h-10 w-10 text-muted-foreground opacity-50" />
+                          <div className="w-full h-full bg-[#161D18] flex items-center justify-center">
+                            <UploadCloud className="h-10 w-10 text-[#9FA99D] opacity-50" />
                           </div>
                         )}
                         {/* Scanning Laser Animation */}
                         <div
-                          className="absolute left-0 right-0 h-1 bg-primary shadow-[0_0_15px_3px_rgba(34,197,94,0.6)] z-10"
+                          className="absolute left-0 right-0 h-1 bg-[#4A7A8C] shadow-[0_0_15px_3px_rgba(74,122,140,0.6)] z-10"
                           style={{ animation: "scan 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite" }}
                         />
                         {/* Radar Pulse Overlay */}
-                        <div className="absolute inset-0 bg-primary/10 animate-pulse mix-blend-overlay" />
+                        <div className="absolute inset-0 bg-[#4A7A8C]/10 animate-pulse mix-blend-overlay" />
                       </div>
 
-                      <div className="text-center space-y-3">
-                        <div className="flex items-center justify-center gap-3">
-                          <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                          <h3 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-emerald-500">
-                            Analyzing Waste
+                      <div className="text-center space-y-2">
+                        <div className="flex items-center justify-center gap-2.5">
+                          <Loader2 className="h-5 w-5 animate-spin text-[#EBE7DF]" />
+                          <h3 className="font-serif text-2xl text-[#EBE7DF]">
+                            Analyzing Material Stream
                           </h3>
                         </div>
-                        <p className="text-sm font-medium text-muted-foreground animate-pulse">
-                          Extracting material features &amp; identifying category...
+                        <p className="text-xs text-[#9FA99D]">
+                          Running computer vision classification across 7 categories...
                         </p>
                       </div>
                     </div>
@@ -440,17 +443,18 @@ export function ReportWizard() {
                       size="sm"
                       onClick={getCurrentLocation}
                       disabled={locationLoading}
+                      className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] hover:bg-[#19211B] text-xs"
                     >
                       {locationLoading ? (
-                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                        <Loader2 className="h-3.5 w-3.5 animate-spin mr-2" />
                       ) : (
-                        <Locate className="h-4 w-4 mr-2" />
+                        <Locate className="h-3.5 w-3.5 mr-2" />
                       )}
                       Use My Location
                     </Button>
                   </div>
-                  {/* Map Container with Explicit Height */}
-                  <div className="relative h-[400px] w-full border rounded-md overflow-hidden bg-muted">
+                  {/* Map Container */}
+                  <div className="relative h-[360px] w-full border border-[#333D35] rounded overflow-hidden bg-[#161D18]">
                     <Map
                       center={[
                         form.watch("latitude") || 12.9716,
@@ -470,8 +474,8 @@ export function ReportWizard() {
                       ]}
                     />
                   </div>
-                  <p className="text-xs text-muted-foreground text-center">
-                    Tap map to refine pin location
+                  <p className="text-xs text-[#9FA99D] text-center">
+                    Tap map to refine street corner pin location
                   </p>
                 </div>
               )}
@@ -484,14 +488,17 @@ export function ReportWizard() {
                     name="address"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Address / Landmark</FormLabel>
+                        <FormLabel className="text-xs uppercase tracking-wider text-[#9FA99D]">
+                          Address / Landmark
+                        </FormLabel>
                         <FormControl>
                           <Input
-                            placeholder="e.g. Near Gate 1, Block B"
+                            placeholder="e.g. Near 14th Main junction, Sector 4"
+                            className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] placeholder-[#9FA99D]/50 h-11 focus-visible:border-[#EBE7DF] focus-visible:ring-0"
                             {...field}
                           />
                         </FormControl>
-                        <FormMessage />
+                        <FormMessage className="text-xs text-red-400" />
                       </FormItem>
                     )}
                   />
@@ -500,15 +507,17 @@ export function ReportWizard() {
                     name="notes"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Notes (Optional)</FormLabel>
+                        <FormLabel className="text-xs uppercase tracking-wider text-[#9FA99D]">
+                          Collector Instructions (Optional)
+                        </FormLabel>
                         <FormControl>
                           <Textarea
-                            placeholder="Any additional details for the collector..."
-                            className="resize-none"
+                            placeholder="Notes on accessibility, approximate weight, or separation..."
+                            className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] placeholder-[#9FA99D]/50 resize-none min-h-[100px] focus-visible:border-[#EBE7DF] focus-visible:ring-0"
                             {...field}
                           />
                         </FormControl>
-                        <FormMessage />
+                        <FormMessage className="text-xs text-red-400" />
                       </FormItem>
                     )}
                   />
@@ -517,11 +526,11 @@ export function ReportWizard() {
 
               {/* Step 4: Review */}
               {step === 4 && (
-                <div className="space-y-6">
-                  <div className="rounded-lg border p-4 space-y-4">
+                <div className="space-y-5">
+                  <div className="rounded border border-[#333D35] bg-[#161D18] p-4 space-y-4">
                     <div className="flex items-start gap-4">
                       {photoPreview && (
-                        <div className="relative h-20 w-20 rounded-md overflow-hidden bg-muted">
+                        <div className="relative h-20 w-20 rounded border border-[#333D35] overflow-hidden bg-[#121714]">
                           <Image
                             src={photoPreview}
                             alt="Waste"
@@ -531,26 +540,28 @@ export function ReportWizard() {
                         </div>
                       )}
                       <div>
-                        <p className="font-medium text-lg capitalize">
-                          {form.getValues("category")}
+                        <p className="font-serif text-xl capitalize text-[#EBE7DF]">
+                          {form.getValues("category")} Stream
                         </p>
-                        <p className="text-sm text-muted-foreground">
-                          {form.getValues("address") || "Pinned Location"}
+                        <p className="text-xs text-[#9FA99D] mt-0.5">
+                          {form.getValues("address") || "Pinned Ward Location"}
                         </p>
                       </div>
                     </div>
                     {form.getValues("notes") && (
-                      <div className="text-sm bg-muted/50 p-3 rounded">
+                      <div className="text-xs bg-[#232B25] p-3 rounded border border-[#333D35] text-[#9FA99D]">
                         &quot;{form.getValues("notes")}&quot;
                       </div>
                     )}
                   </div>
 
-                  <div className="bg-emerald-50 dark:bg-emerald-950/30 p-4 rounded-lg flex items-center gap-3 text-emerald-600 dark:text-emerald-400">
-                    <CheckCircle2 className="h-5 w-5" />
-                    <div className="text-sm">
-                      <p className="font-medium">Ready to submit!</p>
-                      <p>You will earn 10 points for this report.</p>
+                  <div className="bg-[#161D18] border border-[#333D35] p-4 rounded flex items-center gap-3">
+                    <CheckCircle2 className="h-4 w-4 text-[#5B7B54] flex-shrink-0" />
+                    <div className="text-xs">
+                      <p className="font-medium text-[#EBE7DF]">Ready for municipal routing</p>
+                      <p className="text-[#9FA99D] mt-0.5">
+                        +10 Civic Karma points will credit upon collection verification.
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -558,32 +569,34 @@ export function ReportWizard() {
             </form>
           </Form>
         </CardContent>
-        <CardFooter className="flex justify-between">
+        <CardFooter className="flex justify-between border-t border-[#333D35] pt-4">
           <Button
             variant="outline"
             onClick={prevStep}
             disabled={step === 0 || isSubmitting}
+            className="bg-[#161D18] border-[#333D35] text-[#9FA99D] hover:text-[#EBE7DF] hover:bg-[#19211B] text-xs"
           >
-            <ChevronLeft className="mr-2 h-4 w-4" /> Back
+            <ChevronLeft className="mr-1.5 h-3.5 w-3.5" /> Back
           </Button>
 
           {step < steps.length - 1 ? (
             <Button
               onClick={nextStep}
-              disabled={step === 0 && !photoPreview} // Can't proceed from photo without photo
+              disabled={step === 0 && !photoPreview}
+              className="bg-[#EBE7DF] text-[#161D18] hover:bg-[#DCD7CD] text-xs font-medium px-5"
             >
-              Next <ChevronRight className="ml-2 h-4 w-4" />
+              Continue <ChevronRight className="ml-1.5 h-3.5 w-3.5" />
             </Button>
           ) : (
             <Button
               onClick={form.handleSubmit(onSubmit)}
               disabled={isSubmitting}
-
+              className="bg-[#EBE7DF] text-[#161D18] hover:bg-[#DCD7CD] text-xs font-medium px-6"
             >
               {isSubmitting && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin text-[#161D18]" />
               )}
-              Submit Report
+              Submit Ward Report
             </Button>
           )}
         </CardFooter>

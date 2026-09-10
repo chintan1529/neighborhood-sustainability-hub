@@ -1,14 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import {
   BarChart3,
   TrendingUp,
   ShieldCheck,
@@ -17,6 +9,7 @@ import {
   Tag,
   Target,
 } from "lucide-react";
+import { getCategoryToken } from "@/lib/design-tokens";
 
 export default async function RecyclerAnalyticsPage() {
   const supabase = await createClient();
@@ -65,130 +58,120 @@ export default async function RecyclerAnalyticsPage() {
       )
     : 0;
 
-  const trustScoreColor =
-    (stats?.trust_score || 0) >= 70
-      ? "text-green-600"
-      : (stats?.trust_score || 0) >= 40
-        ? "text-yellow-600"
-        : "text-red-600";
-
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-          <BarChart3 className="w-8 h-8 text-teal-600" /> Analytics Dashboard
+    <div className="space-y-8">
+      <div className="border-b border-[#333D35] pb-5">
+        <h2 className="font-serif text-3xl text-[#EBE7DF] flex items-center gap-2.5">
+          <BarChart3 className="w-6 h-6 text-[#9FA99D]" />
+          Operational Telemetry & Yield
         </h2>
-        <p className="text-muted-foreground">
-          In-depth performance metrics for your recycling business.
+        <p className="text-xs text-[#9FA99D] mt-1">
+          Yield analytics, material stream settlement values, and counterparty compliance scores
         </p>
       </div>
 
       {/* Top Stats */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="bg-gradient-to-br from-teal-50 to-green-50 dark:from-teal-950/20 dark:to-green-950/20 border-teal-200 dark:border-teal-900">
-          <CardContent className="pt-6 pb-4">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-teal-700 dark:text-teal-300">
-                Trust Score
-              </p>
-              <ShieldCheck className="w-5 h-5 text-teal-600" />
-            </div>
-            <p className={`text-4xl font-bold ${trustScoreColor}`}>
-              {stats?.trust_score || 0}
-              <span className="text-lg text-muted-foreground">/100</span>
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-6 pb-4">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-muted-foreground">
-                Total Earnings
-              </p>
-              <IndianRupee className="w-5 h-5 text-green-600" />
-            </div>
-            <p className="text-4xl font-bold">
-              ₹{Math.round(stats?.total_earnings || 0).toLocaleString()}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-6 pb-4">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-muted-foreground">
-                Completion Rate
-              </p>
-              <Target className="w-5 h-5 text-purple-600" />
-            </div>
-            <p className="text-4xl font-bold">{completionRate}%</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-6 pb-4">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-muted-foreground">
-                Avg Rating
-              </p>
-              <Star className="w-5 h-5 text-yellow-500" />
-            </div>
-            <p className="text-4xl font-bold">
-              {(stats?.total_rating || 0).toFixed(1)}{" "}
-              <span className="text-lg text-muted-foreground">★</span>
-            </p>
-          </CardContent>
-        </Card>
+        <div className="p-5 bg-[#232B25] border border-[#333D35]">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-xs text-[#9FA99D]">Compliance Trust Index</p>
+            <ShieldCheck className="w-4 h-4 text-[#5B7B54]" />
+          </div>
+          <p className="font-serif text-3xl font-mono text-[#EBE7DF]">
+            {stats?.trust_score || 0}
+            <span className="text-xs text-[#9FA99D] ml-1">/100</span>
+          </p>
+        </div>
+
+        <div className="p-5 bg-[#232B25] border border-[#333D35]">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-xs text-[#9FA99D]">Gross Settled Volume</p>
+            <IndianRupee className="w-4 h-4 text-[#9FA99D]" />
+          </div>
+          <p className="font-serif text-3xl font-mono text-[#EBE7DF]">
+            ₹{Math.round(stats?.total_earnings || 0).toLocaleString()}
+          </p>
+        </div>
+
+        <div className="p-5 bg-[#232B25] border border-[#333D35]">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-xs text-[#9FA99D]">Intake Execution Rate</p>
+            <Target className="w-4 h-4 text-[#A89874]" />
+          </div>
+          <p className="font-serif text-3xl font-mono text-[#EBE7DF]">{completionRate}%</p>
+        </div>
+
+        <div className="p-5 bg-[#232B25] border border-[#333D35]">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-xs text-[#9FA99D]">Quality Index</p>
+            <Star className="w-4 h-4 text-[#A89874]" />
+          </div>
+          <p className="font-serif text-3xl font-mono text-[#EBE7DF]">
+            {(stats?.total_rating || 0).toFixed(1)}{" "}
+            <span className="text-xs text-[#9FA99D] ml-0.5">★</span>
+          </p>
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Category Breakdown */}
-        <Card className="shadow-lg">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Tag className="w-5 h-5 text-teal-600" /> Category Breakdown
-            </CardTitle>
-            <CardDescription>
-              Earnings and volume by waste category
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        <div className="bg-[#232B25] border border-[#333D35] p-6 space-y-4">
+          <div className="border-b border-[#333D35] pb-3">
+            <h3 className="font-serif text-lg text-[#EBE7DF] flex items-center gap-2">
+              <Tag className="w-4 h-4 text-[#9FA99D]" />
+              Material Stream Breakdown
+            </h3>
+            <p className="text-xs text-[#9FA99D] mt-0.5">
+              Settlement value and transaction volume per waste stream
+            </p>
+          </div>
+
+          <div>
             {Object.keys(categoryStats).length === 0 ? (
-              <div className="text-center py-8">
-                <BarChart3 className="mx-auto h-10 w-10 text-muted-foreground/30 mb-3" />
-                <p className="text-muted-foreground">
-                  No completed transactions yet.
+              <div className="text-center py-10">
+                <BarChart3 className="mx-auto h-8 w-8 text-[#9FA99D] opacity-40 mb-2" />
+                <p className="text-xs text-[#9FA99D]">
+                  No completed material settlements logged yet.
                 </p>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {Object.entries(categoryStats)
                   .sort(([, a], [, b]) => b.total - a.total)
-                  .map(([cat, data]) => {
+                  .map(([catKey, data]) => {
+                    const cat = getCategoryToken(catKey);
                     const maxTotal = Math.max(
                       ...Object.values(categoryStats).map((d) => d.total),
                     );
                     const percentage =
                       maxTotal > 0 ? (data.total / maxTotal) * 100 : 0;
                     return (
-                      <div key={cat}>
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="font-medium capitalize flex items-center gap-2">
-                            <Badge variant="outline" className="capitalize">
-                              {cat}
-                            </Badge>
+                      <div key={catKey} className="space-y-1.5">
+                        <div className="flex items-center justify-between text-xs">
+                          <span
+                            className="inline-flex items-center px-2 py-0.5 text-[10px] font-mono border"
+                            style={{
+                              borderColor: cat.color,
+                              color: cat.color,
+                              backgroundColor: `${cat.color}15`,
+                            }}
+                          >
+                            {cat.name}
                           </span>
-                          <span className="text-sm">
-                            <span className="font-bold text-teal-600">
-                              ₹{Math.round(data.total).toLocaleString()}
-                            </span>
-                            <span className="text-muted-foreground ml-2">
-                              ({data.count} deals)
+                          <span className="font-mono text-[#EBE7DF]">
+                            ₹{Math.round(data.total).toLocaleString()}
+                            <span className="text-[#9FA99D] ml-1.5">
+                              ({data.count} lots)
                             </span>
                           </span>
                         </div>
-                        <div className="w-full bg-muted rounded-full h-2.5">
+                        <div className="w-full bg-[#161D18] h-1.5 border border-[#333D35]">
                           <div
-                            className="bg-teal-500 h-2.5 rounded-full transition-all duration-500"
-                            style={{ width: `${percentage}%` }}
+                            className="h-full transition-all duration-500"
+                            style={{
+                              width: `${percentage}%`,
+                              backgroundColor: cat.color,
+                            }}
                           />
                         </div>
                       </div>
@@ -196,51 +179,57 @@ export default async function RecyclerAnalyticsPage() {
                   })}
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Recent Reviews */}
-        <Card className="shadow-lg">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Star className="w-5 h-5 text-yellow-500" /> Recent Reviews
-            </CardTitle>
-            <CardDescription>
-              What residents are saying about you
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        <div className="bg-[#232B25] border border-[#333D35] p-6 space-y-4">
+          <div className="border-b border-[#333D35] pb-3">
+            <h3 className="font-serif text-lg text-[#EBE7DF] flex items-center gap-2">
+              <Star className="w-4 h-4 text-[#9FA99D]" />
+              Counterparty Audit Reviews
+            </h3>
+            <p className="text-xs text-[#9FA99D] mt-0.5">
+              Verified feedback from generators and municipalities
+            </p>
+          </div>
+
+          <div>
             {!reviews?.length ? (
-              <div className="text-center py-8">
-                <Star className="mx-auto h-10 w-10 text-muted-foreground/30 mb-3" />
-                <p className="text-muted-foreground">No reviews yet.</p>
+              <div className="text-center py-10">
+                <Star className="mx-auto h-8 w-8 text-[#9FA99D] opacity-40 mb-2" />
+                <p className="text-xs text-[#9FA99D]">No audit records on file yet.</p>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {reviews.map((review: any) => (
                   <div
                     key={review.id}
-                    className="bg-muted/20 border rounded-lg p-4"
+                    className="bg-[#161D18] border border-[#333D35] p-3.5 space-y-1.5"
                   >
-                    <div className="flex items-center justify-between mb-2">
-                      <p className="font-semibold text-sm">
-                        {review.reviewer?.full_name || "Anonymous"}
+                    <div className="flex items-center justify-between">
+                      <p className="font-medium text-xs text-[#EBE7DF]">
+                        {review.reviewer?.full_name || "Enterprise Generator"}
                       </p>
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-0.5">
                         {Array.from({ length: 5 }).map((_, i) => (
                           <Star
                             key={i}
-                            className={`w-3.5 h-3.5 ${i < review.rating ? "text-yellow-500 fill-yellow-500" : "text-muted-foreground/30"}`}
+                            className={`w-3 h-3 ${
+                              i < review.rating
+                                ? "text-[#A89874] fill-[#A89874]"
+                                : "text-[#333D35]"
+                            }`}
                           />
                         ))}
                       </div>
                     </div>
                     {review.comment && (
-                      <p className="text-sm text-muted-foreground">
-                        {review.comment}
+                      <p className="text-xs text-[#9FA99D] italic">
+                        &ldquo;{review.comment}&rdquo;
                       </p>
                     )}
-                    <p className="text-xs text-muted-foreground mt-2">
+                    <p className="text-[10px] font-mono text-[#9FA99D]">
                       {new Date(review.created_at).toLocaleDateString("en-IN", {
                         month: "short",
                         day: "numeric",
@@ -251,46 +240,43 @@ export default async function RecyclerAnalyticsPage() {
                 ))}
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
 
       {/* Activity Summary */}
-      <Card className="shadow-lg">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-teal-600" /> Activity Summary
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="text-center p-4 bg-muted/30 rounded-lg border">
-              <p className="text-3xl font-bold">{stats?.total_offers || 0}</p>
-              <p className="text-sm text-muted-foreground">Total Offers Made</p>
-            </div>
-            <div className="text-center p-4 bg-muted/30 rounded-lg border">
-              <p className="text-3xl font-bold">
-                {stats?.accepted_offers || 0}
-              </p>
-              <p className="text-sm text-muted-foreground">Offers Accepted</p>
-            </div>
-            <div className="text-center p-4 bg-muted/30 rounded-lg border">
-              <p className="text-3xl font-bold">
-                {stats?.completed_transactions || 0}
-              </p>
-              <p className="text-sm text-muted-foreground">Completed Pickups</p>
-            </div>
-            <div className="text-center p-4 bg-gradient-to-br from-teal-50 to-green-50 dark:from-teal-950/20 dark:to-green-950/20 rounded-lg border border-teal-200 dark:border-teal-900">
-              <p className="text-3xl font-bold text-teal-600">
-                ₹{Math.round(stats?.monthly_earnings || 0).toLocaleString()}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                This Month&apos;s Earnings
-              </p>
-            </div>
+      <div className="bg-[#232B25] border border-[#333D35] p-6 space-y-4">
+        <h3 className="font-serif text-lg text-[#EBE7DF] flex items-center gap-2">
+          <TrendingUp className="w-4 h-4 text-[#9FA99D]" />
+          Operations Summary
+        </h3>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="text-center p-4 bg-[#161D18] border border-[#333D35]">
+            <p className="font-serif text-2xl font-mono text-[#EBE7DF]">{stats?.total_offers || 0}</p>
+            <p className="text-xs text-[#9FA99D] mt-1">Total Tenders Logged</p>
           </div>
-        </CardContent>
-      </Card>
+          <div className="text-center p-4 bg-[#161D18] border border-[#333D35]">
+            <p className="font-serif text-2xl font-mono text-[#EBE7DF]">
+              {stats?.accepted_offers || 0}
+            </p>
+            <p className="text-xs text-[#9FA99D] mt-1">Accepted Bids</p>
+          </div>
+          <div className="text-center p-4 bg-[#161D18] border border-[#333D35]">
+            <p className="font-serif text-2xl font-mono text-[#EBE7DF]">
+              {stats?.completed_transactions || 0}
+            </p>
+            <p className="text-xs text-[#9FA99D] mt-1">Intake Clearances</p>
+          </div>
+          <div className="text-center p-4 bg-[#161D18] border border-[#333D35]">
+            <p className="font-serif text-2xl font-mono text-[#EBE7DF]">
+              ₹{Math.round(stats?.monthly_earnings || 0).toLocaleString()}
+            </p>
+            <p className="text-xs text-[#9FA99D] mt-1">
+              Current Cycle Settlement
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

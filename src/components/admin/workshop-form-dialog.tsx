@@ -87,8 +87,8 @@ export function WorkshopFormDialog() {
       });
     } else {
       toast({
-        title: "Success",
-        description: "Workshop created successfully!",
+        title: "Session Scheduled",
+        description: "Community workshop scheduled and announced.",
       });
       setOpen(false);
       resetForm();
@@ -99,152 +99,142 @@ export function WorkshopFormDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
-          <Plus className="h-4 w-4 mr-2" />
-          New Workshop
+        <Button className="bg-[#EBE7DF] hover:bg-[#EBE7DF]/90 text-[#161D18] font-medium rounded-sm text-xs h-9 px-3.5">
+          <Plus className="h-3.5 w-3.5 mr-1.5" />
+          Schedule Workshop
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[560px] bg-[#232B25] border-[#333D35] text-[#EBE7DF] rounded-sm max-h-[90vh] overflow-y-auto">
         <form onSubmit={handleSubmit}>
-          <DialogHeader>
-            <DialogTitle>Create New Workshop</DialogTitle>
-            <DialogDescription>
-              Set up a new workshop, campaign, training, or event for the
-              community.
+          <DialogHeader className="border-b border-[#333D35] pb-3">
+            <DialogTitle className="font-serif text-xl text-[#EBE7DF]">Program Community Workshop</DialogTitle>
+            <DialogDescription className="text-xs text-[#9FA99D]">
+              Schedule educational seminars, material upcycling clinics, or neighborhood cleanups.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            {/* Title */}
-            <div className="grid gap-2">
-              <Label htmlFor="ws-title">Title *</Label>
+          <div className="grid gap-3 py-3">
+            <div className="grid gap-1.5">
+              <Label htmlFor="title" className="text-xs text-[#EBE7DF]">Session Title *</Label>
               <Input
-                id="ws-title"
-                placeholder="e.g., Composting 101: Turn Waste into Garden Gold"
+                id="title"
+                placeholder="e.g. Masterclass: Aerobic Micro-Composting"
                 value={formData.title}
                 onChange={(e) =>
                   setFormData({ ...formData, title: e.target.value })
                 }
                 required
+                className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9"
               />
             </div>
-
-            {/* Short Description */}
-            <div className="grid gap-2">
-              <Label htmlFor="ws-short-desc">Short Description</Label>
+            <div className="grid gap-1.5">
+              <Label htmlFor="shortDescription" className="text-xs text-[#EBE7DF]">Brief Synopsis</Label>
               <Input
-                id="ws-short-desc"
-                placeholder="Brief one-line summary shown on cards"
+                id="shortDescription"
+                placeholder="One sentence overview for directory preview"
                 value={formData.shortDescription}
                 onChange={(e) =>
                   setFormData({ ...formData, shortDescription: e.target.value })
                 }
+                className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9"
               />
             </div>
-
-            {/* Full Description */}
-            <div className="grid gap-2">
-              <Label htmlFor="ws-description">Full Description</Label>
+            <div className="grid gap-1.5">
+              <Label htmlFor="description" className="text-xs text-[#EBE7DF]">Full Curriculum / Agenda</Label>
               <Textarea
-                id="ws-description"
-                placeholder="Detailed description of what the workshop covers..."
+                id="description"
+                placeholder="Instructor background, required tools, and syllabus breakdown..."
                 value={formData.description}
                 onChange={(e) =>
                   setFormData({ ...formData, description: e.target.value })
                 }
-                rows={3}
+                className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs min-h-[70px]"
               />
             </div>
-
-            {/* Type & Location Type */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-2">
-                <Label>Type *</Label>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1.5">
+                <Label htmlFor="type" className="text-xs text-[#EBE7DF]">Category *</Label>
                 <Select
                   value={formData.type}
-                  onValueChange={(value) =>
-                    setFormData({ ...formData, type: value })
+                  onValueChange={(val) =>
+                    setFormData({ ...formData, type: val })
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9">
                     <SelectValue placeholder="Select type" />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="workshop">🛠️ Workshop</SelectItem>
-                    <SelectItem value="campaign">📢 Campaign</SelectItem>
-                    <SelectItem value="training">📚 Training</SelectItem>
-                    <SelectItem value="event">🎉 Event</SelectItem>
+                  <SelectContent className="bg-[#232B25] border-[#333D35] text-[#EBE7DF] rounded-sm">
+                    <SelectItem value="workshop">Workshop</SelectItem>
+                    <SelectItem value="campaign">Awareness Campaign</SelectItem>
+                    <SelectItem value="training">Field Training</SelectItem>
+                    <SelectItem value="event">Community Event</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
-              <div className="grid gap-2">
-                <Label>Location Type *</Label>
+              <div className="grid gap-1.5">
+                <Label htmlFor="locationType" className="text-xs text-[#EBE7DF]">Format *</Label>
                 <Select
                   value={formData.locationType}
-                  onValueChange={(value) =>
-                    setFormData({ ...formData, locationType: value })
+                  onValueChange={(val) =>
+                    setFormData({ ...formData, locationType: val })
                   }
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select location type" />
+                  <SelectTrigger className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9">
+                    <SelectValue placeholder="Select format" />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="in-person">🏢 In-Person</SelectItem>
-                    <SelectItem value="online">💻 Online</SelectItem>
-                    <SelectItem value="hybrid">🔗 Hybrid</SelectItem>
+                  <SelectContent className="bg-[#232B25] border-[#333D35] text-[#EBE7DF] rounded-sm">
+                    <SelectItem value="in-person">In-Person Civic Center</SelectItem>
+                    <SelectItem value="online">Online Broadcast</SelectItem>
+                    <SelectItem value="hybrid">Hybrid Node</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
-
-            {/* Location */}
-            <div className="grid gap-2">
-              <Label htmlFor="ws-location">Location / Venue</Label>
+            <div className="grid gap-1.5">
+              <Label htmlFor="location" className="text-xs text-[#EBE7DF]">Venue Coordinates / URL</Label>
               <Input
-                id="ws-location"
-                placeholder="e.g., Community Center, Main Road or Zoom link"
+                id="location"
+                placeholder="Physical address or livestream link"
                 value={formData.location}
                 onChange={(e) =>
                   setFormData({ ...formData, location: e.target.value })
                 }
+                className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9"
               />
             </div>
-
-            {/* Start & End Dates */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="ws-starts">Start Date & Time *</Label>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1.5">
+                <Label htmlFor="startsAt" className="text-xs text-[#EBE7DF]">Commencement Date & Time *</Label>
                 <Input
-                  id="ws-starts"
+                  id="startsAt"
                   type="datetime-local"
                   value={formData.startsAt}
                   onChange={(e) =>
                     setFormData({ ...formData, startsAt: e.target.value })
                   }
                   required
+                  className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9"
                 />
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="ws-ends">End Date & Time</Label>
+              <div className="grid gap-1.5">
+                <Label htmlFor="endsAt" className="text-xs text-[#EBE7DF]">Conclusion Date & Time</Label>
                 <Input
-                  id="ws-ends"
+                  id="endsAt"
                   type="datetime-local"
                   value={formData.endsAt}
                   onChange={(e) =>
                     setFormData({ ...formData, endsAt: e.target.value })
                   }
+                  className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9"
                 />
               </div>
             </div>
-
-            {/* Max Participants & Points */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="ws-max">Max Participants</Label>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1.5">
+                <Label htmlFor="maxParticipants" className="text-xs text-[#EBE7DF]">Capacity Ceiling</Label>
                 <Input
-                  id="ws-max"
+                  id="maxParticipants"
                   type="number"
-                  min="1"
-                  placeholder="Leave empty for unlimited"
+                  placeholder="Leave empty for open"
                   value={formData.maxParticipants}
                   onChange={(e) =>
                     setFormData({
@@ -252,60 +242,57 @@ export function WorkshopFormDialog() {
                       maxParticipants: e.target.value,
                     })
                   }
+                  className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9"
                 />
-                <p className="text-xs text-muted-foreground">
-                  Leave empty for no limit
-                </p>
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="ws-points">Points Reward *</Label>
+              <div className="grid gap-1.5">
+                <Label htmlFor="pointsReward" className="text-xs text-[#EBE7DF]">Civic Attendance Dividend</Label>
                 <Input
-                  id="ws-points"
+                  id="pointsReward"
                   type="number"
-                  min="0"
-                  placeholder="50"
                   value={formData.pointsReward}
                   onChange={(e) =>
                     setFormData({ ...formData, pointsReward: e.target.value })
                   }
-                  required
+                  className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9"
                 />
-                <p className="text-xs text-muted-foreground">
-                  Points awarded for attending
-                </p>
               </div>
             </div>
-
-            {/* Tags */}
-            <div className="grid gap-2">
-              <Label htmlFor="ws-tags">Tags</Label>
+            <div className="grid gap-1.5">
+              <Label htmlFor="tags" className="text-xs text-[#EBE7DF]">Keywords / Tags (comma separated)</Label>
               <Input
-                id="ws-tags"
-                placeholder="composting, organic, beginner (comma-separated)"
+                id="tags"
+                placeholder="composting, organic, upcycling, zero-waste"
                 value={formData.tags}
                 onChange={(e) =>
                   setFormData({ ...formData, tags: e.target.value })
                 }
+                className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs h-9"
               />
-              <p className="text-xs text-muted-foreground">
-                Separate tags with commas
-              </p>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="border-t border-[#333D35] pt-3">
             <Button
               type="button"
               variant="outline"
               onClick={() => setOpen(false)}
+              className="bg-[#161D18] border-[#333D35] text-[#9FA99D] hover:text-[#EBE7DF] rounded-sm text-xs h-9"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              disabled={isLoading || !formData.title || !formData.startsAt}
+              disabled={isLoading}
+              className="bg-[#EBE7DF] hover:bg-[#EBE7DF]/90 text-[#161D18] font-medium rounded-sm text-xs h-9"
             >
-              {isLoading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Create Workshop
+              {isLoading ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" />
+                  Scheduling...
+                </>
+              ) : (
+                "Publish Session"
+              )}
             </Button>
           </DialogFooter>
         </form>

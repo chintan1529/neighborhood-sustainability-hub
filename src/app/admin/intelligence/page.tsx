@@ -214,17 +214,16 @@ export default async function IntelligenceDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#333D35]">
         <div>
-          <h2 className="text-3xl font-semibold tracking-tight flex items-center gap-2">
-            Waste Intelligence
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-950/40 text-violet-700 dark:text-violet-400 text-[10px] font-medium">
-              <Sparkles className="h-3 w-3" /> Analytics
+          <h1 className="font-serif text-3xl text-[#EBE7DF] flex items-center gap-2.5">
+            Predictive Geospatial Intelligence
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm border border-[#4E8580]/50 bg-[#161D18] text-[#4E8580] text-[10px] font-mono">
+              <Sparkles className="h-3 w-3" /> Real-time Mesh
             </span>
-          </h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Risk scoring, geospatial analysis, and government benchmark
-            comparison
+          </h1>
+          <p className="text-xs text-[#9FA99D] mt-1">
+            Dynamic urban risk scoring, hotspot convergence modeling, and Swachh Survekshan baseline analysis
           </p>
         </div>
         <div className="flex items-center gap-2">

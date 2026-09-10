@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { updateComplaintStatus } from "@/app/actions/complaints";
@@ -53,40 +52,37 @@ const STATUS_CONFIG: Record<
 > = {
   submitted: {
     label: "Submitted",
-    color: "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400",
+    color: "border-[#4A7A8C]/50 text-[#4A7A8C]",
     icon: Clock,
   },
   under_review: {
     label: "Under Review",
-    color:
-      "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400",
+    color: "border-[#A89874]/50 text-[#A89874]",
     icon: AlertTriangle,
   },
   in_progress: {
     label: "In Progress",
-    color:
-      "bg-violet-100 text-violet-700 dark:bg-violet-950/40 dark:text-violet-400",
+    color: "border-[#8A6D7C]/50 text-[#8A6D7C]",
     icon: Loader2,
   },
   resolved: {
     label: "Resolved",
-    color:
-      "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400",
+    color: "border-[#5B7B54]/50 text-[#5B7B54]",
     icon: CheckCircle2,
   },
   rejected: {
-    label: "Rejected",
-    color: "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400",
+    label: "Dismissed",
+    color: "border-[#333D35] text-[#9FA99D]",
     icon: XCircle,
   },
 };
 
 const PRIORITY_COLORS: Record<number, string> = {
-  1: "border-l-slate-300",
-  2: "border-l-blue-400",
-  3: "border-l-amber-400",
-  4: "border-l-orange-500",
-  5: "border-l-red-500",
+  1: "border-l-[#333D35]",
+  2: "border-l-[#4A7A8C]",
+  3: "border-l-[#A89874]",
+  4: "border-l-[#987352]",
+  5: "border-l-[#8A6D7C]",
 };
 
 export function AdminComplaintsClient({
@@ -146,8 +142,8 @@ export function AdminComplaintsClient({
         });
       } else {
         toast({
-          title: "Updated",
-          description: `Complaint marked as ${status.replace("_", " ")}.`,
+          title: "Grievance Updated",
+          description: `Grievance status updated to ${status.replace("_", " ")}.`,
         });
         setActiveId(null);
         setResponseText("");
@@ -158,54 +154,52 @@ export function AdminComplaintsClient({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h2 className="text-3xl font-semibold tracking-tight flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center shadow-lg">
-            <MessageSquareWarning className="h-5 w-5 text-white" />
-          </div>
-          Complaint Management
-        </h2>
-        <p className="text-sm text-muted-foreground mt-1">
-          Review and resolve citizen grievances
+      <div className="pb-4 border-b border-[#333D35]">
+        <h1 className="font-serif text-3xl text-[#EBE7DF] flex items-center gap-2.5">
+          <MessageSquareWarning className="h-6 w-6 text-[#A89874]" />
+          Citizen Grievance Resolution
+        </h1>
+        <p className="text-xs text-[#9FA99D] mt-1">
+          Direct incident escalation, missed pickup triage, and service quality arbitration
         </p>
       </div>
 
       {/* KPI Row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="pt-4 pb-3">
-            <p className="text-2xl font-bold">{total}</p>
-            <p className="text-xs text-muted-foreground">Total Complaints</p>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardContent className="p-4 space-y-1">
+            <p className="font-serif text-2xl text-[#EBE7DF]">{total}</p>
+            <p className="text-xs text-[#9FA99D]">Total Grievances</p>
           </CardContent>
         </Card>
-        <Card className="border-amber-200 dark:border-amber-900/30">
-          <CardContent className="pt-4 pb-3">
-            <p className="text-2xl font-bold text-amber-600">{open}</p>
-            <p className="text-xs text-muted-foreground">Open / Active</p>
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardContent className="p-4 space-y-1">
+            <p className="font-serif text-2xl text-[#A89874]">{open}</p>
+            <p className="text-xs text-[#9FA99D]">Active / Open</p>
           </CardContent>
         </Card>
-        <Card className="border-emerald-200 dark:border-emerald-900/30">
-          <CardContent className="pt-4 pb-3">
-            <p className="text-2xl font-bold text-emerald-600">{resolved}</p>
-            <p className="text-xs text-muted-foreground">Resolved</p>
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardContent className="p-4 space-y-1">
+            <p className="font-serif text-2xl text-[#5B7B54]">{resolved}</p>
+            <p className="text-xs text-[#9FA99D]">Arbitrated / Resolved</p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="pt-4 pb-3">
-            <p className="text-2xl font-bold">
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+          <CardContent className="p-4 space-y-1">
+            <p className="font-serif text-2xl text-[#EBE7DF]">
               {avgResolutionHrs}
-              <span className="text-sm font-normal text-muted-foreground">
-                h
+              <span className="text-xs font-mono font-normal text-[#9FA99D] ml-1">
+                hours
               </span>
             </p>
-            <p className="text-xs text-muted-foreground">Avg Resolution Time</p>
+            <p className="text-xs text-[#9FA99D]">Mean Turnaround</p>
           </CardContent>
         </Card>
       </div>
 
       {/* Filter Bar */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <Filter className="h-4 w-4 text-muted-foreground" />
+      <div className="flex items-center gap-1.5 flex-wrap">
+        <Filter className="h-3.5 w-3.5 text-[#9FA99D] mr-1" />
         {[
           "all",
           "submitted",
@@ -216,14 +210,18 @@ export function AdminComplaintsClient({
         ].map((s) => (
           <Button
             key={s}
-            variant={filter === s ? "default" : "outline"}
+            variant="outline"
             size="sm"
-            className="text-xs h-7"
+            className={`text-xs h-7 rounded-sm border ${
+              filter === s
+                ? "bg-[#232B25] text-[#EBE7DF] border-[#9FA99D]/60"
+                : "bg-[#161D18] text-[#9FA99D] border-[#333D35] hover:text-[#EBE7DF]"
+            }`}
             onClick={() => setFilter(s)}
           >
             {s === "all" ? "All" : STATUS_CONFIG[s]?.label || s}
             {s !== "all" && (
-              <span className="ml-1 opacity-60">
+              <span className="ml-1 opacity-60 font-mono text-[10px]">
                 ({complaints.filter((c) => c.status === s).length})
               </span>
             )}
@@ -233,16 +231,16 @@ export function AdminComplaintsClient({
 
       {/* Complaints List */}
       {filtered.length === 0 ? (
-        <Card>
+        <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
           <CardContent className="text-center py-12">
-            <CheckCircle2 className="h-12 w-12 text-emerald-300 mx-auto mb-3" />
-            <p className="text-muted-foreground">
-              No complaints matching this filter.
+            <CheckCircle2 className="h-8 w-8 text-[#5B7B54] mx-auto mb-2 opacity-50" />
+            <p className="text-xs text-[#9FA99D]">
+              No complaints matching this operational filter.
             </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {filtered.map((complaint) => {
             const cat = CATEGORIES[complaint.category] || CATEGORIES.other;
             const st =
@@ -250,55 +248,56 @@ export function AdminComplaintsClient({
             const StatusIcon = st.icon;
             const isActive = activeId === complaint.id;
             const borderColor =
-              PRIORITY_COLORS[complaint.priority] || "border-l-gray-300";
+              PRIORITY_COLORS[complaint.priority] || "border-l-[#333D35]";
 
             return (
               <Card
                 key={complaint.id}
-                className={`border-l-4 ${borderColor} transition-all duration-200 ${isActive ? "shadow-lg ring-1 ring-rose-200 dark:ring-rose-900/40" : "hover:shadow-md"}`}
+                className={`bg-[#232B25] border border-[#333D35] border-l-4 ${borderColor} rounded-sm transition-colors ${
+                  isActive ? "border-[#9FA99D]/60 bg-[#19211B]" : "hover:border-[#9FA99D]/30"
+                }`}
               >
-                <CardContent className="py-4">
+                <CardContent className="p-4">
                   {/* Main row */}
                   <div
-                    className="flex items-start justify-between gap-4 cursor-pointer"
+                    className="flex items-start justify-between gap-3 cursor-pointer"
                     onClick={() => setActiveId(isActive ? null : complaint.id)}
                   >
                     <div className="flex items-start gap-3 flex-1 min-w-0">
-                      <span className="text-xl flex-shrink-0">{cat.emoji}</span>
+                      <span className="text-lg flex-shrink-0">{cat.emoji}</span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="font-semibold text-sm">
+                          <h3 className="font-medium text-xs text-[#EBE7DF]">
                             {complaint.title}
                           </h3>
-                          <Badge
-                            variant="secondary"
-                            className={`text-[10px] border-none ${st.color}`}
+                          <span
+                            className={`text-[10px] font-mono px-1.5 py-0.2 rounded-sm border bg-[#161D18] flex items-center ${st.color}`}
                           >
                             <StatusIcon className="h-3 w-3 mr-1" />
                             {st.label}
-                          </Badge>
+                          </span>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                        <p className="text-xs text-[#9FA99D] mt-1 line-clamp-2 leading-relaxed">
                           {complaint.description}
                         </p>
-                        <div className="flex items-center gap-3 mt-2 text-[10px] text-muted-foreground">
-                          <span className="flex items-center gap-1">
-                            <User className="h-2.5 w-2.5" />
-                            {complaint.profiles?.full_name || "Unknown User"}
+                        <div className="flex items-center gap-2.5 mt-2 text-[10px] font-mono text-[#9FA99D]">
+                          <span className="flex items-center gap-1 text-[#EBE7DF]">
+                            <User className="h-2.5 w-2.5 text-[#9FA99D]" />
+                            {complaint.profiles?.full_name || "Citizen Reporter"}
                           </span>
-                          <span>·</span>
+                          <span>|</span>
                           <span>
                             {new Date(
                               complaint.created_at,
                             ).toLocaleDateString()}
                           </span>
-                          <span>·</span>
+                          <span>|</span>
                           <span>{cat.label}</span>
                           {complaint.address_text && (
                             <>
-                              <span>·</span>
-                              <span className="flex items-center gap-0.5">
-                                <MapPin className="h-2.5 w-2.5" />
+                              <span>|</span>
+                              <span className="flex items-center gap-0.5 truncate max-w-[200px]">
+                                <MapPin className="h-2.5 w-2.5 text-[#9FA99D]" />
                                 {complaint.address_text}
                               </span>
                             </>
@@ -310,37 +309,38 @@ export function AdminComplaintsClient({
 
                   {/* Expanded admin panel */}
                   {isActive && (
-                    <div className="mt-4 pt-4 border-t space-y-4 animate-in slide-in-from-top-2 duration-300">
+                    <div className="mt-3 pt-3 border-t border-[#333D35] space-y-3">
                       {/* Full description */}
-                      <div className="bg-muted/50 rounded-lg p-3">
-                        <p className="text-xs font-medium text-muted-foreground mb-1">
-                          Full Description
+                      <div className="bg-[#161D18] border border-[#333D35] rounded-sm p-3">
+                        <p className="text-[10px] font-mono text-[#9FA99D] mb-1">
+                          Full Incident Report
                         </p>
-                        <p className="text-sm">{complaint.description}</p>
+                        <p className="text-xs text-[#EBE7DF] leading-relaxed">{complaint.description}</p>
                       </div>
 
                       {/* Response input */}
                       {!["resolved", "rejected"].includes(complaint.status) && (
-                        <div className="space-y-3">
+                        <div className="space-y-2.5">
                           <Textarea
-                            placeholder="Write your response or resolution notes..."
+                            placeholder="Draft formal administrative findings or dispatch resolution orders..."
                             value={responseText}
                             onChange={(e) => setResponseText(e.target.value)}
                             rows={3}
+                            className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm text-xs"
                           />
                           <div className="flex items-center gap-2 flex-wrap">
                             {complaint.status === "submitted" && (
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="text-amber-600 border-amber-200 hover:bg-amber-50"
+                                className="bg-[#161D18] border-[#A89874]/60 text-[#A89874] hover:bg-[#A89874]/20 rounded-sm text-xs h-8"
                                 disabled={isPending}
                                 onClick={() =>
                                   handleAction(complaint.id, "under_review")
                                 }
                               >
-                                <AlertTriangle className="h-3.5 w-3.5 mr-1" />
-                                Start Review
+                                <AlertTriangle className="h-3 w-3 mr-1" />
+                                Open Review
                               </Button>
                             )}
                             {["submitted", "under_review"].includes(
@@ -349,38 +349,38 @@ export function AdminComplaintsClient({
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="text-violet-600 border-violet-200 hover:bg-violet-50"
+                                className="bg-[#161D18] border-[#8A6D7C]/60 text-[#8A6D7C] hover:bg-[#8A6D7C]/20 rounded-sm text-xs h-8"
                                 disabled={isPending}
                                 onClick={() =>
                                   handleAction(complaint.id, "in_progress")
                                 }
                               >
-                                <Send className="h-3.5 w-3.5 mr-1" />
-                                Mark In Progress
+                                <Send className="h-3 w-3 mr-1" />
+                                Dispatch Crew
                               </Button>
                             )}
                             <Button
                               size="sm"
-                              className="bg-emerald-600 hover:bg-emerald-500 text-white"
+                              className="bg-[#EBE7DF] hover:bg-[#EBE7DF]/90 text-[#161D18] font-medium rounded-sm text-xs h-8"
                               disabled={isPending}
                               onClick={() =>
                                 handleAction(complaint.id, "resolved")
                               }
                             >
-                              <CheckCircle2 className="h-3.5 w-3.5 mr-1" />
-                              Resolve
+                              <CheckCircle2 className="h-3 w-3 mr-1" />
+                              Mark Arbitrated
                             </Button>
                             <Button
                               size="sm"
                               variant="outline"
-                              className="text-red-600 border-red-200 hover:bg-red-50"
+                              className="bg-[#161D18] border-[#333D35] text-[#9FA99D] hover:text-[#8A6D7C] rounded-sm text-xs h-8"
                               disabled={isPending}
                               onClick={() =>
                                 handleAction(complaint.id, "rejected")
                               }
                             >
-                              <XCircle className="h-3.5 w-3.5 mr-1" />
-                              Reject
+                              <XCircle className="h-3 w-3 mr-1" />
+                              Dismiss
                             </Button>
                           </div>
                         </div>
@@ -388,11 +388,11 @@ export function AdminComplaintsClient({
 
                       {/* Show existing response */}
                       {complaint.admin_response && (
-                        <div className="bg-blue-50 dark:bg-blue-950/20 rounded-lg p-3">
-                          <p className="text-xs font-medium text-blue-700 dark:text-blue-400 mb-1">
-                            Admin Response
+                        <div className="bg-[#161D18] border border-[#333D35] rounded-sm p-3">
+                          <p className="text-[10px] font-mono text-[#9FA99D] mb-1">
+                            Official Resolution Notice
                           </p>
-                          <p className="text-sm">{complaint.admin_response}</p>
+                          <p className="text-xs text-[#EBE7DF]">{complaint.admin_response}</p>
                         </div>
                       )}
                     </div>

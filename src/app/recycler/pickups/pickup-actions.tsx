@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { startPickup, completePickup } from "@/app/actions/marketplace";
 import { Truck, CheckCircle2, Loader2 } from "lucide-react";
@@ -24,14 +23,14 @@ export default function PickupActions({
     setIsLoading(false);
     if (result.success) {
       toast({
-        title: "Pickup Started! 🚛",
+        title: "Intake Transit Initiated",
         description:
-          "The resident has been notified. Head to the pickup location.",
+          "The generator was alerted. Logistics vehicle is assigned to the sector.",
       });
       router.refresh();
     } else {
       toast({
-        title: "Error",
+        title: "Logistics Error",
         description: result.error,
         variant: "destructive",
       });
@@ -44,13 +43,13 @@ export default function PickupActions({
     setIsLoading(false);
     if (result.success) {
       toast({
-        title: "Pickup Complete! 🎉",
-        description: "Transaction marked as completed. Great work!",
+        title: "Intake Manifest Cleared",
+        description: "Transaction finalized and weight credited.",
       });
       router.refresh();
     } else {
       toast({
-        title: "Error",
+        title: "Settlement Error",
         description: result.error,
         variant: "destructive",
       });
@@ -60,32 +59,32 @@ export default function PickupActions({
   return (
     <div className="space-y-2">
       {status === "confirmed" && (
-        <Button
+        <button
           onClick={handleStartPickup}
           disabled={isLoading}
-          className="w-full bg-teal-600 hover:bg-teal-700 shadow-lg shadow-teal-500/20"
+          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium bg-[#EBE7DF] text-[#161D18] hover:bg-[#DCD7CD] transition-colors disabled:opacity-50"
         >
           {isLoading ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
           ) : (
-            <Truck className="mr-2 h-4 w-4" />
+            <Truck className="h-3.5 w-3.5" />
           )}
-          Start Pickup
-        </Button>
+          Initiate Transit
+        </button>
       )}
       {status === "picked_up" && (
-        <Button
+        <button
           onClick={handleCompletePickup}
           disabled={isLoading}
-          className="w-full bg-green-600 hover:bg-green-700 shadow-lg shadow-green-500/20"
+          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium bg-[#5B7B54] text-[#EBE7DF] hover:bg-[#4E6B48] transition-colors disabled:opacity-50"
         >
           {isLoading ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
           ) : (
-            <CheckCircle2 className="mr-2 h-4 w-4" />
+            <CheckCircle2 className="h-3.5 w-3.5" />
           )}
-          Mark Complete
-        </Button>
+          Reconcile & Clear Intake
+        </button>
       )}
     </div>
   );

@@ -14,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import {
-  ArrowRight,
   Loader2,
   Store,
   MapPin,
@@ -28,14 +27,15 @@ import {
 } from "@/app/actions/marketplace";
 import MapLoader from "@/components/marketplace/map-loader";
 import { useToast } from "@/hooks/use-toast";
+import { CATEGORY_COLORS } from "@/lib/design-tokens";
 
 const CATEGORIES: { id: WasteCategory; label: string }[] = [
-  { id: "plastic", label: "Plastic (PET, HDPE)" },
-  { id: "paper", label: "Paper & Cardboard" },
-  { id: "metal", label: "Scrap Metal" },
-  { id: "glass", label: "Glass Bottles" },
-  { id: "organic", label: "Organic Waste" },
-  { id: "mixed", label: "Mixed Recyclables" },
+  { id: "plastic", label: "Plastic (PET, HDPE, Films)" },
+  { id: "paper", label: "Paper & Clean Fiber" },
+  { id: "metal", label: "Scrap & Non-Ferrous Metal" },
+  { id: "glass", label: "Glass Bottles & Cullet" },
+  { id: "organic", label: "Organic & Biodegradable" },
+  { id: "mixed", label: "Mixed Dry Recyclables" },
 ];
 
 export default function OnboardingWizard() {
@@ -71,8 +71,8 @@ export default function OnboardingWizard() {
         (formData.accepted_categories?.length || 0) === 0
       ) {
         toast({
-          title: "Incomplete",
-          description: "Business name and at least 1 category are required.",
+          title: "Incomplete Profile",
+          description: "Business name and at least one accepted waste category are required.",
           variant: "destructive",
         });
         return;
@@ -85,7 +85,7 @@ export default function OnboardingWizard() {
     if (!formData.latitude || !formData.longitude) {
       toast({
         title: "Location Missing",
-        description: "Please drop a pin on the map.",
+        description: "Please specify facility coordinates on the map.",
         variant: "destructive",
       });
       return;
@@ -99,19 +99,19 @@ export default function OnboardingWizard() {
 
       if (result.success) {
         toast({
-          title: "Application Submitted!",
+          title: "Application Submitted",
           description:
-            "Your business is now pending verification. An admin will review it shortly.",
+            "Your business credentials are now queued for administrative verification.",
         });
         router.refresh();
       } else {
         toast({
-          title: "Error",
+          title: "Submission Error",
           description: result.error,
           variant: "destructive",
         });
       }
-    } catch (error) {
+    } catch {
       toast({
         title: "Error",
         description: "Failed to submit application.",
@@ -123,48 +123,49 @@ export default function OnboardingWizard() {
   };
 
   return (
-    <div className="container max-w-3xl py-12 animate-in fade-in zoom-in-95 duration-500">
+    <div className="max-w-3xl mx-auto py-8">
       <div className="mb-8 text-center">
-        <div className="mx-auto w-16 h-16 bg-teal-100 dark:bg-teal-900/40 text-teal-600 dark:text-teal-400 rounded-full flex items-center justify-center mb-4">
-          <ShieldCheck className="w-8 h-8" />
+        <div className="mx-auto w-12 h-12 bg-[#232B25] border border-[#333D35] text-[#EBE7DF] rounded-sm flex items-center justify-center mb-4">
+          <ShieldCheck className="w-6 h-6 text-[#5B7B54]" />
         </div>
-        <h1 className="text-3xl font-bold tracking-tight">
-          Become a Verified Recycler
+        <h1 className="font-serif text-3xl md:text-4xl text-[#EBE7DF]">
+          Operator Accreditation
         </h1>
-        <p className="text-muted-foreground mt-2 max-w-xl mx-auto">
-          Join the local marketplace to buy high-quality, pre-sorted recyclable
-          waste directly from residents.
+        <p className="text-xs text-[#9FA99D] mt-2 max-w-xl mx-auto">
+          Accredit your recovery facility to bid on commercial waste streams and source clean, verified materials directly from neighborhood nodes.
         </p>
 
         {/* Progress Bar */}
-        <div className="flex gap-2 mt-8 max-w-sm mx-auto">
+        <div className="flex gap-2 mt-6 max-w-xs mx-auto">
           {[1, 2].map((s) => (
             <div
               key={s}
-              className={`h-2 rounded-full flex-1 transition-colors duration-300 ${s <= step ? "bg-teal-600" : "bg-muted"}`}
+              className={`h-1 flex-1 transition-colors duration-300 rounded-none ${
+                s <= step ? "bg-[#5B7B54]" : "bg-[#232B25] border border-[#333D35]"
+              }`}
             />
           ))}
         </div>
       </div>
 
-      <Card className="shadow-xl border-muted/50">
+      <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
         {step === 1 && (
           <>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Store className="w-5 h-5 text-teal-600" /> Business Profile
+            <CardHeader className="border-b border-[#333D35] pb-4">
+              <CardTitle className="font-serif text-xl text-[#EBE7DF] flex items-center gap-2">
+                <Store className="w-4 h-4 text-[#9FA99D]" /> Facility & Stream Profile
               </CardTitle>
-              <CardDescription>
-                Tell us about your recycling operations.
+              <CardDescription className="text-xs text-[#9FA99D]">
+                Enter legal facility identity and authorized processing streams.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="space-y-6 pt-6">
               <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label>Registered Business Name *</Label>
+                <div className="space-y-1.5">
+                  <Label className="text-xs text-[#EBE7DF]">Registered Legal Entity Name *</Label>
                   <Input
-                    placeholder="e.g. Green Earth Scrap Dealers"
-                    className="focus-visible:ring-teal-500"
+                    placeholder="e.g. Apex Resource Recovery Ltd."
+                    className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm placeholder:text-[#9FA99D]/60 focus-visible:ring-1 focus-visible:ring-[#9FA99D] h-9 text-xs"
                     value={formData.business_name || ""}
                     onChange={(e) =>
                       setFormData((p) => ({
@@ -174,11 +175,11 @@ export default function OnboardingWizard() {
                     }
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label>Tax ID / GST Number (Optional)</Label>
+                <div className="space-y-1.5">
+                  <Label className="text-xs text-[#EBE7DF]">Tax ID / GST Identification (Optional)</Label>
                   <Input
-                    placeholder="Fast-tracks your verification"
-                    className="focus-visible:ring-teal-500"
+                    placeholder="Fast-tracks municipal compliance verification"
+                    className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm placeholder:text-[#9FA99D]/60 focus-visible:ring-1 focus-visible:ring-[#9FA99D] h-9 text-xs"
                     value={formData.tax_id || ""}
                     onChange={(e) =>
                       setFormData((p) => ({ ...p, tax_id: e.target.value }))
@@ -187,37 +188,38 @@ export default function OnboardingWizard() {
                 </div>
               </div>
 
-              <div className="space-y-3 pt-4 border-t">
-                <Label className="text-base">What do you buy? *</Label>
-                <p className="text-sm text-muted-foreground mb-4">
-                  You will only be alerted about listings matching these
-                  categories.
+              <div className="space-y-3 pt-4 border-t border-[#333D35]">
+                <Label className="text-xs text-[#EBE7DF]">Authorized Recovery Streams *</Label>
+                <p className="text-[11px] text-[#9FA99D]">
+                  Select the material streams your plant is permitted and equipped to intake.
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {CATEGORIES.map((cat) => (
-                    <div
-                      key={cat.id}
-                      className={`flex items-center space-x-3 border p-3 rounded-lg cursor-pointer transition-colors ${
-                        formData.accepted_categories?.includes(cat.id)
-                          ? "bg-teal-50/50 border-teal-200 dark:bg-teal-950/20 dark:border-teal-900"
-                          : "hover:bg-muted/50"
-                      }`}
-                      onClick={() => toggleCategory(cat.id)}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={
-                          formData.accepted_categories?.includes(cat.id) ||
-                          false
-                        }
-                        readOnly
-                        className="w-5 h-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500"
-                      />
-                      <Label className="cursor-pointer flex-grow">
-                        {cat.label}
-                      </Label>
-                    </div>
-                  ))}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  {CATEGORIES.map((cat) => {
+                    const isSelected = formData.accepted_categories?.includes(cat.id);
+                    const streamColor = CATEGORY_COLORS[cat.id] || "#9FA99D";
+                    return (
+                      <div
+                        key={cat.id}
+                        className={`flex items-center space-x-3 p-3 rounded-sm border cursor-pointer transition-colors ${
+                          isSelected
+                            ? "bg-[#161D18] border-[#EBE7DF]/40"
+                            : "bg-[#19211B] border-[#333D35] hover:border-[#9FA99D]/30"
+                        }`}
+                        onClick={() => toggleCategory(cat.id)}
+                      >
+                        <span
+                          className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                          style={{ backgroundColor: streamColor }}
+                        />
+                        <span className="text-xs text-[#EBE7DF] flex-grow select-none">
+                          {cat.label}
+                        </span>
+                        {isSelected && (
+                          <span className="text-[10px] font-mono text-[#5B7B54]">Active</span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </CardContent>
@@ -226,19 +228,19 @@ export default function OnboardingWizard() {
 
         {step === 2 && (
           <>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-teal-600" /> Operating Location
+            <CardHeader className="border-b border-[#333D35] pb-4">
+              <CardTitle className="font-serif text-xl text-[#EBE7DF] flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-[#9FA99D]" /> Operating Depot Coordinates
               </CardTitle>
-              <CardDescription>
-                Where do you send your trucks from?
+              <CardDescription className="text-xs text-[#9FA99D]">
+                Define your facility centroid and logistical pickup radius.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="space-y-6 pt-6">
               <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <Label>Service Radius (km)</Label>
-                  <span className="font-bold text-teal-600">
+                <div className="flex justify-between items-center text-xs">
+                  <Label className="text-[#EBE7DF]">Logistics Service Radius</Label>
+                  <span className="font-mono text-[#5B7B54]">
                     {formData.service_radius_km} km
                   </span>
                 </div>
@@ -247,7 +249,7 @@ export default function OnboardingWizard() {
                   min="2"
                   max="50"
                   step="1"
-                  className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-teal-600"
+                  className="w-full h-1.5 bg-[#161D18] border border-[#333D35] rounded-none appearance-none cursor-pointer accent-[#5B7B54]"
                   value={formData.service_radius_km}
                   onChange={(e) =>
                     setFormData((p) => ({
@@ -256,21 +258,20 @@ export default function OnboardingWizard() {
                     }))
                   }
                 />
-                <p className="text-xs text-muted-foreground mt-1 text-right">
-                  Maximum distance you&apos;re willing to travel for pickups.
+                <p className="text-[11px] font-mono text-[#9FA99D] text-right">
+                  Maximum outbound haulage dispatch perimeter
                 </p>
               </div>
 
-              <div className="space-y-4 pt-4 border-t">
-                <Label className="text-base">Base Location *</Label>
-                <div className="p-3 bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-400 rounded-lg flex items-start gap-2 border border-teal-100 dark:border-teal-900 mb-2">
-                  <Info className="h-5 w-5 mt-0.5 flex-shrink-0" />
-                  <p className="text-sm">
-                    Click anywhere on the map to drop your scrapyard/office
-                    location.
+              <div className="space-y-3 pt-4 border-t border-[#333D35]">
+                <Label className="text-xs text-[#EBE7DF]">Facility Centroid *</Label>
+                <div className="p-3 bg-[#161D18] border border-[#333D35] rounded-sm flex items-start gap-2.5">
+                  <Info className="h-4 w-4 mt-0.5 text-[#9FA99D] flex-shrink-0" />
+                  <p className="text-xs text-[#9FA99D]">
+                    Position the pin on the depot yard or intake gate to compute precise route manifests.
                   </p>
                 </div>
-                <div className="rounded-xl overflow-hidden border-2 border-border focus-within:border-teal-500 transition-colors shadow-sm relative">
+                <div className="border border-[#333D35] rounded-sm overflow-hidden relative">
                   <MapLoader
                     interactive={true}
                     onLocationSelect={(lat: number, lng: number) =>
@@ -280,12 +281,11 @@ export default function OnboardingWizard() {
                         longitude: lng,
                       }))
                     }
-                    height="300px"
+                    height="320px"
                   />
                   {formData.latitude && (
-                    <div className="absolute bottom-4 left-4 z-[400] bg-background/90 backdrop-blur-md px-3 py-1.5 rounded-full shadow-lg border border-border text-xs font-semibold flex items-center gap-1.5 animate-in slide-in-from-bottom-2">
-                      <MapPin className="h-3 w-3 text-teal-600" /> Location
-                      Captured
+                    <div className="absolute bottom-3 left-3 z-[400] bg-[#161D18]/90 border border-[#333D35] px-2.5 py-1 text-[11px] font-mono text-[#EBE7DF] flex items-center gap-1.5">
+                      <MapPin className="h-3 w-3 text-[#5B7B54]" /> Coordinates Fixed: {formData.latitude.toFixed(4)}, {formData.longitude?.toFixed(4)}
                     </div>
                   )}
                 </div>
@@ -294,35 +294,35 @@ export default function OnboardingWizard() {
           </>
         )}
 
-        <CardFooter className="bg-muted/20 border-t p-6 flex justify-between">
+        <CardFooter className="bg-[#19211B] border-t border-[#333D35] p-4 flex justify-between">
           <Button
-            variant="ghost"
+            variant="outline"
             onClick={() => setStep((s) => Math.max(1, s - 1))}
             disabled={step === 1 || isSubmitting}
+            className="bg-[#232B25] border-[#333D35] text-[#9FA99D] hover:text-[#EBE7DF] hover:bg-[#161D18] rounded-sm text-xs h-9"
           >
-            Back
+            Previous
           </Button>
 
           {step === 1 ? (
             <Button
               onClick={handleNext}
-              className="bg-teal-600 hover:bg-teal-700 text-white min-w-[120px]"
+              className="bg-[#EBE7DF] hover:bg-[#EBE7DF]/90 text-[#161D18] font-medium rounded-sm text-xs h-9 px-4"
             >
-              Next Step <ArrowRight className="ml-2 h-4 w-4" />
+              Continue to Logistics
             </Button>
           ) : (
             <Button
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="bg-teal-600 hover:bg-teal-700 text-white min-w-[140px] shadow-lg shadow-teal-500/20"
+              className="bg-[#EBE7DF] hover:bg-[#EBE7DF]/90 text-[#161D18] font-medium rounded-sm text-xs h-9 px-5"
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
-                  Submitting...
+                  <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> Submitting
                 </>
               ) : (
-                "Submit Application"
+                "Submit Accreditation Request"
               )}
             </Button>
           )}

@@ -41,14 +41,14 @@ export function RecalculateButton() {
       disabled={isRecalculating}
       variant="outline"
       size="sm"
-      className="gap-2"
+      className="bg-[#232B25] border-[#333D35] text-[#EBE7DF] hover:bg-[#19211B] rounded-sm text-xs h-9 gap-1.5"
     >
       {isRecalculating ? (
-        <Loader2 className="h-4 w-4 animate-spin" />
+        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#9FA99D]" />
       ) : (
-        <RefreshCw className="h-4 w-4" />
+        <RefreshCw className="h-3.5 w-3.5 text-[#5B7B54]" />
       )}
-      {isRecalculating ? "Recalculating..." : "Recalculate All"}
+      {isRecalculating ? "Recalculating..." : "Recalculate Grid"}
     </Button>
   );
 }
@@ -89,14 +89,14 @@ export function SeedBenchmarksButton() {
       disabled={isSeeding}
       variant="outline"
       size="sm"
-      className="gap-2"
+      className="bg-[#232B25] border-[#333D35] text-[#EBE7DF] hover:bg-[#19211B] rounded-sm text-xs h-9 gap-1.5"
     >
       {isSeeding ? (
-        <Loader2 className="h-4 w-4 animate-spin" />
+        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#9FA99D]" />
       ) : (
-        <Database className="h-4 w-4" />
+        <Database className="h-3.5 w-3.5 text-[#4A7A8C]" />
       )}
-      {isSeeding ? "Seeding..." : "Load Gov Data"}
+      {isSeeding ? "Syncing..." : "Sync Gov Baselines"}
     </Button>
   );
 }

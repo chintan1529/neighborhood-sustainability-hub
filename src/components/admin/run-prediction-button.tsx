@@ -25,7 +25,6 @@ export function RunPredictionButton() {
         toast({
           title: "Prediction Complete",
           description: `Generated ${data.predictions?.length || 0} hotspots from ${data.candidateCount || 0} candidates. ${data.filteredOut || 0} candidates were filtered out.${rescueNote}`,
-          variant: "default",
         });
       } else {
         throw new Error(data.message || "Failed to generate predictions");
@@ -46,17 +45,17 @@ export function RunPredictionButton() {
       onClick={handleRunPrediction}
       disabled={loading}
       variant="outline"
-      className="bg-violet-50 border-violet-200 text-violet-700 hover:bg-violet-100 hover:text-violet-800 dark:bg-violet-950/20 dark:border-violet-900/50 dark:text-violet-400"
+      className="bg-[#232B25] border-[#333D35] text-[#EBE7DF] hover:bg-[#19211B] hover:text-[#EBE7DF] rounded-sm text-xs h-9"
     >
       {loading ? (
         <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Running Prediction Cycle...
+          <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin text-[#9FA99D]" />
+          Computing Hotspots...
         </>
       ) : (
         <>
-          <Sparkles className="mr-2 h-4 w-4" />
-          Run Prediction Cycle
+          <Sparkles className="mr-2 h-3.5 w-3.5 text-[#5B7B54]" />
+          Run Predictive Cycle
         </>
       )}
     </Button>

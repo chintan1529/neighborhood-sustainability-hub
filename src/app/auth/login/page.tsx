@@ -74,27 +74,35 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[360px]">
-      <div className="flex flex-col space-y-1.5 text-center">
-        <h1 className="text-xl font-semibold tracking-tight">Welcome back</h1>
-        <p className="text-sm text-muted-foreground">
-          Enter your credentials to sign in
+    <div className="bg-[#19211B] border border-[#333D35] p-8 sm:p-10 shadow-2xl">
+      <div className="flex flex-col space-y-2 text-left mb-8 pb-6 border-b border-[#333D35]">
+        <h1 className="font-serif text-3xl sm:text-4xl text-[#EBE7DF] tracking-tight">
+          Sign in to your portal
+        </h1>
+        <p className="text-sm text-[#9FA99D]">
+          Access your resident, collector, or municipal ward console
         </p>
       </div>
 
-      <div className="grid gap-5">
+      <div className="grid gap-6">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
             <FormField
               control={form.control}
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-sm">Email</FormLabel>
+                  <FormLabel className="text-xs uppercase tracking-wider text-[#9FA99D]">
+                    Email Address
+                  </FormLabel>
                   <FormControl>
-                    <Input placeholder="name@example.com" {...field} />
+                    <Input
+                      placeholder="name@neighborhood.org"
+                      className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] placeholder-[#9FA99D]/50 h-11 focus-visible:border-[#EBE7DF] focus-visible:ring-0"
+                      {...field}
+                    />
                   </FormControl>
-                  <FormMessage />
+                  <FormMessage className="text-xs text-red-400" />
                 </FormItem>
               )}
             />
@@ -103,31 +111,55 @@ export default function LoginPage() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-sm">Password</FormLabel>
+                  <div className="flex items-center justify-between">
+                    <FormLabel className="text-xs uppercase tracking-wider text-[#9FA99D]">
+                      Password
+                    </FormLabel>
+                  </div>
                   <FormControl>
-                    <Input type="password" placeholder="••••••" {...field} />
+                    <Input
+                      type="password"
+                      placeholder="••••••••"
+                      className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] placeholder-[#9FA99D]/50 h-11 focus-visible:border-[#EBE7DF] focus-visible:ring-0"
+                      {...field}
+                    />
                   </FormControl>
-                  <FormMessage />
+                  <FormMessage className="text-xs text-red-400" />
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Sign In
+            <Button
+              type="submit"
+              className="w-full h-11 bg-[#EBE7DF] text-[#161D18] hover:bg-[#DCD7CD] font-medium text-sm transition-colors mt-2"
+              disabled={isLoading}
+            >
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#161D18]" />}
+              Enter Portal
             </Button>
           </form>
         </Form>
       </div>
 
-      <p className="text-center text-sm text-muted-foreground">
-        Don&apos;t have an account?{" "}
-        <Link
-          href="/auth/signup"
-          className="font-medium text-foreground hover:underline underline-offset-4"
-        >
-          Sign up
-        </Link>
-      </p>
+      <div className="mt-8 pt-6 border-t border-[#333D35] flex flex-col gap-3 text-xs text-[#9FA99D]">
+        <div className="flex items-center justify-between">
+          <span>New to the neighborhood hub?</span>
+          <Link
+            href="/auth/signup"
+            className="text-[#EBE7DF] hover:underline underline-offset-4 font-medium"
+          >
+            Create account
+          </Link>
+        </div>
+        <div className="flex items-center justify-between pt-1">
+          <span>Commercial recycling facility?</span>
+          <Link
+            href="/auth/login/recycler"
+            className="text-[#9FA99D] hover:text-[#EBE7DF] transition-colors"
+          >
+            Recycler sign in
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

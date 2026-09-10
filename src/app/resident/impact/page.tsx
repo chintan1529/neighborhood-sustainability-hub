@@ -23,17 +23,20 @@ export default async function ImpactPage() {
     .eq("id", user.id)
     .single();
 
-  // Fetch category breakdown
+  // Fetch verified category breakdown for completed reports (diverted waste)
   const { data: reports } = await supabase
     .from("waste_reports")
-    .select("category")
+    .select("confirmed_class, predicted_class, status")
     .eq("user_id", user.id);
 
-  // Group by category
+  // Group by category for verified completed pickups (only completed waste is actually diverted)
   const categoryMap: Record<string, number> = {};
   (reports || []).forEach((r: any) => {
-    const cat = r.category || "mixed";
-    categoryMap[cat] = (categoryMap[cat] || 0) + 1;
+    // Only count completed collections for material diversion
+    if (r.status === "completed") {
+      const cat = r.confirmed_class || r.predicted_class || "mixed";
+      categoryMap[cat] = (categoryMap[cat] || 0) + 1;
+    }
   });
   const categoryBreakdown = Object.entries(categoryMap)
     .map(([category, count]) => ({ category, count }))
@@ -90,14 +93,14 @@ export default async function ImpactPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <div className="w-11 h-11 rounded-xl bg-green-100 dark:bg-green-950/50 flex items-center justify-center">
-          <Leaf className="h-5 w-5 text-green-600" />
+      <div className="flex items-center gap-3 pb-2 border-b border-[#333D35]/50">
+        <div className="w-10 h-10 rounded-sm bg-[#232B25] border border-[#333D35] flex items-center justify-center">
+          <Leaf className="h-5 w-5 text-[#9FA99D]" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">My Impact</h2>
-          <p className="text-muted-foreground text-sm">
-            Your personal environmental contribution
+          <h1 className="font-serif text-3xl font-normal tracking-tight text-[#EBE7DF]">My Environmental Impact</h1>
+          <p className="text-sm text-[#9FA99D] mt-1">
+            Verified resource recovery, emissions offset, and regional sustainability contribution.
           </p>
         </div>
       </div>

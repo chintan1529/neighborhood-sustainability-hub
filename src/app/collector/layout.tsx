@@ -32,8 +32,8 @@ export default async function CollectorLayout({
   };
 
   return (
-    <div className="flex min-h-screen flex-col md:flex-row bg-background">
-      <div className="hidden border-r border-border bg-card md:block md:w-60 lg:w-64 shrink-0">
+    <div className="flex min-h-screen flex-col md:flex-row bg-[#161D18] text-[#EBE7DF]">
+      <div className="hidden border-r border-[#333D35] bg-[#121714] md:block md:w-60 lg:w-64 shrink-0">
         <Sidebar role="collector" className="h-screen sticky top-0" />
       </div>
       <div className="flex-1 flex flex-col min-w-0">

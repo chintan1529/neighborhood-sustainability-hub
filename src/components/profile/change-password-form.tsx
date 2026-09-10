@@ -91,31 +91,32 @@ export function ChangePasswordForm() {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Lock className="h-5 w-5" />
+    <Card className="bg-[#232B25] border-[#333D35] rounded-sm">
+      <CardHeader className="border-b border-[#333D35]/50 pb-3">
+        <CardTitle className="font-serif text-lg font-normal text-[#EBE7DF] flex items-center gap-2">
+          <Lock className="h-4 w-4 text-[#9FA99D]" />
           Change Password
         </CardTitle>
-        <CardDescription>
-          Update your password to keep your account secure
+        <CardDescription className="text-xs text-[#9FA99D]">
+          Update your credentials to maintain account security
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pt-4">
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           {/* Current Password */}
           <div className="grid gap-2">
-            <Label htmlFor="currentPassword">Current Password</Label>
+            <Label htmlFor="currentPassword" className="text-xs text-[#9FA99D]">Current Password</Label>
             <div className="relative">
               <Input
                 id="currentPassword"
                 type={showCurrentPassword ? "text" : "password"}
                 placeholder="Enter current password"
                 {...form.register("currentPassword")}
+                className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm focus-visible:ring-1 focus-visible:ring-[#9FA99D]"
               />
               <button
                 type="button"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9FA99D] hover:text-[#EBE7DF] transition-colors"
                 onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                 tabIndex={-1}
               >
@@ -127,7 +128,7 @@ export function ChangePasswordForm() {
               </button>
             </div>
             {form.formState.errors.currentPassword && (
-              <p className="text-xs text-red-500">
+              <p className="text-xs text-red-400">
                 {form.formState.errors.currentPassword.message}
               </p>
             )}
@@ -135,17 +136,18 @@ export function ChangePasswordForm() {
 
           {/* New Password */}
           <div className="grid gap-2">
-            <Label htmlFor="newPassword">New Password</Label>
+            <Label htmlFor="newPassword" className="text-xs text-[#9FA99D]">New Password</Label>
             <div className="relative">
               <Input
                 id="newPassword"
                 type={showNewPassword ? "text" : "password"}
                 placeholder="Enter new password"
                 {...form.register("newPassword")}
+                className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm focus-visible:ring-1 focus-visible:ring-[#9FA99D]"
               />
               <button
                 type="button"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9FA99D] hover:text-[#EBE7DF] transition-colors"
                 onClick={() => setShowNewPassword(!showNewPassword)}
                 tabIndex={-1}
               >
@@ -157,7 +159,7 @@ export function ChangePasswordForm() {
               </button>
             </div>
             {form.formState.errors.newPassword && (
-              <p className="text-xs text-red-500">
+              <p className="text-xs text-red-400">
                 {form.formState.errors.newPassword.message}
               </p>
             )}
@@ -165,17 +167,18 @@ export function ChangePasswordForm() {
 
           {/* Confirm Password */}
           <div className="grid gap-2">
-            <Label htmlFor="confirmPassword">Confirm New Password</Label>
+            <Label htmlFor="confirmPassword" className="text-xs text-[#9FA99D]">Confirm New Password</Label>
             <div className="relative">
               <Input
                 id="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
                 placeholder="Confirm new password"
                 {...form.register("confirmPassword")}
+                className="bg-[#161D18] border-[#333D35] text-[#EBE7DF] rounded-sm focus-visible:ring-1 focus-visible:ring-[#9FA99D]"
               />
               <button
                 type="button"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9FA99D] hover:text-[#EBE7DF] transition-colors"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 tabIndex={-1}
               >
@@ -187,22 +190,21 @@ export function ChangePasswordForm() {
               </button>
             </div>
             {form.formState.errors.confirmPassword && (
-              <p className="text-xs text-red-500">
+              <p className="text-xs text-red-400">
                 {form.formState.errors.confirmPassword.message}
               </p>
             )}
           </div>
 
           {/* Security Tip */}
-          <div className="flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/30 p-3">
-            <ShieldCheck className="h-4 w-4 mt-0.5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
-            <p className="text-xs text-blue-700 dark:text-blue-300">
-              Use a strong password with at least 6 characters, including
-              uppercase, lowercase, numbers, and symbols.
+          <div className="flex items-start gap-2.5 rounded-sm border border-[#333D35] bg-[#161D18] p-3">
+            <ShieldCheck className="h-4 w-4 mt-0.5 text-[#4A7A8C] flex-shrink-0" />
+            <p className="text-xs text-[#9FA99D]">
+              Use a resilient passphrase of at least 6 characters, mixing distinct letter cases and numbers.
             </p>
           </div>
 
-          <Button type="submit" className="w-full" disabled={isSaving}>
+          <Button type="submit" className="w-full bg-[#EBE7DF] text-[#161D18] hover:bg-[#EBE7DF]/90 font-medium rounded-sm shadow-none" disabled={isSaving}>
             {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Update Password
           </Button>
