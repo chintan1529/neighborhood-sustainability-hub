@@ -1,0 +1,10 @@
+model_id,family,alpha,half_life_days,n_parameters,mean_ndcg_at_100,mean_precision_at_100,equivalent_to,is_equivalent_endpoint,selected
+combined_a0.5_H1,combined,0.5,1.0,2,0.4958146726250635,0.4975000000000001,,False,False
+combined_a0.5_H3,combined,0.5,3.0,2,0.5394092518131375,0.5700000000000001,,False,True
+combined_a0.5_H7,combined,0.5,7.0,2,0.5330973088907796,0.5499999999999999,,False,False
+combined_a0.5_H14,combined,0.5,14.0,2,0.5339140005672133,0.5549999999999999,,False,False
+freq,frequency,1.0,,1,0.536648827322601,0.555825,,False,False
+recency_H1,recency,0.0,1.0,1,0.4468075897629076,0.4500000000000001,,False,False
+recency_H3,recency,0.0,3.0,1,0.5145596547389817,0.5325000000000002,,False,False
+recency_H7,recency,0.0,7.0,1,0.5382694119116382,0.5675000000000001,,False,True
+recency_H14,recency,0.0,14.0,1,0.5334859542672233,0.55,,False,False

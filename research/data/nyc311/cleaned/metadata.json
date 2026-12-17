@@ -1,0 +1,40 @@
+{
+  "dataset_name": "NYC 311 Sanitation & Dumping Cleaned Benchmark",
+  "version": "1.0.0",
+  "raw_source": {
+    "path": "D:\\NHS\\research\\data\\nyc311\\nyc311_raw.json",
+    "sha256": "991d3689419f7122f37d1681119139e851e76cd0fc384722858891bfbd3fc12c",
+    "file_size_bytes": 2632555,
+    "record_count": 10000
+  },
+  "cleaning_audit": {
+    "raw_record_count": 10000,
+    "valid_record_count": 10000,
+    "rejected_record_count": 0,
+    "rejection_reasons": {},
+    "exact_duplicate_count": 0,
+    "burst_duplicate_count": 232,
+    "unique_locations_5dec": 7679,
+    "earliest_timestamp_utc": "2026-03-20T11:11:42Z",
+    "latest_timestamp_utc": "2026-04-21T04:46:05Z",
+    "timespan_days": 31.73
+  },
+  "geographic_domain": {
+    "city": "New York City",
+    "state": "New York",
+    "country": "United States",
+    "bounding_box": {
+      "min_latitude": 40.45,
+      "max_latitude": 40.95,
+      "min_longitude": -74.3,
+      "max_longitude": -73.65
+    }
+  },
+  "temporal_domain": {
+    "earliest_utc": "2026-03-20T11:11:42Z",
+    "latest_utc": "2026-04-21T04:46:05Z",
+    "timespan_days": 31.73,
+    "source_timezone": "America/New_York",
+    "standard_timezone": "UTC"
+  }
+}

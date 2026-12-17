@@ -1,0 +1,45 @@
+{
+  "total_evaluation_cells": 9024,
+  "cell_resolution_m": 500.0,
+  "spearman_rank_correlation": {
+    "grid_vs_kde": 0.6929091062286118,
+    "grid_vs_dbscan": 0.6646101842902472,
+    "kde_vs_dbscan": 0.48789384322411977
+  },
+  "pearson_correlation": {
+    "grid_vs_kde": 0.7443124918040154,
+    "grid_vs_dbscan": 0.9539721517733007,
+    "kde_vs_dbscan": 0.6733820544289122
+  },
+  "jaccard_similarity_top20": {
+    "grid_vs_kde": 0.17647058823529413,
+    "grid_vs_dbscan": 1.0,
+    "kde_vs_dbscan": 0.17647058823529413
+  },
+  "jaccard_similarity_top50": {
+    "grid_vs_kde": 0.25,
+    "grid_vs_dbscan": 1.0,
+    "kde_vs_dbscan": 0.25
+  },
+  "gini_coefficient": {
+    "grid": 0.8869476950354616,
+    "kde": 0.8136209917928856,
+    "dbscan": 0.9505423567741844
+  },
+  "dbscan_audit": {
+    "total_points": 10000,
+    "n_clusters": 165,
+    "n_clustered_points": 6531,
+    "n_noise_points": 3469,
+    "noise_ratio": 0.3469,
+    "eps_m": 300.0,
+    "min_samples": 10,
+    "runtime_seconds": 0.05370500002754852
+  },
+  "runtimes": {
+    "grid_runtime_seconds": 0.03549219999695197,
+    "dbscan_runtime_seconds": 0.31979400001000613,
+    "kde_fit_runtime_seconds": 0.00485530000878498,
+    "total_records_processed": 10000
+  }
+}

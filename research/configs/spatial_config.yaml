@@ -1,0 +1,69 @@
+# NHS ML Research — Phase 2: Spatial Hotspot Discovery Engine Configuration
+# =========================================================================
+
+dataset:
+  input_cleaned_csv: "research/data/nyc311/cleaned/nyc311_cleaned.csv"
+  input_metadata_json: "research/data/nyc311/cleaned/metadata.json"
+  target_city: "New York City"
+
+spatial_reference:
+  epsg_geographic: "EPSG:4326"
+  epsg_projected: "EPSG:32618"
+  utm_zone: "18N"
+  central_meridian_deg: -75.0
+  scale_factor: 0.9996
+  false_easting_m: 500000.0
+  false_northing_m: 0.0
+  ellipsoid: "WGS 84"
+
+grid_aggregation:
+  evaluation_resolution_m: 500.0
+  investigation_resolutions_m:
+    - 300.0
+    - 500.0
+    - 1000.0
+  padding_m: 500.0
+  geohash:
+    precisions:
+      - 5
+      - 6
+      - 7
+
+dbscan_clustering:
+  default_eps_m: 300.0
+  default_min_samples: 10
+  parameter_sweep:
+    eps_m_candidates:
+      - 100.0
+      - 200.0
+      - 300.0
+      - 500.0
+    min_samples_candidates:
+      - 5
+      - 10
+      - 15
+      - 20
+
+kde_estimation:
+  default_bandwidth_m: 500.0
+  kernel: "gaussian"
+  metric: "euclidean"
+  parameter_sweep:
+    bandwidth_m_candidates:
+      - 100.0
+      - 200.0
+      - 300.0
+      - 500.0
+      - 750.0
+      - 1000.0
+  cv_splits: 5
+  hotspot_percentiles:
+    - 0.05
+    - 0.10
+    - 0.20
+
+outputs:
+  results_dir: "research/results/spatial"
+  geojson_dir: "research/results/spatial/geojson"
+  figures_dir: "research/results/spatial/figures"
+
