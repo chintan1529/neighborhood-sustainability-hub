@@ -37,10 +37,19 @@ export async function login(formData: FormData) {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role")
+    .select("role, is_active")
     .eq("id", authData.user.id)
     .single();
-  const typedProfile = profile as { role?: string } | null;
+  const typedProfile = profile as {
+    role?: string;
+    is_active?: boolean | null;
+  } | null;
+
+  // Deactivated accounts must not keep a usable session.
+  if (typedProfile && typedProfile.is_active === false) {
+    await supabase.auth.signOut();
+    return { error: "This account is inactive. Contact an administrator." };
+  }
 
   const redirectPath =
     typedProfile?.role === "collector"

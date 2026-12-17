@@ -1236,6 +1236,7 @@ export interface Database {
           status: string;
           matched_report_id: string | null;
           collector_id: string | null;
+          neighborhood_id: string | null;
           created_at: string;
         };
         Insert: {
@@ -1249,6 +1250,7 @@ export interface Database {
           status?: string;
           matched_report_id?: string | null;
           collector_id?: string | null;
+          neighborhood_id?: string | null;
           created_at?: string;
         };
         Update: {
@@ -1262,6 +1264,7 @@ export interface Database {
           status?: string;
           matched_report_id?: string | null;
           collector_id?: string | null;
+          neighborhood_id?: string | null;
           created_at?: string;
         };
         Relationships: [];

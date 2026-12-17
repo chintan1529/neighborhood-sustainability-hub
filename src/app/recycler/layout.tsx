@@ -1,33 +1,19 @@
-import { createClient } from "@/lib/supabase/server";
+import { requirePageAuth } from "@/lib/page-auth";
 import { Sidebar } from "@/components/layout/sidebar";
 import Header from "@/components/layout/header";
-import { redirect } from "next/navigation";
 
 export default async function RecyclerLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) redirect("/auth/login/recycler");
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role, full_name, avatar_url")
-    .eq("id", user.id)
-    .single();
-
-  if (profile?.role !== "recycler" && profile?.role !== "admin") {
-    redirect("/resident");
-  }
+  const { user, profile } = await requirePageAuth(["recycler", "admin"], {
+    loginPath: "/auth/login/recycler",
+  });
 
   const userData = {
     full_name: profile.full_name,
-    email: user.email!,
+    email: user.email,
     avatar_url: profile.avatar_url,
   };
 

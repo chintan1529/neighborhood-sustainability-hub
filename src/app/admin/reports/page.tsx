@@ -1,4 +1,5 @@
-import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { requireAdminPageClient } from "@/lib/page-auth";
 import {
   calculateBatchPriority,
   getTierLabel,
@@ -31,7 +32,7 @@ export default async function AdminReportsPage() {
   if (!user) return null;
 
   // Use admin client to fetch all reports regardless of RLS
-  const adminClient = createAdminClient();
+  const adminClient = await requireAdminPageClient();
 
   const { data: reports, error } = await adminClient
     .from("waste_reports")

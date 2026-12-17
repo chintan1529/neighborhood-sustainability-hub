@@ -1,7 +1,6 @@
-import { createClient } from "@/lib/supabase/server";
+import { requirePageAuth } from "@/lib/page-auth";
 import { Sidebar } from "@/components/layout/sidebar";
 import Header from "@/components/layout/header";
-import { redirect } from "next/navigation";
 import { RealtimeNotifications } from "@/components/ui/realtime-notifications";
 
 export default async function ResidentLayout({
@@ -9,29 +8,13 @@ export default async function ResidentLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/auth/login");
-  }
-
-  // Fetch full profile for avatar/name
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, avatar_url, role")
-    .eq("id", user.id)
-    .single();
-
-  if (profile?.role !== "resident") {
-    redirect("/");
-  }
+  const { user, profile } = await requirePageAuth(["resident"], {
+    forbiddenPath: "/",
+  });
 
   const userData = {
     full_name: profile.full_name,
-    email: user.email!,
+    email: user.email,
     avatar_url: profile.avatar_url,
   };
 

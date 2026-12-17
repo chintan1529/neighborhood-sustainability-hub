@@ -19,6 +19,16 @@ export default async function CollectorMapPage() {
 
   if (!user) return null;
 
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role, neighborhood_id")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  const isAdmin = profile?.role === "admin";
+  const neighborhoodId = profile?.neighborhood_id ?? null;
+  const canReadPredictions = isAdmin || Boolean(neighborhoodId);
+
   // Fetch pending or assigned reports
   const { data: reports } = await supabase
     .from("waste_reports")
@@ -30,10 +40,17 @@ export default async function CollectorMapPage() {
     .not("latitude", "is", null)
     .not("longitude", "is", null);
 
-  const { data: predictedHotspotsRaw } = await supabase
+  let predictionQuery = supabase
     .from("predicted_reports")
     .select("id, latitude, longitude, predicted_category, status")
     .eq("status", "active");
+  if (!isAdmin && neighborhoodId) {
+    predictionQuery = predictionQuery.eq("neighborhood_id", neighborhoodId);
+  }
+
+  const { data: predictedHotspotsRaw } = canReadPredictions
+    ? await predictionQuery
+    : { data: null };
   const predictedHotspots = predictedHotspotsRaw as Array<{
     id: string;
     latitude: number;
@@ -41,7 +58,11 @@ export default async function CollectorMapPage() {
     predicted_category: string | null;
     status: string;
   }> | null;
-  const heatmapGeoJson = await getPredictionGeoJson();
+  const heatmapGeoJson = await getPredictionGeoJson(
+    isAdmin
+      ? { kind: "global" }
+      : { kind: "neighborhood", neighborhoodId },
+  );
 
   const reportMarkers =
     (

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
+import { requireAuth } from "@/lib/auth";
 import {
   expireMissedPredictions,
   getPredictionSummary,
@@ -8,6 +9,23 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  // Feedback-cycle telemetry is global operational data (including per-collector
+  // route metrics), so it is restricted to authenticated administrators.
+  const auth = await requireAuth();
+  if (!auth.success) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
+  if (auth.data.profile.role !== "admin") {
+    return NextResponse.json(
+      { success: false, error: "Admin access required" },
+      { status: 403 },
+    );
+  }
+
   try {
     const summary = await getPredictionSummary();
     const admin = createAdminClient();
@@ -48,46 +66,38 @@ export async function GET() {
       thresholds: thresholds ?? [],
       routeRuns: routeRuns ?? [],
     });
-  } catch (error: any) {
+  } catch {
+    console.error("[Feedback:GET] Failed to load feedback telemetry");
     return NextResponse.json(
-      { success: false, error: error.message },
+      { success: false, error: "Internal server error" },
       { status: 500 },
     );
   }
 }
 
 export async function POST() {
+  const auth = await requireAuth();
+  if (!auth.success) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
+  if (auth.data.profile.role !== "admin") {
+    return NextResponse.json(
+      { success: false, error: "Admin access required" },
+      { status: 403 },
+    );
+  }
+
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized" },
-        { status: 401 },
-      );
-    }
-
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-    const typedProfile = profile as { role?: string } | null;
-
-    if (typedProfile?.role !== "admin") {
-      return NextResponse.json(
-        { success: false, error: "Admin access required" },
-        { status: 403 },
-      );
-    }
-
     const result = await expireMissedPredictions();
     return NextResponse.json({ success: true, ...result });
-  } catch (error: any) {
+  } catch {
+    console.error("[Feedback:POST] Failed to expire missed predictions");
     return NextResponse.json(
-      { success: false, error: error.message },
+      { success: false, error: "Internal server error" },
       { status: 500 },
     );
   }

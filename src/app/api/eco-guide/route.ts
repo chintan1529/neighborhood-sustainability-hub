@@ -1,6 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import { InferenceClient } from "@huggingface/inference";
-import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
+import {
+  checkRateLimit,
+  RATE_LIMITS,
+  getRateLimitIdentity,
+} from "@/lib/rate-limit";
+import {
+  AI_MAX_MESSAGE_CHARS,
+  decodeBase64Image,
+  readLimitedJsonBody,
+} from "@/lib/ai-request";
+import { z } from "zod";
+
+const ecoGuideRequestSchema = z
+  .object({
+    message: z.string().max(AI_MAX_MESSAGE_CHARS).optional(),
+    image: z.string().optional(),
+  })
+  .strict()
+  .refine(
+    (value) =>
+      Boolean(value.message && value.message.trim()) || Boolean(value.image),
+    { message: "Please send a message or upload an image." },
+  );
 
 const SYSTEM_PROMPT = `You are "Eco Guide", a friendly and knowledgeable AI assistant for the Neighborhood Sustainability Hub (NHS) application. You help residents with waste management, recycling, and sustainability questions.
 
@@ -25,12 +47,10 @@ Format responses clearly with bold (**text**) for key terms.`;
 
 export async function POST(request: NextRequest) {
   try {
-    // Rate limit check
-    const clientIp =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "unknown";
+    // Rate limit check. Identity comes from server-derived metadata so a
+    // caller cannot rotate x-forwarded-for to bypass the bucket.
     const rateLimit = checkRateLimit(
-      `eco-guide:${clientIp}`,
+      `eco-guide:${getRateLimitIdentity(request)}`,
       RATE_LIMITS.ecoGuide,
     );
     if (!rateLimit.allowed) {
@@ -48,20 +68,51 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
-    const { message, image } = body;
+    const body = await readLimitedJsonBody(request);
+    if (!body.ok) {
+      return NextResponse.json(
+        { reply: body.error },
+        { status: body.status },
+      );
+    }
 
-    if (!message && !image) {
+    const parsedBody = ecoGuideRequestSchema.safeParse(body.value);
+    if (!parsedBody.success) {
+      return NextResponse.json(
+        { reply: "Invalid request. Please send a message or an image." },
+        { status: 400 },
+      );
+    }
+
+    const message = parsedBody.data.message?.trim() ?? "";
+    const rawImage = parsedBody.data.image;
+
+    if (!message && !rawImage) {
       return NextResponse.json({
         reply: "Please send a message or upload an image for me to help with!",
       });
+    }
+
+    let imageBase64: string | undefined;
+    let imageMimeType = "image/jpeg";
+
+    if (rawImage) {
+      const image = decodeBase64Image(rawImage);
+      if (!image.ok) {
+        return NextResponse.json(
+          { reply: image.error },
+          { status: image.status },
+        );
+      }
+      imageBase64 = image.base64;
+      imageMimeType = image.mimeType;
     }
 
     const hfToken = process.env.HUGGING_FACE_API_TOKEN;
 
     if (!hfToken) {
       return NextResponse.json({
-        reply: getFallbackResponse(message || ""),
+        reply: getFallbackResponse(message),
       });
     }
 
@@ -70,10 +121,10 @@ export async function POST(request: NextRequest) {
     // Build message content
     const userContent: any[] = [];
 
-    if (image) {
+    if (imageBase64) {
       userContent.push({
         type: "image_url",
-        image_url: { url: `data:image/jpeg;base64,${image}` },
+        image_url: { url: `data:${imageMimeType};base64,${imageBase64}` },
       });
     }
 
@@ -87,7 +138,7 @@ export async function POST(request: NextRequest) {
     try {
       // Try Qwen VLM (supports images)
       const result = await client.chatCompletion({
-        model: image
+        model: imageBase64
           ? "Qwen/Qwen2.5-VL-7B-Instruct"
           : "Qwen/Qwen2.5-72B-Instruct",
         messages: [
@@ -102,11 +153,13 @@ export async function POST(request: NextRequest) {
           reply: result.choices[0].message.content,
         });
       }
-    } catch (primaryError: any) {
-      console.log("Primary model failed:", primaryError.message);
+    } catch (primaryError) {
+      // Provider details stay in server logs; they are never sent to the client.
+      console.log("Primary model failed");
+      console.error(primaryError);
 
       // Fallback: try text-only model
-      if (!image) {
+      if (!imageBase64) {
         try {
           const result2 = await client.chatCompletion({
             model: "mistralai/Mistral-7B-Instruct-v0.3",
@@ -122,17 +175,18 @@ export async function POST(request: NextRequest) {
               reply: result2.choices[0].message.content,
             });
           }
-        } catch (fallbackError: any) {
-          console.log("Fallback model also failed:", fallbackError.message);
+        } catch (fallbackError) {
+          console.log("Fallback model also failed");
+          console.error(fallbackError);
         }
       }
     }
 
     // If all AI models fail, use rule-based fallback
     return NextResponse.json({
-      reply: getFallbackResponse(message || ""),
+      reply: getFallbackResponse(message),
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Eco Guide error:", error);
     return NextResponse.json({
       reply:

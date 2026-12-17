@@ -242,7 +242,10 @@ export function updateWeights(
   };
 }
 
-async function getOrCreateAdaptiveWeights(supabase: any) {
+async function getOrCreateAdaptiveWeights(
+  supabase: any,
+  createIfMissing: boolean = true,
+) {
   const { data: existing } = await supabase
     .from("adaptive_prediction_weights")
     .select("*")
@@ -251,6 +254,26 @@ async function getOrCreateAdaptiveWeights(supabase: any) {
 
   if (existing) {
     return existing as AdaptivePredictionWeights;
+  }
+
+  // Read-only callers (GET/read paths) must never create rows. Return an
+  // in-memory default so telemetry still renders without a database write.
+  if (!createIfMissing) {
+    return {
+      id: "default",
+      geohash: "",
+      category: "",
+      weights: { ...DEFAULT_WEIGHTS },
+      weight_r: DEFAULT_WEIGHTS.R,
+      weight_f: DEFAULT_WEIGHTS.F,
+      weight_d: DEFAULT_WEIGHTS.D,
+      weight_l: DEFAULT_WEIGHTS.L,
+      weight_t: DEFAULT_WEIGHTS.T,
+      performance_score: 0,
+      updated_at: new Date(0).toISOString(),
+      version: 0,
+      iteration: 0,
+    } as AdaptivePredictionWeights;
   }
 
   const { data: inserted, error } = await supabase
@@ -276,8 +299,14 @@ async function getOrCreateAdaptiveWeights(supabase: any) {
   return inserted as AdaptivePredictionWeights;
 }
 
-export async function getAdaptiveWeights(supabase: any) {
-  const row = await getOrCreateAdaptiveWeights(supabase);
+export async function getAdaptiveWeights(
+  supabase: any,
+  options?: { createIfMissing?: boolean },
+) {
+  const row = await getOrCreateAdaptiveWeights(
+    supabase,
+    options?.createIfMissing ?? true,
+  );
   return {
     row,
     weights: rowToWeights(row),

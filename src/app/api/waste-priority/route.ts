@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { requireAuth } from "@/lib/auth";
 import {
   calculateBatchPriority,
   type PriorityInput,
@@ -8,15 +9,22 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
-  try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+  // Dispatch priority ordering is consumed by the collector/admin queue UI.
+  const auth = await requireAuth();
+  if (!auth.success) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  if (
+    auth.data.profile.role !== "collector" &&
+    auth.data.profile.role !== "admin"
+  ) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  try {
+    // RLS-scoped client: reports remain limited to the caller's neighborhood.
+    const supabase = await createClient();
 
     // Get optional filter from query params
     const { searchParams } = new URL(request.url);
@@ -43,7 +51,11 @@ export async function GET(request: NextRequest) {
     const { data: reports, error } = await query;
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error("[WastePriority] Failed to load reports");
+      return NextResponse.json(
+        { error: "Failed to load priority queue" },
+        { status: 500 },
+      );
     }
 
     if (!reports || reports.length === 0) {
@@ -103,10 +115,10 @@ export async function GET(request: NextRequest) {
       reports: scoredReports,
       summary,
     });
-  } catch (error: any) {
-    console.error("Priority API error:", error);
+  } catch {
+    console.error("[WastePriority] Priority calculation failed");
     return NextResponse.json(
-      { error: "Failed to calculate priorities", message: error.message },
+      { error: "Failed to calculate priorities" },
       { status: 500 },
     );
   }

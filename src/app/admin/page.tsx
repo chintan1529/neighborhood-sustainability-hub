@@ -1,4 +1,5 @@
-import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { requireAdminPageClient } from "@/lib/page-auth";
 import { AnalyticsDashboard } from "@/components/admin/analytics-charts";
 import { RunPredictionButton } from "@/components/admin/run-prediction-button";
 import { getPredictionSummary } from "@/lib/predictive-engine";
@@ -15,7 +16,7 @@ export default async function AdminDashboard() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const admin = createAdminClient();
+  const admin = await requireAdminPageClient();
   const predictionSummary = await getPredictionSummary();
 
   // ── KPI Queries (parallel) ──

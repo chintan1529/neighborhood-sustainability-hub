@@ -1,10 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
+import { createClient as createServiceClient } from "@supabase/supabase-js";
+import { requireAuth } from "@/lib/auth";
+import { createClient as createServerClient } from "@/lib/supabase/server";
 import {
   calculateBatchPriority,
   type PriorityInput,
 } from "@/lib/priority-engine";
 import { getRouteReadyPredictions } from "@/lib/predictive-engine";
+import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
+import {
+  MAX_ROUTE_STOPS,
+  twoOptImprove,
+} from "@/lib/route-optimizer";
+
+// ───── Hard limits ─────
+// Only reports that still need collection are eligible route stops.
+const ELIGIBLE_REPORT_STATUSES = new Set([
+  "pending",
+  "assigned",
+  "in_progress",
+]);
 
 // ───── Types ─────
 interface ReportLocation {
@@ -41,6 +57,36 @@ const QUANTITY_WEIGHT_KG: Record<string, number> = {
   large: 40,
   bulk: 80,
 };
+
+// Request validation. Route optimization is bounded to avoid oversized payloads
+// and rejects malformed coordinates before any database or TSP work begins.
+// Unknown keys are rejected so client-supplied ownership/neighborhood/metadata
+// can never be smuggled into the request.
+const reportLocationSchema = z
+  .object({
+    id: z.string().min(1).max(128),
+    latitude: z.number().finite().min(-90).max(90),
+    longitude: z.number().finite().min(-180).max(180),
+    wasteType: z.string().min(1).max(64),
+    quantity: z.string().max(64).nullable().optional(),
+    createdAt: z.string().min(1).max(64),
+    address: z.string().max(500),
+    status: z.string().min(1).max(64),
+    predictionConfidence: z.number().min(0).max(1).nullable().optional(),
+    isTransferStation: z.boolean().optional(),
+  })
+  .strict();
+
+const optimizeRouteSchema = z
+  .object({
+    collectorLat: z.number().finite().min(-90).max(90),
+    collectorLng: z.number().finite().min(-180).max(180),
+    // The client may request at most the combined stop cap; predictions and
+    // waypoints are only added while there is remaining capacity.
+    reports: z.array(reportLocationSchema).max(MAX_ROUTE_STOPS),
+    maxCapacityKg: z.number().finite().positive().max(100_000).optional(),
+  })
+  .strict();
 
 // ───── Geo Helpers ─────
 function haversineDistance(
@@ -151,70 +197,204 @@ function nearestNeighborTSP(
   return tour;
 }
 
-function twoOptImprove(tour: number[], distMatrix: number[][]): number[] {
-  const n = tour.length;
-  let improved = true;
-  let bestTour = [...tour];
-
-  while (improved) {
-    improved = false;
-    for (let i = 1; i < n - 1; i++) {
-      for (let j = i + 1; j < n; j++) {
-        // Open-path TSP: no wrap-around to start
-        const segEnd = j + 1 < n ? bestTour[j + 1] : -1;
-
-        const currentCost =
-          distMatrix[bestTour[i - 1]][bestTour[i]] +
-          (segEnd >= 0 ? distMatrix[bestTour[j]][segEnd] : 0);
-        const swappedCost =
-          distMatrix[bestTour[i - 1]][bestTour[j]] +
-          (segEnd >= 0 ? distMatrix[bestTour[i]][segEnd] : 0);
-
-        if (swappedCost < currentCost - 1e-9) {
-          // Reverse the segment between i and j
-          const reversed = bestTour.slice(i, j + 1).reverse();
-          bestTour = [
-            ...bestTour.slice(0, i),
-            ...reversed,
-            ...bestTour.slice(j + 1),
-          ];
-          improved = true;
-        }
-      }
-    }
-  }
-
-  return bestTour;
-}
-
 // ───── Main Route Handler ─────
 export async function POST(request: NextRequest) {
+  // Only collectors (and administrators acting on their behalf) may optimize
+  // collection routes. This prevents residents/recyclers from invoking the
+  // engine or reading neighborhood route data.
+  const auth = await requireAuth();
+  if (!auth.success) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const role = auth.data.profile.role;
+  if (role !== "collector" && role !== "admin") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  // Per-user rate limit (existing token-bucket convention).
+  const rateLimit = checkRateLimit(
+    `optimize-route:${auth.data.user.id}`,
+    RATE_LIMITS.routeOptimize,
+  );
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: "Too many route requests. Please try again shortly." },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(Math.ceil(rateLimit.resetMs / 1000)),
+        },
+      },
+    );
+  }
+
   try {
-    const body = await request.json();
-    const {
-      collectorLat,
-      collectorLng,
-      reports: initialReports,
-      maxCapacityKg,
-    }: {
-      collectorLat: number;
-      collectorLng: number;
-      reports: ReportLocation[];
-      maxCapacityKg?: number;
-    } = body;
-
-    // Vehicle capacity constraint (default 500kg)
-    const vehicleCapacity = maxCapacityKg ?? 500;
-
-    if (!collectorLat || !collectorLng || !initialReports) {
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
       return NextResponse.json(
-        { error: "Missing collector position or reports" },
+        { error: "Invalid JSON body" },
         { status: 400 },
       );
     }
 
-    // 1. Fetch confidence-filtered AI predicted hotspots and inject them as virtual stops
-    const predictionsRaw = await getRouteReadyPredictions();
+    const parsed = optimizeRouteSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid route request" },
+        { status: 400 },
+      );
+    }
+
+    const {
+      collectorLat,
+      collectorLng,
+      reports: parsedReports,
+      maxCapacityKg,
+    } = parsed.data;
+
+    // Deduplicate request ids before any authorization or route work.
+    const requestedIds = Array.from(
+      new Set(parsedReports.map((report) => report.id)),
+    );
+
+    // Authoritative stop data comes from the database, never from the request
+    // body. Client-supplied wasteType, quantity, status, coordinates, address,
+    // confidence and isTransferStation are ignored (they may be stale or forged).
+    // Collectors read through RLS; administrators use the service client for
+    // oversight. Either way, every requested stop must resolve to a real report.
+    let initialReports: ReportLocation[] = [];
+
+    if (requestedIds.length > 0) {
+      const supabase =
+        role === "admin"
+          ? createServiceClient(
+              process.env.NEXT_PUBLIC_SUPABASE_URL!,
+              process.env.SUPABASE_SERVICE_ROLE_KEY!,
+            )
+          : await createServerClient();
+
+      const { data: reportRows, error: scopeError } = await supabase
+        .from("waste_reports")
+        .select(
+          "id, latitude, longitude, status, assigned_to, predicted_class, confirmed_class, prediction_confidence, quantity_estimate, created_at, address_text",
+        )
+        .in("id", requestedIds);
+
+      if (scopeError) {
+        return NextResponse.json(
+          { error: "Unable to verify report access" },
+          { status: 500 },
+        );
+      }
+
+      const rows = (reportRows ?? []) as Array<{
+        id: string;
+        latitude: number | null;
+        longitude: number | null;
+        status: string;
+        assigned_to: string | null;
+        predicted_class: string | null;
+        confirmed_class: string | null;
+        prediction_confidence: number | string | null;
+        quantity_estimate: string | null;
+        created_at: string;
+        address_text: string | null;
+      }>;
+      const byId = new Map(rows.map((row) => [row.id, row]));
+
+      if (requestedIds.some((id) => !byId.has(id))) {
+        // Collectors must not learn whether a report outside their RLS scope
+        // merely exists, so the denial is identical to any other scope failure.
+        if (role === "collector") {
+          return NextResponse.json(
+            { error: "Not authorized to optimize these reports" },
+            { status: 403 },
+          );
+        }
+
+        return NextResponse.json(
+          { error: "Unknown report in route request" },
+          { status: 400 },
+        );
+      }
+
+      // Only eligible, owned stops may enter the route. Completed/cancelled
+      // reports and reports assigned to another collector are silently skipped
+      // rather than failing the whole request (queues commonly mix statuses).
+      for (const id of requestedIds) {
+        const row = byId.get(id)!;
+
+        if (!ELIGIBLE_REPORT_STATUSES.has(row.status)) {
+          continue;
+        }
+
+        if (
+          role === "collector" &&
+          row.assigned_to &&
+          row.assigned_to !== auth.data.user.id
+        ) {
+          continue;
+        }
+
+        const latitude = Number(row.latitude);
+        const longitude = Number(row.longitude);
+        const validCoordinates =
+          row.latitude !== null &&
+          row.longitude !== null &&
+          Number.isFinite(latitude) &&
+          Number.isFinite(longitude) &&
+          latitude >= -90 &&
+          latitude <= 90 &&
+          longitude >= -180 &&
+          longitude <= 180;
+
+        if (!validCoordinates) {
+          return NextResponse.json(
+            { error: "Route reports must have valid coordinates" },
+            { status: 400 },
+          );
+        }
+
+        const confidence =
+          row.prediction_confidence === null
+            ? null
+            : Number(row.prediction_confidence);
+
+        initialReports.push({
+          id,
+          latitude,
+          longitude,
+          wasteType: row.confirmed_class || row.predicted_class || "mixed",
+          quantity: row.quantity_estimate ?? null,
+          createdAt: row.created_at,
+          address: row.address_text || "Unknown",
+          status: row.status,
+          predictionConfidence:
+            confidence !== null && Number.isFinite(confidence)
+              ? confidence
+              : null,
+          isTransferStation: false,
+        });
+      }
+    }
+
+    // Vehicle capacity constraint (default 500kg)
+    const vehicleCapacity = maxCapacityKg ?? 500;
+
+    // 1. Fetch confidence-filtered AI predicted hotspots and inject them as virtual stops.
+    // Collectors only receive predictions from their own neighborhood; a collector
+    // without a neighborhood gets none (fail closed). Admins keep global visibility.
+    const predictionScope =
+      role === "admin"
+        ? ({ kind: "global" } as const)
+        : ({
+            kind: "neighborhood",
+            neighborhoodId: auth.data.profile.neighborhood_id ?? null,
+          } as const);
+    const predictionsRaw = await getRouteReadyPredictions(predictionScope);
     const predictions = predictionsRaw as unknown as Array<{
       id: string;
       latitude: number;
@@ -225,9 +405,35 @@ export async function POST(request: NextRequest) {
     }>;
 
     const reports = [...initialReports];
+    const seenPredictionIds = new Set<string>();
 
     if (predictions) {
-      predictions.forEach((p) => {
+      for (const p of predictions) {
+        // Stop once the combined route cap is reached.
+        if (reports.length >= MAX_ROUTE_STOPS) {
+          break;
+        }
+
+        // Ignore malformed or out-of-range coordinates rather than feeding
+        // them into the distance matrix.
+        if (
+          !Number.isFinite(p.latitude) ||
+          !Number.isFinite(p.longitude) ||
+          p.latitude < -90 ||
+          p.latitude > 90 ||
+          p.longitude < -180 ||
+          p.longitude > 180
+        ) {
+          continue;
+        }
+
+        // Deduplicate prediction ids so the same hotspot cannot be counted
+        // twice if the upstream query changes.
+        const predictionId = `pred-${p.id}`;
+        if (seenPredictionIds.has(predictionId)) {
+          continue;
+        }
+
         // Only inject if no report is already within 200m
         const exists = initialReports.some(
           (r) =>
@@ -240,8 +446,9 @@ export async function POST(request: NextRequest) {
         );
 
         if (!exists) {
+          seenPredictionIds.add(predictionId);
           reports.push({
-            id: `pred-${p.id}`,
+            id: predictionId,
             latitude: p.latitude,
             longitude: p.longitude,
             wasteType: p.predicted_category || "mixed",
@@ -252,12 +459,12 @@ export async function POST(request: NextRequest) {
             predictionConfidence: p.base_confidence,
           });
         }
-      });
+      }
     }
 
     // 1b. Inject Transfer Stations as mandatory waypoints when route is long
     try {
-      const adminClient = createClient(
+      const adminClient = createServiceClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.SUPABASE_SERVICE_ROLE_KEY!,
       );
@@ -268,7 +475,12 @@ export async function POST(request: NextRequest) {
         )
         .eq("is_active", true);
 
-      if (transferStations && transferStations.length > 0) {
+      if (
+        transferStations &&
+        transferStations.length > 0 &&
+        reports.length > 0 &&
+        reports.length < MAX_ROUTE_STOPS
+      ) {
         // Calculate rough route span to decide if transfer stations are needed
         const lats = reports.map((r) => r.latitude);
         const lngs = reports.map((r) => r.longitude);
@@ -287,7 +499,12 @@ export async function POST(request: NextRequest) {
 
           // Pick the nearest transfer station to centroid that isn't at capacity
           const viable = transferStations
-            .filter((ts) => ts.current_load_tons < ts.capacity_tons * 0.9)
+            .filter(
+              (ts) =>
+                Number.isFinite(ts.latitude) &&
+                Number.isFinite(ts.longitude) &&
+                ts.current_load_tons < ts.capacity_tons * 0.9,
+            )
             .map((ts) => ({
               ...ts,
               dist: haversineDistance(
@@ -323,11 +540,15 @@ export async function POST(request: NextRequest) {
           }
         }
       }
-    } catch (tsErr) {
+    } catch {
       console.warn(
-        "[Route] Transfer station lookup failed, continuing without:",
-        tsErr,
+        "[Route] Transfer station lookup failed, continuing without transfer stations",
       );
+    }
+
+    // Hard safety net: never optimize more than the combined stop cap.
+    if (reports.length > MAX_ROUTE_STOPS) {
+      reports.length = MAX_ROUTE_STOPS;
     }
 
     // 2. Priority Scoring (via shared engine)
@@ -417,7 +638,7 @@ export async function POST(request: NextRequest) {
     );
 
     try {
-      const admin = createClient(
+      const admin = createServiceClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.SUPABASE_SERVICE_ROLE_KEY!,
       ) as any;
@@ -436,8 +657,8 @@ export async function POST(request: NextRequest) {
         optimization_method:
           "nearest-neighbor + 2-opt with AI priority and predictive hotspot injection",
       });
-    } catch (metricError) {
-      console.warn("Failed to persist route metrics", metricError);
+    } catch {
+      console.warn("[Route] Failed to persist route metrics");
     }
 
     return NextResponse.json({
@@ -456,10 +677,10 @@ export async function POST(request: NextRequest) {
           "nearest-neighbor + 2-opt with AI priority, predictive hotspot injection, and transfer station waypoints",
       },
     });
-  } catch (error: any) {
-    console.error("Route optimization error:", error);
+  } catch {
+    console.error("[Route] Optimization failed");
     return NextResponse.json(
-      { error: "Failed to optimize route", message: error.message },
+      { error: "Failed to optimize route" },
       { status: 500 },
     );
   }

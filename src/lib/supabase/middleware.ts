@@ -2,6 +2,8 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database";
 
+const ACCOUNT_UNAVAILABLE_PATH = "/auth/inactive";
+
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({
     request: {
@@ -50,21 +52,44 @@ export async function updateSession(request: NextRequest) {
     request.nextUrl.pathname.startsWith(route),
   );
 
+  // Auth routes redirect if logged in
+  const authRoutes = ["/auth/login", "/auth/signup"];
+  const isAuthRoute = authRoutes.some((route) =>
+    request.nextUrl.pathname.startsWith(route),
+  );
+
   if (isProtectedRoute && !user) {
     const redirectUrl = new URL("/auth/login", request.url);
     redirectUrl.searchParams.set("redirectTo", request.nextUrl.pathname);
     return NextResponse.redirect(redirectUrl);
   }
 
-  // Role-based route enforcement
-  if (isProtectedRoute && user) {
-    const { data: profileData } = await supabase
+  // Load the profile once for both protected and auth routes. Activity is
+  // database-owned and must be enforced before either role routing branch.
+  let profile: { role?: string; is_active?: boolean } | null = null;
+
+  if (user && (isProtectedRoute || isAuthRoute)) {
+    const { data } = await supabase
       .from("profiles")
-      .select("role")
+      .select("role, is_active")
       .eq("id", user.id)
       .single();
 
-    const profile = profileData as { role?: string } | null;
+    profile = (data as { role?: string; is_active?: boolean } | null) ?? null;
+  }
+
+  // Inactive or missing profiles cannot reach protected pages or the
+  // logged-in auth redirect. /auth/inactive is public and is not matched here.
+  if (
+    user &&
+    (isProtectedRoute || isAuthRoute) &&
+    (!profile || profile.is_active === false)
+  ) {
+    return NextResponse.redirect(new URL(ACCOUNT_UNAVAILABLE_PATH, request.url));
+  }
+
+  // Role-based route enforcement
+  if (isProtectedRoute && user) {
     const userRole = profile?.role || "resident";
     const pathname = request.nextUrl.pathname;
 
@@ -94,21 +119,8 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
-  // Auth routes redirect if logged in
-  const authRoutes = ["/auth/login", "/auth/signup"];
-  const isAuthRoute = authRoutes.some((route) =>
-    request.nextUrl.pathname.startsWith(route),
-  );
-
   if (isAuthRoute && user) {
     // Get user's role and redirect accordingly
-    const { data: authProfileData } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-
-    const authProfile = authProfileData as { role?: string } | null;
     const roleRoutes: Record<string, string> = {
       resident: "/resident",
       collector: "/collector",
@@ -116,8 +128,7 @@ export async function updateSession(request: NextRequest) {
       admin: "/admin",
     };
 
-    const redirectPath =
-      roleRoutes[authProfile?.role || "resident"] || "/resident";
+    const redirectPath = roleRoutes[profile?.role || "resident"] || "/resident";
     return NextResponse.redirect(new URL(redirectPath, request.url));
   }
 

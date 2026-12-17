@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
+import {
+  checkRateLimit,
+  RATE_LIMITS,
+  getRateLimitIdentity,
+} from "@/lib/rate-limit";
+import {
+  decodeBase64Image,
+  readLimitedJsonBody,
+} from "@/lib/ai-request";
+import { z } from "zod";
 
 // ─── Waste taxonomy (matches database enum) ───
 type WasteCategory =
@@ -72,22 +81,6 @@ Classification rules:
 You MUST respond with ONLY valid JSON in this exact format, no markdown, no explanation:
 {"category":"<one of the 7 categories>","confidence":<number between 0 and 1>,"reasoning":"<one sentence explaining your classification>"}`;
 
-function sanitizeBase64(input: string): string {
-  const trimmed = input.trim();
-  const raw = trimmed.includes(",") ? trimmed.split(",").pop()! : trimmed;
-  return raw.replace(/\s/g, "");
-}
-
-function detectMimeType(base64: string): string {
-  // Check the first bytes of the decoded data for magic numbers
-  const header = base64.substring(0, 20);
-  if (header.startsWith("/9j/")) return "image/jpeg";
-  if (header.startsWith("iVBOR")) return "image/png";
-  if (header.startsWith("R0lGOD")) return "image/gif";
-  if (header.startsWith("UklGR")) return "image/webp";
-  return "image/jpeg"; // default fallback
-}
-
 /** Classify an error message into an actionable bucket */
 function classifyError(msg: string): "rate_limit" | "overloaded" | "not_found" | "unknown" {
   if (msg.includes("404") || msg.includes("not found") || msg.includes("not supported")) return "not_found";
@@ -109,14 +102,22 @@ async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): P
   }
 }
 
+const classifyRequestSchema = z
+  .object({
+    image: z.string().optional(),
+    image_base64: z.string().optional(),
+  })
+  .strict()
+  .refine((value) => Boolean(value.image ?? value.image_base64), {
+    message: "An image is required",
+  });
+
 export async function POST(request: NextRequest) {
   try {
-    // Rate limit check
-    const clientIp =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "unknown";
+    // Rate limit check. Identity comes from server-derived metadata so a
+    // caller cannot rotate x-forwarded-for to bypass the bucket.
     const rateLimit = checkRateLimit(
-      `classify:${clientIp}`,
+      `classify:${getRateLimitIdentity(request)}`,
       RATE_LIMITS.classify,
     );
     if (!rateLimit.allowed) {
@@ -136,17 +137,34 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
-    const rawImage = body.image || body.image_base64;
-
-    if (!rawImage || typeof rawImage !== "string") {
-      return NextResponse.json({
-        predicted_class: null,
-        confidence: 0,
-        ai_available: false,
-        message: "No image provided",
-      });
+    const body = await readLimitedJsonBody(request);
+    if (!body.ok) {
+      return NextResponse.json(
+        {
+          predicted_class: null,
+          confidence: 0,
+          ai_available: false,
+          message: body.error,
+        },
+        { status: body.status },
+      );
     }
+
+    const parsedBody = classifyRequestSchema.safeParse(body.value);
+    if (!parsedBody.success) {
+      return NextResponse.json(
+        {
+          predicted_class: null,
+          confidence: 0,
+          ai_available: false,
+          message: "Invalid classification request",
+        },
+        { status: 400 },
+      );
+    }
+
+    const rawImage =
+      parsedBody.data.image ?? parsedBody.data.image_base64;
 
     const geminiKey = process.env.GEMINI_API_KEY;
     if (!geminiKey) {
@@ -154,26 +172,28 @@ export async function POST(request: NextRequest) {
         predicted_class: null,
         confidence: 0,
         ai_available: false,
-        message: "Gemini API key is not configured",
+        message: "AI classification is temporarily unavailable",
       });
     }
 
-    const imageBase64 = sanitizeBase64(rawImage);
-    const mimeType = detectMimeType(imageBase64);
-
-    // Validate the image data is not empty
-    const testBuffer = Buffer.from(imageBase64, "base64");
-    if (testBuffer.length < 100) {
-      return NextResponse.json({
-        predicted_class: null,
-        confidence: 0,
-        ai_available: false,
-        message: "Image data is too small or corrupted",
-      });
+    const image = decodeBase64Image(rawImage);
+    if (!image.ok) {
+      return NextResponse.json(
+        {
+          predicted_class: null,
+          confidence: 0,
+          ai_available: false,
+          message: image.error,
+        },
+        { status: image.status },
+      );
     }
+
+    const imageBase64 = image.base64;
+    const mimeType = image.mimeType;
 
     console.log(`=== Gemini Waste Classification ===`);
-    console.log(`Image size: ${testBuffer.length} bytes, MIME: ${mimeType}`);
+    console.log(`Image size: ${image.bytes} bytes, MIME: ${mimeType}`);
 
     // ─── Try Gemini models with aggressive fallback ───
     const genAI = new GoogleGenerativeAI(geminiKey);
@@ -294,13 +314,17 @@ export async function POST(request: NextRequest) {
       method: "gemini-vision",
       model: usedModel,
     });
-  } catch (error: any) {
+  } catch (error) {
+    // Log details server-side only; never return provider or exception text.
     console.error("Classification pipeline error:", error);
-    return NextResponse.json({
-      predicted_class: null,
-      confidence: 0,
-      ai_available: false,
-      message: error.message || "Classification failed",
-    });
+    return NextResponse.json(
+      {
+        predicted_class: null,
+        confidence: 0,
+        ai_available: false,
+        message: "Classification service is temporarily unavailable",
+      },
+      { status: 500 },
+    );
   }
 }

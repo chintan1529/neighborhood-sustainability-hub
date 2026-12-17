@@ -1,4 +1,5 @@
-import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { requireAdminPageClient } from "@/lib/page-auth";
 import {
   getRiskZones,
   getRiskSummary,
@@ -23,7 +24,7 @@ export default async function IntelligenceDashboardPage() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const admin = createAdminClient();
+  const admin = await requireAdminPageClient();
 
   // ── Parallel data fetching ───────────────────────────────────────────
   const [

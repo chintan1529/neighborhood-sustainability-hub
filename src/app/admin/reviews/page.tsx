@@ -1,4 +1,5 @@
-import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { requireAdminPageClient } from "@/lib/page-auth";
 import {
   Table,
   TableBody,
@@ -20,7 +21,7 @@ export default async function AdminReviewsPage() {
 
   if (!user) return null;
 
-  const adminClient = createAdminClient();
+  const adminClient = await requireAdminPageClient();
 
   // Fetch reports that have ratings, along with resident and collector details
   const { data: reviews, error } = await adminClient

@@ -1,4 +1,5 @@
-import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { requireAdminPageClient } from "@/lib/page-auth";
 import { redirect } from "next/navigation";
 import { AdminComplaintsClient } from "./client";
 
@@ -12,7 +13,7 @@ export default async function AdminComplaintsPage() {
 
   if (!user) redirect("/auth/login");
 
-  const admin = createAdminClient();
+  const admin = await requireAdminPageClient();
 
   // Fetch all complaints with user info
   const { data: complaints } = await admin

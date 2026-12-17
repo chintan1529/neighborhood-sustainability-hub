@@ -1,7 +1,13 @@
 /**
  * Simple in-memory rate limiter using token bucket algorithm.
- * Suitable for serverless/edge environments with short-lived processes.
- * For production at scale, consider Redis-based rate limiting.
+ *
+ * LIMITATIONS (by design, no external dependency):
+ * - Buckets live in process memory, so each server instance has its own counter.
+ *   A multi-instance deployment gets an effective limit of N x maxTokens.
+ * - Buckets are lost on restart/redeploy and are not shared between regions.
+ * - This is a best-effort abuse brake, not a billing or security guarantee.
+ * - If strict global limits are required, configure a shared store (e.g. Redis)
+ *   out of band. This module intentionally does not assume one.
  */
 
 interface RateLimitEntry {
@@ -87,4 +93,43 @@ export const RATE_LIMITS = {
   classify: { maxTokens: 10, refillWindowMs: 60 * 1000 },
   /** Eco Guide chat: 15 requests per minute per IP */
   ecoGuide: { maxTokens: 15, refillWindowMs: 60 * 1000 },
+  /** Route optimization: 10 requests per minute per authenticated user */
+  routeOptimize: { maxTokens: 10, refillWindowMs: 60 * 1000 },
 } as const;
+
+export interface RateLimitRequestLike {
+  /** Server-populated client address (Next.js `NextRequest.ip`). */
+  ip?: string | null;
+  headers?: Headers;
+}
+
+/**
+ * Derive a rate-limit identity from server-controlled request metadata.
+ *
+ * Next.js populates `request.ip` from the hosting platform / socket, not from
+ * client headers. We deliberately do NOT fall back to `x-forwarded-for` by
+ * default: that header is client-controlled unless a trusted proxy rewrites it,
+ * so reading it blindly lets a caller rotate their bucket on every request.
+ *
+ * Deployments that sit behind a reverse proxy they control can opt in to
+ * trusting `x-forwarded-for` / `x-real-ip` by setting
+ * `TRUST_PROXY_HEADERS=true`. Without that explicit opt-in, unidentified
+ * callers share one conservative bucket instead of receiving spoofable keys.
+ */
+export function getRateLimitIdentity(
+  request: RateLimitRequestLike,
+): string {
+  const platformIp = request.ip?.trim();
+  if (platformIp) return `ip:${platformIp}`;
+
+  if (process.env.TRUST_PROXY_HEADERS === "true" && request.headers) {
+    const forwarded = request.headers.get("x-forwarded-for");
+    const first = forwarded?.split(",")[0]?.trim();
+    if (first) return `ip:${first}`;
+
+    const realIp = request.headers.get("x-real-ip")?.trim();
+    if (realIp) return `ip:${realIp}`;
+  }
+
+  return "ip:unidentified";
+}

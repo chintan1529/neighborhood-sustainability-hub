@@ -1,4 +1,5 @@
-import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { requireAdminPageClient } from "@/lib/page-auth";
 import {
   Card,
   CardDescription,
@@ -30,7 +31,7 @@ export default async function AdminChallengesPage() {
   if (!user) return null;
 
   // Use admin client to fetch all challenges regardless of RLS
-  const adminClient = createAdminClient();
+  const adminClient = await requireAdminPageClient();
 
   // Fetch all challenges with participant count
   const { data: challenges, error } = await adminClient

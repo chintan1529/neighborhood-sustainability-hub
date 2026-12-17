@@ -10,6 +10,11 @@ import {
 } from "@/lib/adaptive-weight-optimizer";
 
 const PREDICTION_TABLE = "predicted_reports";
+// Explicit projection: keep client-facing summaries small and avoid leaking
+// operational columns (matched report, collector, ownership) that consumers
+// do not need.
+const PREDICTION_SUMMARY_COLUMNS =
+  "id, geohash, predicted_category, base_confidence, final_weight, latitude, longitude, target_date, status, metadata";
 const LOCATION_RADIUS_KM = 0.35;
 const HOTSPOT_NEARBY_RADIUS_KM = 0.6;
 const PREDICTION_REFRESH_RADIUS_KM = 0.45;
@@ -41,6 +46,19 @@ type LocationWeightRow =
   Database["public"]["Tables"]["location_weights"]["Row"] & {
     geohash?: string;
   };
+
+/**
+ * Explicit read scope for prediction data.
+ *
+ * `global` is for administrators and trusted service-role/automation paths.
+ * `neighborhood` is for collectors: a NULL neighborhood is a valid, fail-closed
+ * scope that returns no predictions rather than falling back to global data.
+ */
+export type PredictionScope =
+  | { kind: "global" }
+  | { kind: "neighborhood"; neighborhoodId: string | null };
+
+export const GLOBAL_PREDICTION_SCOPE: PredictionScope = { kind: "global" };
 type ModelCalibrationRow = any;
 type PredictionThresholdRow = any;
 type PredictionCycleMetricRow = any;
@@ -76,6 +94,7 @@ export interface PredictionCandidate {
   bayesian_rate: number;
   feature_scores: AdaptiveFeatureScores;
   source: "deterministic";
+  neighborhood_id: string | null;
 }
 
 interface ClusterSummary {
@@ -109,6 +128,7 @@ interface ClusterSummary {
   trendScore: number;
   stalenessScore: number;
   cadenceScore: number;
+  neighborhoodId: string | null;
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -527,6 +547,7 @@ function buildClusters(
               Math.max(1, weight?.total_predictions ?? 1)
             : 0.5,
         reports: [report],
+        neighborhoodId: report.neighborhood_id ?? null,
         dominantCategory: category,
         categoryDominance: 1,
         recent24hCount: ageHours <= 24 ? (isUnresolved ? 1 : 0.5) : 0,
@@ -554,6 +575,11 @@ function buildClusters(
     existing.effectiveReportCount += reportWeight;
     if (isUnresolved) existing.unresolvedCount += 1;
     existing.reports.push(report);
+    if (existing.neighborhoodId !== (report.neighborhood_id ?? null)) {
+      // A cluster that spans more than one source neighborhood cannot be
+      // assigned to a single owner. Keep it unmapped (fail closed for collectors).
+      existing.neighborhoodId = null;
+    }
     existing.categoryCounts[category] =
       (existing.categoryCounts[category] ?? 0) + 1;
     existing.recent24hCount += ageHours <= 24 ? (isUnresolved ? 1 : 0.5) : 0;
@@ -823,21 +849,31 @@ function buildDeterministicPredictions(
         bayesian_rate: round(bayesianRate, 3),
         feature_scores: featureScores,
         source: "deterministic",
+        neighborhood_id: cluster.neighborhoodId,
       };
     });
 }
 
-async function getPredictionContext() {
+async function getPredictionContext(neighborhoodId?: string | null) {
   const supabase = createServiceClient();
+  let reportsQuery = supabase
+    .from("waste_reports")
+    .select(
+      "id, latitude, longitude, created_at, predicted_class, confirmed_class, neighborhood_id, status",
+    )
+    .order("created_at", { ascending: false })
+    .limit(MAX_REPORTS_FOR_CONTEXT);
+
+  // Scope the source data before the row limit. Filtering after the limit could
+  // silently omit a neighborhood's reports when other neighborhoods dominate
+  // the most recent window.
+  if (neighborhoodId) {
+    reportsQuery = reportsQuery.eq("neighborhood_id", neighborhoodId);
+  }
+
   const [{ data: reports }, { data: weights }, { data: calibrationRows }] =
     await Promise.all([
-      supabase
-        .from("waste_reports")
-        .select(
-          "id, latitude, longitude, created_at, predicted_class, confirmed_class, neighborhood_id, status",
-        )
-        .order("created_at", { ascending: false })
-        .limit(MAX_REPORTS_FOR_CONTEXT),
+      reportsQuery,
       supabase.from("location_weights").select("*"),
       supabase.from("model_calibration").select("*").limit(1),
     ]);
@@ -903,7 +939,7 @@ export async function generatePredictions(options?: {
   const confidenceThreshold =
     options?.confidenceThreshold ?? DEFAULT_CONFIDENCE_THRESHOLD;
   const { supabase, reports, weights, calibration } =
-    await getPredictionContext();
+    await getPredictionContext(options?.neighborhoodId ?? null);
   const adaptiveWeights = await getAdaptiveWeights(supabase);
   await expireMissedPredictions();
 
@@ -997,10 +1033,17 @@ export async function generatePredictions(options?: {
   }
 
   const filtered = selectedRows.map((row) => row.candidate);
-  const { data: existingActiveRows } = await supabase
+  let existingActiveQuery = supabase
     .from(PREDICTION_TABLE)
     .select("*")
     .eq("status", "active");
+  if (options?.neighborhoodId) {
+    existingActiveQuery = existingActiveQuery.eq(
+      "neighborhood_id",
+      options.neighborhoodId,
+    );
+  }
+  const { data: existingActiveRows } = await existingActiveQuery;
   const existingActive = (existingActiveRows ?? []) as PredictedReportRow[];
 
   if (filtered.length === 0) {
@@ -1024,9 +1067,14 @@ export async function generatePredictions(options?: {
     longitude: prediction.longitude,
     target_date: prediction.target_date,
     status: "active",
+    neighborhood_id:
+      prediction.neighborhood_id ?? options?.neighborhoodId ?? null,
     metadata: {
       reason: prediction.reason,
       source: prediction.source,
+      neighborhood_mapping: prediction.neighborhood_id
+        ? "verified"
+        : "unmapped",
       confidence_threshold:
         selectedRows.find((row) => row.candidate.geohash === prediction.geohash)
           ?.threshold ?? confidenceThreshold,
@@ -1063,7 +1111,20 @@ export async function generatePredictions(options?: {
         normalizeCategory(prediction.predicted_category) === "mixed" ||
         row.predicted_category === "mixed";
 
-      return distance <= PREDICTION_REFRESH_RADIUS_KM && sameCategory;
+      // Never merge across known, different neighborhoods. A NULL existing
+      // owner may be upgraded once a verified neighborhood is available; a
+      // NULL incoming owner never overwrites an existing owner (handled in the
+      // update payload below).
+      const sameNeighborhood =
+        prediction.neighborhood_id === null ||
+        row.neighborhood_id === null ||
+        prediction.neighborhood_id === row.neighborhood_id;
+
+      return (
+        distance <= PREDICTION_REFRESH_RADIUS_KM &&
+        sameCategory &&
+        sameNeighborhood
+      );
     });
 
     if (existingMatch) {
@@ -1077,6 +1138,8 @@ export async function generatePredictions(options?: {
           latitude: row.latitude,
           longitude: row.longitude,
           target_date: row.target_date,
+          neighborhood_id:
+            row.neighborhood_id ?? existingMatch.neighborhood_id ?? null,
           metadata: {
             ...((existingMatch.metadata as Record<string, unknown>) ?? {}),
             ...((row.metadata as Record<string, unknown>) ?? {}),
@@ -1297,10 +1360,31 @@ export async function verifyPredictionForReport(
   return matching.prediction.id;
 }
 
-export async function getPredictionSummary() {
+export async function getPredictionSummary(
+  scope: PredictionScope = GLOBAL_PREDICTION_SCOPE,
+) {
   const supabase = createServiceClient();
-  await expireMissedPredictions();
-  const adaptiveWeights = await getAdaptiveWeights(supabase);
+  // Reads must stay read-only: expiry is performed by the cron/maintenance
+  // workflow, never as a side effect of a GET request. Adaptive weights are
+  // likewise read without creating a default row.
+  const adaptiveWeights = await getAdaptiveWeights(supabase, {
+    createIfMissing: false,
+  });
+
+  const scopedNeighborhoodId =
+    scope.kind === "neighborhood" ? scope.neighborhoodId : null;
+  const failClosed = scope.kind === "neighborhood" && !scopedNeighborhoodId;
+
+  let predictionsQuery = supabase
+    .from(PREDICTION_TABLE)
+    .select(PREDICTION_SUMMARY_COLUMNS)
+    .order("final_weight", { ascending: false });
+  if (scopedNeighborhoodId) {
+    predictionsQuery = predictionsQuery.eq(
+      "neighborhood_id",
+      scopedNeighborhoodId,
+    );
+  }
 
   const [
     { data: predictions },
@@ -1309,10 +1393,7 @@ export async function getPredictionSummary() {
     { data: thresholds },
     { data: cycles },
   ] = await Promise.all([
-    supabase
-      .from(PREDICTION_TABLE)
-      .select("*")
-      .order("final_weight", { ascending: false }),
+    failClosed ? Promise.resolve({ data: [], error: null }) : predictionsQuery,
     supabase.from("model_calibration").select("*").limit(1).single(),
     supabase.from("location_weights").select("*"),
     supabase.from("prediction_thresholds").select("*"),
@@ -1323,12 +1404,38 @@ export async function getPredictionSummary() {
       .limit(20),
   ]);
 
+  const typedPredictions = (predictions ?? []) as PredictedReportRow[];
   const typedWeights = (weights ?? []) as LocationWeightRow[];
-  const totalLocationPredictions = typedWeights.reduce(
+  const typedThresholds = (thresholds ?? []) as PredictionThresholdRow[];
+  const typedCycles = (cycles ?? []) as PredictionCycleMetricRow[];
+
+  // For collectors, never return zone-level telemetry for neighborhoods they
+  // cannot read. Zone keys are derived from the already-scoped prediction set.
+  const scopedZoneIds = new Set(
+    typedPredictions
+      .map((prediction) => prediction.geohash)
+      .filter((zone): zone is string => Boolean(zone)),
+  );
+  const isScoped = scope.kind === "neighborhood";
+  const relevantWeights = isScoped
+    ? typedWeights.filter(
+        (weight) => weight.geohash && scopedZoneIds.has(weight.geohash),
+      )
+    : typedWeights;
+  const relevantThresholds = isScoped
+    ? typedThresholds.filter((threshold) =>
+        scopedZoneIds.has(String(threshold.zone_id)),
+      )
+    : typedThresholds;
+  const relevantCycles = isScoped
+    ? typedCycles.filter((cycle) => scopedZoneIds.has(String(cycle.zone_id)))
+    : typedCycles;
+
+  const totalLocationPredictions = relevantWeights.reduce(
     (sum, row) => sum + (row.total_predictions ?? 0),
     0,
   );
-  const totalLocationVerified = typedWeights.reduce(
+  const totalLocationVerified = relevantWeights.reduce(
     (sum, row) => sum + (row.verified_predictions ?? 0),
     0,
   );
@@ -1338,15 +1445,15 @@ export async function getPredictionSummary() {
       : null;
 
   return {
-    predictions: (predictions ?? []) as PredictedReportRow[],
+    predictions: typedPredictions,
     metrics: {
-      active: ((predictions ?? []) as PredictedReportRow[]).filter(
+      active: typedPredictions.filter(
         (prediction) => prediction.status === "active",
       ).length,
-      verified: ((predictions ?? []) as PredictedReportRow[]).filter(
+      verified: typedPredictions.filter(
         (prediction) => prediction.status === "verified",
       ).length,
-      missed: ((predictions ?? []) as PredictedReportRow[]).filter(
+      missed: typedPredictions.filter(
         (prediction) => prediction.status === "missed",
       ).length,
       accuracy,
@@ -1354,14 +1461,16 @@ export async function getPredictionSummary() {
       threshold: DEFAULT_CONFIDENCE_THRESHOLD,
       adaptiveWeights: adaptiveWeights.weights,
       adaptiveIteration: adaptiveWeights.row.iteration ?? 0,
-      thresholds: (thresholds ?? []) as PredictionThresholdRow[],
-      paiHistory: (cycles ?? []) as PredictionCycleMetricRow[],
+      thresholds: relevantThresholds,
+      paiHistory: relevantCycles,
     },
   };
 }
 
-export async function getRouteReadyPredictions() {
-  const { predictions } = await getPredictionSummary();
+export async function getRouteReadyPredictions(
+  scope: PredictionScope = GLOBAL_PREDICTION_SCOPE,
+) {
+  const { predictions } = await getPredictionSummary(scope);
 
   return predictions.filter(
     (prediction) =>
@@ -1371,8 +1480,10 @@ export async function getRouteReadyPredictions() {
   );
 }
 
-export async function getPredictionGeoJson() {
-  const { predictions, metrics } = await getPredictionSummary();
+export async function getPredictionGeoJson(
+  scope: PredictionScope = GLOBAL_PREDICTION_SCOPE,
+) {
+  const { predictions, metrics } = await getPredictionSummary(scope);
 
   return {
     type: "FeatureCollection",

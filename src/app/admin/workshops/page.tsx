@@ -1,4 +1,5 @@
-import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { requireAdminPageClient } from "@/lib/page-auth";
 import {
   Card,
   CardDescription,
@@ -29,7 +30,7 @@ export default async function AdminWorkshopsPage() {
 
   if (!user) return null;
 
-  const adminClient = createAdminClient();
+  const adminClient = await requireAdminPageClient();
 
   // Fetch all workshops
   const { data: workshops, error } = await adminClient

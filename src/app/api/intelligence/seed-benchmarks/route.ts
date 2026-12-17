@@ -1,42 +1,29 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireAuth } from "@/lib/auth";
 import { seedGovernmentBenchmarks } from "@/lib/seed-government-data";
 
 export async function POST() {
+  const auth = await requireAuth();
+  if (!auth.success) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (auth.data.profile.role !== "admin") {
+    return NextResponse.json(
+      { error: "Admin access required" },
+      { status: 403 },
+    );
+  }
+
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-
-    if (!profile || profile.role !== "admin") {
-      return NextResponse.json(
-        { error: "Admin access required" },
-        { status: 403 },
-      );
-    }
-
     const result = await seedGovernmentBenchmarks();
 
     return NextResponse.json({
       success: true,
       ...result,
     });
-  } catch (error: any) {
-    console.error("Benchmark seeding failed:", error);
-    return NextResponse.json(
-      { error: error.message || "Seeding failed" },
-      { status: 500 },
-    );
+  } catch {
+    console.error("[Intelligence:SeedBenchmarks] Benchmark seeding failed");
+    return NextResponse.json({ error: "Seeding failed" }, { status: 500 });
   }
 }

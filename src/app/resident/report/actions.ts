@@ -1,16 +1,11 @@
 "use server";
 
-import { createClient } from "@supabase/supabase-js";
-import { createClient as createServerClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
+import { requireAuth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { checkAndAwardBadges } from "@/lib/badges/badge-checker";
 import { verifyPredictionForReport } from "@/lib/predictive-engine";
-
-// Admin client that bypasses RLS
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-);
+import { z } from "zod";
 
 interface SubmitReportData {
   category: string;
@@ -22,18 +17,57 @@ interface SubmitReportData {
   photoName: string;
 }
 
+const MAX_PHOTO_BYTES = 6 * 1024 * 1024;
+
+const submitReportSchema = z
+  .object({
+    category: z.enum([
+      "cardboard",
+      "metal",
+      "paper",
+      "plastic",
+      "glass",
+      "organic",
+      "mixed",
+    ]),
+    latitude: z.number().finite().min(-90).max(90),
+    longitude: z.number().finite().min(-180).max(180),
+    address: z.string().trim().max(500).optional(),
+    notes: z.string().trim().max(2_000).optional(),
+    photoBase64: z.string().min(1),
+    photoName: z.string().trim().min(1).max(200),
+  })
+  .strict();
+
 export async function submitReport(data: SubmitReportData) {
   try {
-    // Get current user from session
-    const supabase = await createServerClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return { success: false, error: "Not authenticated" };
+    // Active-account enforcement before any service-role access.
+    const auth = await requireAuth();
+    if (!auth.success) {
+      return { success: false, error: auth.error };
     }
+
+    const parsed = submitReportSchema.safeParse(data);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: parsed.error.errors[0]?.message ?? "Invalid report",
+      };
+    }
+
+    const input = parsed.data;
+    const user = auth.data.user;
+
+    const photoBase64 = input.photoBase64.includes(",")
+      ? input.photoBase64.split(",").pop()!
+      : input.photoBase64;
+    const photoBuffer = Buffer.from(photoBase64, "base64");
+
+    if (photoBuffer.length < 100 || photoBuffer.length > MAX_PHOTO_BYTES) {
+      return { success: false, error: "Photo is missing or too large" };
+    }
+
+    const supabaseAdmin = createAdminClient();
 
     // 1. Get or create neighborhood assignment for user
     const { data: profile } = await supabaseAdmin
@@ -70,8 +104,8 @@ export async function submitReport(data: SubmitReportData) {
     }
 
     // 2. Upload photo (decode base64)
-    const photoBuffer = Buffer.from(data.photoBase64, "base64");
-    const filePath = `${user.id}/${data.category}-${Date.now()}-${data.photoName}`;
+    const safeName = input.photoName.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const filePath = `${user.id}/${input.category}-${Date.now()}-${safeName}`;
 
     const { error: uploadError } = await supabaseAdmin.storage
       .from("report-photos")
@@ -82,24 +116,24 @@ export async function submitReport(data: SubmitReportData) {
 
     if (uploadError) {
       console.error("Storage upload error:", uploadError);
-      return { success: false, error: `Upload failed: ${uploadError.message}` };
+      return { success: false, error: "Failed to upload photo" };
     }
 
-    // 3. Insert report record
+    // 3. Insert report record. user_id is always the session user.
     const { data: insertedReport, error: dbError } = await supabaseAdmin
       .from("waste_reports")
       .insert({
         user_id: user.id,
         neighborhood_id: neighborhoodId,
         status: "pending",
-        predicted_class: data.category,
-        confirmed_class: data.category,
+        predicted_class: input.category,
+        confirmed_class: input.category,
         prediction_confidence: 1.0,
-        latitude: data.latitude,
-        longitude: data.longitude,
-        address_text: data.address || "Pinned Location",
+        latitude: input.latitude,
+        longitude: input.longitude,
+        address_text: input.address || "Pinned Location",
         photo_url: filePath,
-        notes: data.notes || null,
+        notes: input.notes || null,
       })
       .select(
         "id, latitude, longitude, created_at, confirmed_class, predicted_class",
@@ -108,7 +142,7 @@ export async function submitReport(data: SubmitReportData) {
 
     if (dbError) {
       console.error("Database insert error:", dbError);
-      return { success: false, error: `Database error: ${dbError.message}` };
+      return { success: false, error: "Failed to save report" };
     }
 
     // 4. Award points to user
@@ -134,8 +168,8 @@ export async function submitReport(data: SubmitReportData) {
 
     revalidatePath("/resident");
     return { success: true, unlockedBadges };
-  } catch (error: any) {
+  } catch (error) {
     console.error("Submit report error:", error);
-    return { success: false, error: error.message || "Unknown error occurred" };
+    return { success: false, error: "Failed to submit report." };
   }
 }

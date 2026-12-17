@@ -1,34 +1,42 @@
 import { NextResponse } from "next/server";
 import { InferenceClient } from "@huggingface/inference";
-import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { requireAuth } from "@/lib/auth";
 
 export async function GET() {
+  const auth = await requireAuth();
+  if (!auth.success) {
+    return NextResponse.json(
+      { success: false, error: "Not authenticated" },
+      { status: 401 },
+    );
+  }
+
+  const { user } = auth.data;
+
   try {
+    // User-scoped client: the explicit user_id filter plus RLS keeps this to the
+    // caller's own reports without requiring service-role access.
     const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json(
-        { success: false, error: "Not authenticated" },
-        { status: 401 },
-      );
-    }
-
-    const admin = createAdminClient();
 
     // Fetch user's recent reports (last 30 days)
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-    const { data: reports } = await admin
+    const { data: reports, error: reportsError } = await supabase
       .from("waste_reports")
       .select("confirmed_class, predicted_class, quantity_estimate, created_at")
       .eq("user_id", user.id)
       .gte("created_at", thirtyDaysAgo.toISOString())
       .order("created_at", { ascending: false });
+
+    if (reportsError) {
+      console.error("[WasteInsights] Failed to load reports");
+      return NextResponse.json(
+        { success: false, error: "Failed to generate insights" },
+        { status: 500 },
+      );
+    }
 
     if (!reports || reports.length === 0) {
       return NextResponse.json({
@@ -117,8 +125,8 @@ No other text.`,
             },
           });
         }
-      } catch (aiError) {
-        console.log("AI insight generation failed, using fallback:", aiError);
+      } catch {
+        console.log("[WasteInsights] AI insight generation failed, using fallback");
       }
     }
 
@@ -181,10 +189,10 @@ No other text.`,
         },
       },
     });
-  } catch (error: any) {
-    console.error("Waste insights error:", error);
+  } catch {
+    console.error("[WasteInsights] Failed to generate insights");
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to generate insights" },
+      { success: false, error: "Failed to generate insights" },
       { status: 500 },
     );
   }

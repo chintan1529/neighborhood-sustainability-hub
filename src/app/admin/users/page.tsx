@@ -1,4 +1,5 @@
-import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { requireAdminPageClient } from "@/lib/page-auth";
 import {
   Table,
   TableBody,
@@ -31,7 +32,7 @@ export default async function AdminUsersPage() {
   if (!user) return null;
 
   // Use admin client to fetch all profiles
-  const adminClient = createAdminClient();
+  const adminClient = await requireAdminPageClient();
 
   const { data: profiles, error } = await adminClient
     .from("profiles")

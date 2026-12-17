@@ -1,36 +1,45 @@
 "use server";
 
-import { createClient } from "@supabase/supabase-js";
-import { createClient as createServerClient } from "@/lib/supabase/server";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { requireAuth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 
-// Admin client that bypasses RLS for critical updates
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-);
+const reviewSchema = z.object({
+  reportId: z.string().uuid(),
+  rating: z.number().int().min(1).max(5),
+  review: z.string().max(2_000).optional().default(""),
+});
 
 export async function submitCollectorReview(
   reportId: string,
   rating: number,
   review: string,
 ) {
-  try {
-    const supabase = await createServerClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
+  // Active-account enforcement for a service-role mutation.
+  const auth = await requireAuth();
+  if (!auth.success) {
+    return { success: false, error: auth.error };
+  }
 
-    if (authError || !user) {
-      return { success: false, error: "Not authenticated" };
-    }
+  const parsed = reviewSchema.safeParse({ reportId, rating, review });
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: parsed.error.errors[0]?.message ?? "Invalid review",
+    };
+  }
+
+  const user = auth.data.user;
+
+  try {
+    const supabase = await createClient();
 
     // Verify the user owns this report and it is completed
     const { data: reportData, error: verifyError } = await supabase
       .from("waste_reports")
       .select("id, status, collector_rating")
-      .eq("id", reportId)
+      .eq("id", parsed.data.reportId)
       .eq("user_id", user.id)
       .single();
 
@@ -58,20 +67,23 @@ export async function submitCollectorReview(
       };
     }
 
-    // Update the report with the rating and review
+    // Update the report with the rating and review. The ownership filter is
+    // repeated on the service-role write as defense in depth.
+    const supabaseAdmin = createAdminClient();
     const { error: updateError } = await supabaseAdmin
       .from("waste_reports")
       .update({
-        collector_rating: rating,
-        collector_review: review || null,
+        collector_rating: parsed.data.rating,
+        collector_review: parsed.data.review || null,
       })
-      .eq("id", reportId);
+      .eq("id", parsed.data.reportId)
+      .eq("user_id", user.id);
 
     if (updateError) {
       console.error("Update review error:", updateError);
       return {
         success: false,
-        error: `Database error: ${updateError.message}`,
+        error: "Failed to submit review. Please try again.",
       };
     }
 
@@ -79,8 +91,8 @@ export async function submitCollectorReview(
     revalidatePath("/resident/reports");
 
     return { success: true };
-  } catch (error: any) {
+  } catch (error) {
     console.error("Submit review error:", error);
-    return { success: false, error: error.message || "Unknown error occurred" };
+    return { success: false, error: "Failed to submit review." };
   }
 }

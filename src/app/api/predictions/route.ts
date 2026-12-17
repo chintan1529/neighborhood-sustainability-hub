@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireAuth } from "@/lib/auth";
 import {
   generatePredictions,
   getPredictionGeoJson,
@@ -9,6 +9,24 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
+  // Prediction telemetry includes global operational data (thresholds, adaptive
+  // weights and cycle history) sourced through the service-role client, so it is
+  // restricted to authenticated administrators.
+  const auth = await requireAuth();
+  if (!auth.success) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
+  if (auth.data.profile.role !== "admin") {
+    return NextResponse.json(
+      { success: false, error: "Admin access required" },
+      { status: 403 },
+    );
+  }
+
   try {
     const { searchParams } = new URL(request.url);
     const format = searchParams.get("format");
@@ -18,55 +36,44 @@ export async function GET(request: NextRequest) {
     }
 
     return NextResponse.json(await getPredictionSummary());
-  } catch (error: any) {
+  } catch {
+    console.error("[Predictions:GET] Failed to load prediction summary");
     return NextResponse.json(
-      { success: false, error: error.message },
+      { success: false, error: "Internal server error" },
       { status: 500 },
     );
   }
 }
 
 export async function POST() {
+  const auth = await requireAuth();
+  if (!auth.success) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
+  if (auth.data.profile.role !== "admin") {
+    return NextResponse.json(
+      { success: false, error: "Admin access required" },
+      { status: 403 },
+    );
+  }
+
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized" },
-        { status: 401 },
-      );
-    }
-
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role, neighborhood_id")
-      .eq("id", user.id)
-      .single();
-    const typedProfile = profile as {
-      role?: string;
-      neighborhood_id?: string | null;
-    } | null;
-
-    if (!typedProfile || typedProfile.role !== "admin") {
-      return NextResponse.json(
-        { success: false, error: "Admin access required" },
-        { status: 403 },
-      );
-    }
-
     const generated = await generatePredictions({
-      neighborhoodId: typedProfile.neighborhood_id,
+      neighborhoodId: auth.data.profile.neighborhood_id,
     });
 
     return NextResponse.json({
       success: true,
       ...generated,
     });
-  } catch (error: any) {
+  } catch {
+    console.error("[Predictions:POST] Failed to generate predictions");
     return NextResponse.json(
-      { success: false, error: error.message },
+      { success: false, error: "Internal server error" },
       { status: 500 },
     );
   }

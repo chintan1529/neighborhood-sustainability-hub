@@ -46,7 +46,7 @@ export async function requireAuth(): Promise<AuthResult<AuthenticatedProfile>> {
 
   const { data: profileData, error: profileError } = await supabase
     .from("profiles")
-    .select("role, neighborhood_id, full_name")
+    .select("role, neighborhood_id, full_name, is_active")
     .eq("id", user.id)
     .single();
 
@@ -54,10 +54,17 @@ export async function requireAuth(): Promise<AuthResult<AuthenticatedProfile>> {
     role: string;
     neighborhood_id: string | null;
     full_name: string | null;
+    is_active: boolean | null;
   } | null;
 
   if (profileError || !profile) {
     return { success: false, error: "Profile not found" };
+  }
+
+  // Account activity is database-owned. A client cannot bypass this by
+  // updating its own profile (see profiles_update_own in migration 00023).
+  if (profile.is_active === false) {
+    return { success: false, error: "Account inactive" };
   }
 
   return {
@@ -116,16 +123,31 @@ export async function requireAdmin(): Promise<
 export async function requireRole(
   role: UserRole,
 ): Promise<AuthResult<AuthenticatedProfile>> {
+  return requireAnyRole([role]);
+}
+
+/**
+ * Require an authenticated, active user with one of `roles`.
+ *
+ * Prefer this over a bare `auth.getUser()` check in server actions and API
+ * routes: it also verifies that the profile exists and is not deactivated.
+ */
+export async function requireAnyRole(
+  roles: UserRole[],
+): Promise<AuthResult<AuthenticatedProfile>> {
   const authResult = await requireAuth();
 
   if (!authResult.success) {
     return authResult;
   }
 
-  if (authResult.data.profile.role !== role) {
+  if (!roles.includes(authResult.data.profile.role)) {
+    const label = roles
+      .map((role) => role.charAt(0).toUpperCase() + role.slice(1))
+      .join(" or ");
     return {
       success: false,
-      error: `Unauthorized — ${role.charAt(0).toUpperCase() + role.slice(1)} access required`,
+      error: `Unauthorized — ${label} access required`,
     };
   }
 

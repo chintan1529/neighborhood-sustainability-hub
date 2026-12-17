@@ -1,4 +1,5 @@
-import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { requireAdminPageClient } from "@/lib/page-auth";
 import {
   Card,
   CardContent,
@@ -49,7 +50,7 @@ export default async function AdminBadgesPage() {
   if (!user) return null;
 
   // Use admin client to fetch all badge data
-  const adminClient = createAdminClient();
+  const adminClient = await requireAdminPageClient();
 
   // Fetch all badge definitions
   const { data: badges } = await adminClient

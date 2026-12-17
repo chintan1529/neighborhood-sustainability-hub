@@ -1,4 +1,5 @@
-import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { requireAdminPageClient } from "@/lib/page-auth";
 import { TransferStationsClient } from "./client";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ export default async function TransferStationsPage() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const admin = createAdminClient();
+  const admin = await requireAdminPageClient();
 
   const { data: stations } = await admin
     .from("transfer_stations")

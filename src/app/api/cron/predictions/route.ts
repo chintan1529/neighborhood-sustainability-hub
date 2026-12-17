@@ -1,5 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { generatePredictions, expireMissedPredictions } from "@/lib/predictive-engine";
+
+/**
+ * Constant-time comparison of two strings.
+ *
+ * The inputs are hashed first so that differently-sized inputs (including a
+ * missing Authorization header) always compare over equal-length buffers.
+ */
+function constantTimeEquals(a: string, b: string): boolean {
+  const aHash = createHash("sha256").update(a, "utf8").digest();
+  const bHash = createHash("sha256").update(b, "utf8").digest();
+  return timingSafeEqual(aHash, bHash);
+}
 
 /**
  * Automated Prediction Cycle — Cron API Route
@@ -20,11 +33,16 @@ import { generatePredictions, expireMissedPredictions } from "@/lib/predictive-e
 export async function GET(request: NextRequest) {
   const startTime = Date.now();
 
-  // Verify cron secret to prevent unauthorized triggers
-  const authHeader = request.headers.get("authorization");
+  // Verify cron secret to prevent unauthorized triggers.
+  // Fail closed: if the secret is not configured, no request may run the job.
+  const authHeader = request.headers.get("authorization") ?? "";
   const cronSecret = process.env.CRON_SECRET;
 
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  if (!cronSecret) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (!constantTimeEquals(authHeader, `Bearer ${cronSecret}`)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -54,12 +72,12 @@ export async function GET(request: NextRequest) {
     console.log("[Cron:Predictions]", JSON.stringify(summary));
 
     return NextResponse.json(summary);
-  } catch (error: any) {
-    console.error("[Cron:Predictions] FAILED:", error);
+  } catch {
+    console.error("[Cron:Predictions] FAILED");
     return NextResponse.json(
       {
         success: false,
-        error: error.message,
+        error: "Cron execution failed",
         timestamp: new Date().toISOString(),
         duration_ms: Date.now() - startTime,
       },

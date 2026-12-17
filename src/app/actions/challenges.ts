@@ -1,24 +1,25 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { requireAuth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 
 export async function joinChallenge(formData: FormData) {
-  const challengeId = formData.get("challengeId") as string;
+  const challengeId = formData.get("challengeId");
 
-  if (!challengeId) {
-    return { error: "Challenge ID is required" };
+  if (typeof challengeId !== "string" || !z.string().uuid().safeParse(challengeId).success) {
+    return { error: "A valid challenge ID is required" };
   }
 
+  const auth = await requireAuth();
+  if (!auth.success) {
+    return { error: auth.error };
+  }
+
+  const user = auth.data.user;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { error: "Not authenticated" };
-  }
 
   // Check if already enrolled
   const { data: existing } = await supabase
@@ -50,7 +51,7 @@ export async function joinChallenge(formData: FormData) {
       revalidatePath("/resident/challenges");
       redirect("/resident/challenges");
     }
-    return { error: error.message };
+    return { error: "Failed to join challenge" };
   }
 
   revalidatePath("/resident/challenges");
